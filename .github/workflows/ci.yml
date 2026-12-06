@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  sqlite:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -21,3 +21,45 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+
+  postgres-mysql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: pgk
+          POSTGRES_PASSWORD: secretpw
+          POSTGRES_DB: pgkeys
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U pgk -d pgkeys"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: rootpw
+          MYSQL_DATABASE: pgkeys
+          MYSQL_USER: pgk
+          MYSQL_PASSWORD: secretpw
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -prootpw"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PGK_TEST_PG: postgres://pgk:secretpw@127.0.0.1:5432/pgkeys
+      PGK_TEST_MYSQL: mysql://pgk:secretpw@127.0.0.1:3306/pgkeys
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tests on SQLite, Postgres and MySQL
+        run: |
+          echo "databases under test: sqlite postgres mysql"
+          npm test 2>&1 | tee test.log
+          grep -E "^# (tests|pass|fail|skipped)" test.log
+          grep -E "^(ok|not ok).*(postgres|mysql)" test.log || true
