@@ -76,6 +76,7 @@ export async function createServer({ env = process.env, db } = {}) {
       const url = new URL(req.url, (env.PGK_PUBLIC_ORIGIN || 'http://' + (req.headers.host || host)));
       if (url.pathname === '/' || url.pathname === '/index.html') return send(res, 200, html, { 'content-type': 'text/html; charset=utf-8' });
       if (!url.pathname.startsWith('/api/')) return send(res, 404, 'Not found');
+      if (url.pathname === '/api/whoami' && req.method === 'GET') return send(res, 200, JSON.stringify({ role }), { 'content-type': 'application/json' });
       if (url.pathname === '/api/anchor/push' && req.method === 'POST') { if (req.headers.origin !== url.origin) return send(res, 403, '{"error":"same-origin only"}', { 'content-type': 'application/json' }); return send(res, 200, JSON.stringify(await anchor.anchorNow(true)), { 'content-type': 'application/json' }); }
       if (url.pathname === '/api/anchor/check-file' && req.method === 'GET') return send(res, 200, JSON.stringify(await anchor.checkFile()), { 'content-type': 'application/json' });
       if (url.pathname === '/api/anchor/targets' && req.method === 'GET') return send(res, 200, JSON.stringify(anchor.targets()), { 'content-type': 'application/json' });
