@@ -1,0 +1,37 @@
+name: Docker
+
+on:
+  pull_request:
+    paths: ['Dockerfile', 'docker-compose.yml', 'dev/docker-smoke.sh', '.github/workflows/docker.yml', 'server/**', 'adapters/**', 'package*.json']
+  push:
+    branches: [main]
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PGK_PASSWORD: ci-password-1234
+      PGK_DB_PASSWORD: ci-dbpass-1234
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t ingato:ci .
+      - name: Run with SQLite and smoke test
+        run: |
+          docker run -d --name ingato-sqlite -p 8787:8787 -e PGK_PASSWORD -e PGK_PUBLIC_ORIGIN=http://localhost:8787 -v ingato-data:/app/data ingato:ci
+          dev/docker-smoke.sh http://127.0.0.1:8787 "$PGK_PASSWORD" || { docker logs ingato-sqlite; exit 1; }
+          docker rm -f ingato-sqlite
+      - name: Compose with Postgres and smoke test
+        run: |
+          export PGK_DB=postgres PGK_DB_URL="postgres://pgk:${PGK_DB_PASSWORD}@postgres:5432/pgkeys"
+          docker compose --profile postgres up -d --build
+          dev/docker-smoke.sh http://127.0.0.1:8787 "$PGK_PASSWORD" || { docker compose logs; exit 1; }
+          docker compose --profile postgres down -v
+      - name: Compose with MySQL and smoke test
+        run: |
+          export PGK_DB=mysql PGK_DB_URL="mysql://pgk:${PGK_DB_PASSWORD}@mysql:3306/pgkeys"
+          docker compose --profile mysql up -d --build
+          sleep 20
+          dev/docker-smoke.sh http://127.0.0.1:8787 "$PGK_PASSWORD" || { docker compose logs; exit 1; }
+          docker compose --profile mysql down -v
