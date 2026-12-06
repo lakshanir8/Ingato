@@ -3,7 +3,7 @@
 # Checks: the page loads, the API refuses without login, login works, state comes back with an intact chain.
 set -euo pipefail
 BASE=${1:?base url}; PW=${2:?password}; O=http://localhost:8787
-for i in $(seq 1 30); do curl -fsS -o /dev/null "$BASE/" 2>/dev/null && break; [ "$i" = 30 ] && { echo "server did not come up"; exit 1; }; sleep 1; done
+for i in $(seq 1 30); do [ "$(curl -s -o /dev/null -w "%{http_code}" "$BASE/" 2>/dev/null)" != 000 ] && break; [ "$i" = 30 ] && { echo "server did not come up"; exit 1; }; sleep 1; done
 code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
 [ "$(code "$BASE/api/state")" = 401 ] || { echo "FAIL: api open without login"; exit 1; }
 JAR=$(mktemp)
