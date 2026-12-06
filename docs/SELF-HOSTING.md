@@ -33,3 +33,12 @@ The server will not start without a password of 12 or more characters. It locks 
 | PGK_PUBLIC_ORIGIN | the address people use, default from the Host header |
 | PGK_DB, PGK_DB_URL, PGK_SQLITE_FILE | database choice |
 | PGK_ALLOW_NO_AUTH=1 | no login, only allowed on localhost. Use it only behind a gate such as the PageGate proxy. |
+
+## Read-only login and ping token
+- `PGK_VIEWER_PASSWORD` (12 or more characters) adds a second login, user `viewer`, that can read keys and the log but cannot add, rotate, revoke, ping or anchor. It works in Basic mode. It is not available with the authenticator login.
+- `PGK_PING_TOKEN` (24 or more characters) lets a script call `POST /api/ping` and nothing else. It cannot read state or change keys. Use it from cron or a deploy script:
+
+```
+INGATO_PING_TOKEN=... node scripts/ingato-ping.mjs --url https://ingato.example.com --fp a1b2c3d4
+```
+Exit codes: 0 active, 3 still works but retiring (message on stderr), 1 not allowed, 2 could not ask. Prefer `--token-file` over the environment on shared machines. The usual 5 pings a minute per key still applies.
