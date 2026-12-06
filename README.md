@@ -73,7 +73,7 @@ Read from their repositories and docs, not run: TokenTimer, Keyflare, authcell, 
 [ARCHITECTURE](ARCHITECTURE.md) · [CONTRIBUTING](CONTRIBUTING.md) · [SECURITY](SECURITY.md) · [CHANGELOG](CHANGELOG.md) · [ROADMAP](docs/ROADMAP.md) · [GATE](docs/GATE.md) · [PHONE-TEST](docs/PHONE-TEST.md)
 
 ## Brand
-<img src="docs/img/icon.svg" alt="Ingato icon" width="64" align="left"> Original SVG icon and banner in `docs/img/` (`icon.svg`, `banner.svg`), drawn for this project. Colours: amber `#fbbf24` to orange `#f97316` on warm black `#1c1917`.
+<img src="docs/img/icon.svg" alt="Ingato icon" width="64" align="left"> Original SVG icon and banner in `docs/img/`, drawn for this project with the DevLang palette: Signal `#B9FF66`, Canvas `#090B10`, Surface `#171B24`. Text is converted to outlines from Inter (SIL Open Font License 1.1), so it renders the same everywhere. See `docs/img/README.md`.
 
 <br clear="left">
 
