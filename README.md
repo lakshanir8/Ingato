@@ -6,7 +6,7 @@
 
 An owner-only tracker for the *fingerprints* of the keys your sites use. It never creates, stores or rotates a real key.
 
-[![Tests](https://github.com/lakshanir8/Ingato/actions/workflows/test.yml/badge.svg)](https://github.com/lakshanir8/Ingato/actions/workflows/test.yml)
+[![Tests](https://github.com/lakshanir8/Ingato/actions/workflows/ci.yml/badge.svg)](https://github.com/lakshanir8/Ingato/actions/workflows/ci.yml)
 ![Licence](https://img.shields.io/badge/licence-GPL--3.0-blue)
 ![Node](https://img.shields.io/badge/node-%E2%89%A5%2022.13-informational)
 ![Databases](https://img.shields.io/badge/databases-SQLite%20%7C%20Postgres%20%7C%20MySQL%20%7C%20D1-informational)
