@@ -63,3 +63,9 @@ Server and test client on the same laptop-class box, 200 sites, 1,000 pings, 300
 | MySQL 8.4.9 | 221/s | 298/s | 33/s, 212/s |
 
 These are localhost numbers with no network and no TLS. They show no collapse and no lost rows, not what a public site would do. Cloudflare D1 was not load tested.
+
+## Viewer login, ping token and reminder webhook
+- **Viewer** (`PGK_VIEWER_PASSWORD`, Basic mode only): read-only login. Write routes return 403; the page hides write controls through `GET /api/whoami`. Tested in `test/roles.test.mjs`.
+- **Ping token** (`PGK_PING_TOKEN`, at least 24 characters): a bearer token that can only send a ping. It cannot read, register, rotate or revoke. Use it from cron jobs and CI via `scripts/ingato-ping.mjs`. If it leaks, rotate the env value; no key material is exposed because Ingato never stores keys.
+- **Reminder webhook** (`PGK_NOTIFY_WEBHOOK_URL`): off unless set. Sends site and key labels and due dates, never key values or fingerprints. One message per key per UTC day. Use an HTTPS URL you control; the URL itself is a secret.
+- Not measured: behaviour against a real Slack or Discord endpoint.
