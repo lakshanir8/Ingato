@@ -1,8 +1,6 @@
 <div align="center">
 
-# Ingato by PageGate
-
-**Know when a key is due. Prove nobody edited the log.**
+<img src="docs/img/banner.svg" alt="Ingato by PageGate" width="100%">
 
 An owner-only tracker for the *fingerprints* of the keys your sites use. It never creates, stores or rotates a real key.
 
@@ -73,6 +71,11 @@ Read from their repositories and docs, not run: TokenTimer, Keyflare, authcell, 
 
 ## Docs
 [ARCHITECTURE](ARCHITECTURE.md) · [CONTRIBUTING](CONTRIBUTING.md) · [SECURITY](SECURITY.md) · [CHANGELOG](CHANGELOG.md) · [ROADMAP](docs/ROADMAP.md) · [GATE](docs/GATE.md) · [PHONE-TEST](docs/PHONE-TEST.md)
+
+## Brand
+<img src="docs/img/icon.svg" alt="Ingato icon" width="64" align="left"> Original SVG icon and banner in `docs/img/` (`icon.svg`, `banner.svg`), drawn for this project. Colours: amber `#fbbf24` to orange `#f97316` on warm black `#1c1917`.
+
+<br clear="left">
 
 ## Licence
 GPL-3.0, see [LICENSE](LICENSE).

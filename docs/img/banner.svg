@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Ingato by PageGate">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1c1917"/><stop offset="1" stop-color="#0c0a09"/>
+    </linearGradient>
+    <linearGradient id="fg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#f97316"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="320" rx="24" fill="url(#bg)"/>
+  <g transform="translate(96 72) scale(.72)">
+    <rect width="256" height="256" rx="56" fill="#292524"/>
+    <circle cx="96" cy="96" r="44" fill="none" stroke="url(#fg)" stroke-width="20"/>
+    <path d="M128 128 L196 196" stroke="url(#fg)" stroke-width="20" stroke-linecap="round"/>
+    <path d="M168 168 L148 188 M190 190 L172 208" stroke="url(#fg)" stroke-width="16" stroke-linecap="round"/>
+    <circle cx="200" cy="64" r="9" fill="#fbbf24"/>
+    <circle cx="176" cy="88" r="7" fill="#fbbf24" opacity=".7"/>
+    <circle cx="158" cy="106" r="5" fill="#fbbf24" opacity=".45"/>
+  </g>
+  <text x="320" y="156" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="80" font-weight="700" fill="#fafaf9">Ingato <tspan fill="url(#fg)" font-weight="500" font-size="44">by PageGate</tspan></text>
+  <text x="322" y="212" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="30" fill="#a8a29e">Know when a key is due. Prove nobody edited the log.</text>
+  <rect x="322" y="240" width="120" height="6" rx="3" fill="url(#fg)"/>
+</svg>
