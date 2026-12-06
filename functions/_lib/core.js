@@ -10,6 +10,7 @@ export const SCHEMAS = {
     'CREATE TABLE IF NOT EXISTS pgk_pings (ts INTEGER NOT NULL, fp TEXT NOT NULL)',
     'CREATE INDEX IF NOT EXISTS pgk_pings_fp_ts ON pgk_pings (fp, ts)',
     'CREATE TABLE IF NOT EXISTS pgk_locks (name TEXT PRIMARY KEY, holder TEXT NOT NULL, expires INTEGER NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS pgk_notified (k TEXT PRIMARY KEY, ts INTEGER NOT NULL)',
   ],
   postgres: [
     'CREATE TABLE IF NOT EXISTS pgk_keys (id TEXT PRIMARY KEY, site TEXT NOT NULL, fp TEXT NOT NULL UNIQUE, created_at BIGINT NOT NULL, rotate_by BIGINT NOT NULL, revoked_at BIGINT, retire_at BIGINT, replaced_by TEXT)',
@@ -17,12 +18,14 @@ export const SCHEMAS = {
     'CREATE TABLE IF NOT EXISTS pgk_pings (ts BIGINT NOT NULL, fp TEXT NOT NULL)',
     'CREATE INDEX IF NOT EXISTS pgk_pings_fp_ts ON pgk_pings (fp, ts)',
     'CREATE TABLE IF NOT EXISTS pgk_locks (name TEXT PRIMARY KEY, holder TEXT NOT NULL, expires BIGINT NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS pgk_notified (k TEXT PRIMARY KEY, ts BIGINT NOT NULL)',
   ],
   mysql: [
     'CREATE TABLE IF NOT EXISTS pgk_keys (id VARCHAR(20) PRIMARY KEY, site VARCHAR(63) NOT NULL, fp VARCHAR(8) NOT NULL UNIQUE, created_at BIGINT NOT NULL, rotate_by BIGINT NOT NULL, revoked_at BIGINT NULL, retire_at BIGINT NULL, replaced_by VARCHAR(20) NULL)',
     'CREATE TABLE IF NOT EXISTS pgk_log (seq BIGINT AUTO_INCREMENT PRIMARY KEY, ts BIGINT NOT NULL, event VARCHAR(24) NOT NULL, fp VARCHAR(8) NOT NULL, site VARCHAR(63) NOT NULL, note VARCHAR(255) NOT NULL, prev CHAR(64) NOT NULL UNIQUE, hash CHAR(64) NOT NULL)',
     'CREATE TABLE IF NOT EXISTS pgk_pings (ts BIGINT NOT NULL, fp VARCHAR(8) NOT NULL, INDEX pgk_pings_fp_ts (fp, ts))',
     'CREATE TABLE IF NOT EXISTS pgk_locks (name VARCHAR(100) PRIMARY KEY, holder CHAR(32) NOT NULL, expires BIGINT NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS pgk_notified (k VARCHAR(40) PRIMARY KEY, ts BIGINT NOT NULL)',
   ],
 };
 const hex = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -194,7 +197,7 @@ export async function exportLog(db, fmt) {
 }
 /* Demo data only. Fake fingerprints, fake sites. Replaces everything. */
 export async function seed(db, now) {
-  for (const t of ['pgk_keys', 'pgk_log', 'pgk_pings', 'pgk_locks']) await db.prepare('DELETE FROM ' + t).run();
+  for (const t of ['pgk_keys', 'pgk_log', 'pgk_pings', 'pgk_locks', 'pgk_notified']) await db.prepare('DELETE FROM ' + t).run();
   const ins = (id, site, fp, c, r, retire, rep) => db.prepare('INSERT INTO pgk_keys (id,site,fp,created_at,rotate_by,retire_at,replaced_by) VALUES (?,?,?,?,?,?,?)').bind(id, site, fp, c, r, retire || null, rep || null).run();
   await ins('k-a1b2c3d4', 'demo-store.example', 'a1b2c3d4', now - 80 * DAY, now + 10 * DAY); await append(db, now - 80 * DAY, 'register', 'a1b2c3d4', 'demo-store.example', 'demo');
   await ins('k-0f9e8d7c', 'demo-blog.example', '0f9e8d7c', now - 100 * DAY, now - 10 * DAY); await append(db, now - 100 * DAY, 'register', '0f9e8d7c', 'demo-blog.example', 'demo');
