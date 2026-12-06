@@ -58,7 +58,9 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Tests on SQLite, Postgres and MySQL
+        shell: bash
         run: |
+          set -o pipefail
           echo "databases under test: sqlite postgres mysql"
           npm test 2>&1 | tee test.log
           grep -E "^# (tests|pass|fail|skipped)" test.log
