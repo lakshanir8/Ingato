@@ -1,53 +1,83 @@
-# Ingato by PageGate
+<div align="center">
 
-[![CI](https://github.com/lakshanir8/Ingato/actions/workflows/ci.yml/badge.svg)](https://github.com/lakshanir8/Ingato/actions/workflows/ci.yml)
+<img src="docs/img/banner.svg" alt="Ingato by PageGate" width="100%">
 
-An owner-only tracker for the **fingerprints** of the keys your sites use. It does not create, store or rotate real keys. It tells you when a key is due, refuses rule-breaking actions, and keeps a log that shows if anyone edits it.
+An owner-only tracker for the *fingerprints* of the keys your sites use. It never creates, stores or rotates a real key.
 
-Status: preview, fake data only. Version 0.1.0. Licence GPL-3.0.
+[![Tests](https://github.com/lakshanir8/Ingato/actions/workflows/ci.yml/badge.svg)](https://github.com/lakshanir8/Ingato/actions/workflows/ci.yml)
+![Licence](https://img.shields.io/badge/licence-GPL--3.0-blue)
+![Node](https://img.shields.io/badge/node-%E2%89%A5%2022.13-informational)
+![Databases](https://img.shields.io/badge/databases-SQLite%20%7C%20Postgres%20%7C%20MySQL%20%7C%20D1-informational)
 
-## What it does
-| Setting | Behaviour |
-| --- | --- |
-| Rotate-by date per key | Required, must be in the future. **Enforced.** |
-| Overdue keys | Status comes from the clock on every read. A ping for an overdue key is denied. **Enforced.** |
-| Max key age (90 days) | A rotate-by date further away is refused. **Enforced.** |
-| One live key per site | A second live key for a site is refused. **Enforced.** |
-| No key values | Fields named key, value, secret, token or password are refused. Only an 8-character fingerprint is accepted. **Enforced.** |
-| Rotate and revoke with overlap | The old key keeps working for 0 to 72 hours, then stops. **Enforced.** |
-| Ping limit | 5 per minute per key, then 429. **Enforced.** |
-| Audit log | Fingerprints only. Each row hashes the row before it. Edits and deleted rows are **detected, not prevented**. |
-| Reminder | Shown on the Keys tab 14 days ahead. **Warning only.** Nothing is sent. |
-| Log export | JSON and CSV with the chain check. |
+[Quick start](#quick-start) · [Features](#features) · [How it works](#how-it-works) · [Tests](#tests) · [Compared with others](#compared-with-others) · [Limits](#limits) · [Docs](#docs)
 
-## Run it on Cloudflare Pages
-The `functions/` folder is a Pages project: `functions/_middleware.js` (the gate), `functions/api/[[path]].js` (the API), `functions/_lib/core.js` (all rules). Bind a D1 database as `DB` and the shared PageGate service as `PAGEGATE`. Deploy a clean copy that holds only `index.html` and `functions/` (not `node_modules` or `data`), from inside that folder so the Functions are included. `core.js` has changed since the live preview was deployed (new schemas, retry on log writes); the preview was not redeployed.
+</div>
 
-## Run it yourself (Node, no Cloudflare)
-```
+> Status: preview, fake data only, version 0.1.0. Screenshots are not included yet; add real ones under `docs/img/` when taken on a device.
+
+## Why
+Leaked and forgotten keys cause most key incidents. Most tools that fix this also hold your keys, which makes them a target. Ingato holds only an 8-character fingerprint per key, so a stolen database gives an attacker nothing to use.
+
+## Features
+| Area | What you get | Status |
+| --- | --- | --- |
+| Rotate-by date | Required, must be in the future | Enforced in code |
+| Max key age | 90 days, longer dates are refused | Enforced |
+| One live key per site | A second live key is refused, even under concurrent writers | Enforced |
+| Rotate and revoke | Old key stays valid 0 to 72 hours, then stops | Enforced |
+| Ping limit | 5 per minute per key, then 429 | Enforced |
+| No key values | Fields named key, value, secret, token or password are refused | Enforced |
+| Audit log | Hash-chained, fingerprints only, JSON and CSV export | Edits are detected, not prevented |
+| Log anchors | Newest hash written to a file or webhook outside the database | Off until you set a target |
+| Roles | One owner | Self-hosted |
+| Login | Password plus authenticator code or recovery code | Self-hosted, see Limits |
+| Reminders | Shown 14 days ahead on the Keys tab | Nothing is sent |
+| UI | Light and dark, works at phone width | Smoke-tested locally |
+
+## Quick start
+```bash
+git clone https://github.com/lakshanir8/Ingato.git && cd Ingato
 npm ci
-PGK_PASSWORD='a-long-password-12+' npm start     # SQLite file in ./data, http://127.0.0.1:8787, user "owner"
+PGK_PASSWORD='a-long-password-12+' npm start
+# http://127.0.0.1:8787, user "owner", SQLite file in ./data
 ```
-Needs Node 22.13 or newer. Pick another database with `PGK_DB=postgres` or `PGK_DB=mysql` and `PGK_DB_URL`. See [docs/SELF-HOSTING.md](docs/SELF-HOSTING.md), [docs/DATABASES.md](docs/DATABASES.md) and, for the login, [docs/GATE.md](docs/GATE.md).
+Needs Node 22.13 or newer. Other databases: set `PGK_DB=postgres` or `mysql` and `PGK_DB_URL`. On Cloudflare Pages, bind D1 as `DB` and deploy `index.html` plus `functions/`. See [SELF-HOSTING](docs/SELF-HOSTING.md) and [DATABASES](docs/DATABASES.md).
 
-## Hardening
-- **Race-proof rules.** One key per site and the ping limit hold even with several server processes writing at once (a database lock row per site or key, 15 s lease). Before the fix, two connections beat the rules in 19 or 20 of 20 rounds and 39 or 40 of 40 pings got through; after it, 0 of 20 and 5 of 40, on all three databases.
-- **Log anchors.** The log is hash chained, but someone with database access could rewrite the whole chain. Anchors store the newest hash outside the database, so a rewrite or truncation shows. See `docs/SECURITY.md`. Off until you set a target. Nothing is sent anywhere by default.
-- **Authenticator login (self-hosted).** Password plus a 6-digit authenticator code, or a single-use recovery code. Set up with `node scripts/totp-setup.mjs`. See `docs/SECURITY.md`. On Cloudflare, login stays with PageGate Auth.
-- **Review and load test.** `test/security.test.mjs` and `dev/load.mjs`. Results and limits are in `docs/SECURITY.md`. This is the author's own review, not an outside audit.
+## How it works
+- `functions/_lib/core.js` holds every rule once. The Node server (`server/`) and the Cloudflare Functions (`functions/`) call the same file.
+- Adapters in `adapters/` give one interface over four databases. A lock row per site or key (15 s lease) keeps the rules true with several processes writing.
+- Each log row hashes the row before it. Anchors copy the head hash somewhere you control, so a full rewrite shows.
+
+Details: [ARCHITECTURE](ARCHITECTURE.md), [security notes](docs/SECURITY.md), [policy](SECURITY.md).
 
 ## Tests
-`npm test` runs on SQLite with no setup. `npm run test:all` also starts a throwaway Postgres and MySQL server on localhost (see `dev/servers.sh`) and runs the same suite on each.
-Last run: 72 passed, 0 failed, 1 skipped on SQLite, PostgreSQL 17 and MySQL 8.4.9 (real servers on localhost). The skipped test is the PageGate-proxy recipe, which runs when `PAGEGATE_DIR` is set. `dev/ui-smoke.py` passed 9 of 9 on each of the three databases.
+```bash
+npm test          # SQLite, no setup
+npm run test:all  # also Postgres and MySQL (local throwaway servers, or CI service containers)
+```
+Measured on 2026-12-06 in GitHub Actions (run 47662379301 on main): 73 tests, 72 pass, 0 fail, 1 skipped on SQLite, PostgreSQL 17 and MySQL 8.4. The skipped test is the PageGate proxy recipe (runs when `PAGEGATE_DIR` is set). Test files run one at a time because they share a database, see [CONTRIBUTING](CONTRIBUTING.md).
+The GitHub Actions workflow is in `.github/workflows/ci.yml`; the badge shows its current state.
 
-## Not done
+## Compared with others
+Read from their repositories and docs, not run: TokenTimer, Keyflare, authcell, cf-d1-vault, HashiCorp Vault, OpenBao, Infisical, Passbolt, Doppler, AWS Secrets Manager. Most store secrets and some rotate them; Ingato does neither on purpose. Table and sources: [docs/COMPARISON.md](docs/COMPARISON.md).
+
+## Limits
 - No real key creation, storage or automatic rotation.
-- Reminders do not email or message anyone.
-- One owner. No teams or roles.
-- Anchors protect the log only if you set a target outside the database, and you check them.
+- Anchors protect the log only if the target is outside the database and you check it.
 - The authenticator login is untested with a real authenticator app and real HTTPS.
-- Docker files are written but not built or run. Supabase, MariaDB and a real phone are untested.
-- No outside penetration test.
+- Not tested: real phone, real D1 load, Docker build, Supabase, MariaDB.
+- Own review only, no outside penetration test.
+- On Cloudflare, login stays with PageGate Auth.
 
-## Credits
-Idea and build direction: Lakshan I R (`lakshanir`).
+## Docs
+[ARCHITECTURE](ARCHITECTURE.md) · [CONTRIBUTING](CONTRIBUTING.md) · [SECURITY](SECURITY.md) · [CHANGELOG](CHANGELOG.md) · [ROADMAP](docs/ROADMAP.md) · [GATE](docs/GATE.md) · [PHONE-TEST](docs/PHONE-TEST.md)
+
+## Brand
+<img src="docs/img/icon.svg" alt="Ingato icon" width="64" align="left"> Original SVG icon and banner in `docs/img/` (`icon.svg`, `banner.svg`), drawn for this project. Colours: amber `#fbbf24` to orange `#f97316` on warm black `#1c1917`.
+
+<br clear="left">
+
+## Licence
+GPL-3.0, see [LICENSE](LICENSE).
+
+© 2026 Lakshan I R
