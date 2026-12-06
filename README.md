@@ -1,5 +1,7 @@
 # Ingato by PageGate
 
+[![CI](https://github.com/lakshanir8/Ingato/actions/workflows/ci.yml/badge.svg)](https://github.com/lakshanir8/Ingato/actions/workflows/ci.yml)
+
 An owner-only tracker for the **fingerprints** of the keys your sites use. It does not create, store or rotate real keys. It tells you when a key is due, refuses rule-breaking actions, and keeps a log that shows if anyone edits it.
 
 Status: preview, fake data only. Version 0.1.0. Licence GPL-3.0.
