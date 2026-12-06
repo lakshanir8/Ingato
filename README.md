@@ -83,4 +83,4 @@ Read from their repositories and docs, not run: TokenTimer, Keyflare, authcell, 
 ## Licence
 GPL-3.0, see [LICENSE](LICENSE).
 
-© 2026 Lakshan I R (`lakshanir`)
+© 2026 Lakshan I R
