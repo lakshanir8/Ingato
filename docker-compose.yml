@@ -1,0 +1,27 @@
+# NOT RUN YET (no Docker on the machine this was written on). SQLite by default; the other two are opt-in profiles.
+# Start:  PGK_PASSWORD=long-password-here docker compose up -d
+#         docker compose --profile postgres up -d   (then set PGK_DB=postgres and PGK_DB_URL as below)
+services:
+  keys:
+    build: .
+    ports: ["127.0.0.1:8787:8787"]   # localhost only. Put an HTTPS reverse proxy in front to expose it.
+    environment:
+      PGK_PASSWORD: ${PGK_PASSWORD:?set PGK_PASSWORD (12+ characters)}
+      PGK_PUBLIC_ORIGIN: ${PGK_PUBLIC_ORIGIN:-http://localhost:8787}
+      PGK_DB: ${PGK_DB:-sqlite}
+      PGK_DB_URL: ${PGK_DB_URL:-}
+    volumes: ["keysdata:/app/data"]
+    restart: unless-stopped
+  postgres:
+    profiles: ["postgres"]
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: pgk, POSTGRES_PASSWORD: "${PGK_DB_PASSWORD:?set PGK_DB_PASSWORD}", POSTGRES_DB: pgkeys }
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    # PGK_DB=postgres  PGK_DB_URL=postgres://pgk:<PGK_DB_PASSWORD>@postgres:5432/pgkeys
+  mysql:
+    profiles: ["mysql"]
+    image: mysql:8.4
+    environment: { MYSQL_DATABASE: pgkeys, MYSQL_USER: pgk, MYSQL_PASSWORD: "${PGK_DB_PASSWORD:?set PGK_DB_PASSWORD}", MYSQL_RANDOM_ROOT_PASSWORD: "1" }
+    volumes: ["mydata:/var/lib/mysql"]
+    # PGK_DB=mysql  PGK_DB_URL=mysql://pgk:<PGK_DB_PASSWORD>@mysql:3306/pgkeys
+volumes: { keysdata: {}, pgdata: {}, mydata: {} }

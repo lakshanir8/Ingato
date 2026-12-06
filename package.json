@@ -1,0 +1,16 @@
+{
+  "name": "ingato",
+  "version": "0.1.0",
+  "description": "Owner-only tracker for key fingerprints: rotate-by dates, overlap on rotate and revoke, rate-limited ping, tamper-evident log. Cloudflare Pages or self-hosted.",
+  "license": "GPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server/server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:all": "./dev/test-all.sh"
+  },
+  "dependencies": {},
+  "optionalDependencies": { "pg": "8.13.1", "mysql2": "3.11.3" }
+}

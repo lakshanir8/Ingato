@@ -1,0 +1,179 @@
+<!doctype html><html lang="en" data-mode="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ingato by PageGate</title>
+<script>(()=>{let m='system';try{m=localStorage.pgkTheme||'system'}catch(e){}const d=m==='dark'||m==='system'&&matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.dataset.mode=d?'dark':'light'})()</script>
+<style>
+:root{--bg:#faf6ec;--card:#fffdf7;--ink:#20241b;--dim:#717968;--line:#dfdfd1;--acc:#4d752e;--on:#f2ffe3;--bad:#b3341f;--warn:#9a5b00;--inset:#eeeadf;--r:16px}
+html[data-mode=dark]{--bg:#000;--card:#10130e;--ink:#f2f5eb;--dim:#a2ad98;--line:#2a3024;--acc:#b9ff66;--on:#132105;--bad:#ff8a73;--warn:#ffcf66;--inset:#11160e}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,input,select{font:inherit;color:var(--ink)}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+/* top bar: brand, pill tabs, theme icon */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-weight:750;font-size:16px;letter-spacing:-.4px}.brand svg{color:var(--acc)}
+.tag{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:20px;padding:2px 8px}
+.tabs{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:none;color:var(--dim);font-size:13px;font-weight:500;padding:9px 14px;border-radius:30px;white-space:nowrap}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+@media(max-width:700px){.tabs{order:3;width:100%;margin:0}.ib{margin-left:auto}.tab{flex:1;text-align:center}}
+main{max-width:1080px;margin:0 auto;padding:22px 18px 80px}
+.lead{color:var(--dim);margin:0 0 18px;max-width:62ch}
+h1{font-size:22px;letter-spacing:-.03em;margin:0 0 4px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.bar h2{margin:0;font-size:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;text-decoration:none}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--on)}.btn.d{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+.btn.s{min-height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.55;cursor:wait}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+/* alerts */
+.al{display:flex;gap:11px;align-items:flex-start;border:1px solid;border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:14px}
+.al.bad{color:var(--bad);border-color:var(--bad)}.al.warn{color:var(--warn);border-color:var(--warn)}.al b{display:block}.al span{color:var(--ink);opacity:.8}
+/* key cards */
+.keys{display:grid;gap:10px}
+.kc{display:grid;grid-template-columns:1fr auto;gap:10px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kc .site{font-weight:650;font-size:15px;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--dim);font-size:13px;margin-top:4px}
+code{font:12.5px ui-monospace,"SF Mono",monospace}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip.active{color:var(--acc);border-color:var(--acc)}.chip.overdue,.chip.revoked{color:var(--bad);border-color:var(--bad)}.chip.retiring{color:var(--warn);border-color:var(--warn)}
+.acts{display:flex;gap:8px;grid-column:2;grid-row:1 / span 2}
+@media(max-width:700px){.kc{grid-template-columns:1fr}.acts{grid-column:1;grid-row:auto}.acts .btn{flex:1}}
+/* empty */
+.empty{text-align:center;padding:38px 18px;color:var(--dim)}.empty svg{width:34px;height:34px;color:var(--acc);margin-bottom:8px}.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}.empty .btn{margin-top:14px}
+/* forms */
+.f{display:grid;gap:12px}.f label{display:grid;gap:5px;font-size:13px;color:var(--dim);font-weight:600}
+.f input,.f select{height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px;width:100%}
+.hint{font-size:12.5px;color:var(--dim);font-weight:400}.ferr{color:var(--bad);font-size:13px;min-height:18px}
+.pr{display:flex;gap:8px;align-items:center}.pr .f{flex:1}
+.res{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center}
+.res.ok{border-color:var(--acc)}.res.no{border-color:var(--bad)}.res b{display:block}
+/* policy */
+.pol{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}.pc small{color:var(--dim);display:block}.pc strong{font-size:20px;letter-spacing:-.02em}
+.mode{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-top:8px;display:inline-block;border-radius:20px;padding:2px 9px;border:1px solid}
+.mode.enf{color:var(--acc);border-color:var(--acc)}.mode.wrn{color:var(--warn);border-color:var(--warn)}
+/* log table: first column stays, rest scrolls */
+.tw{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card);max-height:520px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:640px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;white-space:nowrap}
+th{position:sticky;top:0;background:var(--card);color:var(--dim);font-weight:600;z-index:2}tr:last-child td{border-bottom:0}
+th:first-child,td:first-child{position:sticky;left:0;background:var(--card);z-index:1;border-right:1px solid var(--line)}th:first-child{z-index:3}
+.demo{margin-top:18px;border:1px dashed var(--line);border-radius:var(--r);padding:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:var(--dim);font-size:13px}
+/* modal + toast, same look as the alert pop-up */
+.mo{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:color-mix(in srgb,var(--bg) 62%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .22s}
+@media(min-width:700px){.mo{align-items:center}}
+.mo.in{opacity:1}
+.mc{width:100%;max-width:460px;max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.35);transform:translateY(18px) scale(.96);filter:blur(6px);opacity:0;transition:transform .4s cubic-bezier(.2,.9,.25,1.12),opacity .25s,filter .25s}
+.mo.in .mc{transform:none;filter:none;opacity:1}
+.mh{display:flex;gap:12px;align-items:center;margin-bottom:14px}.mh .ci{width:38px;height:38px;border-radius:50%;border:1px solid var(--acc);color:var(--acc);display:grid;place-items:center}.mh .ci.d{border-color:var(--bad);color:var(--bad)}
+.mh h3{margin:0;font-size:18px;letter-spacing:-.02em}.mh small{display:block;color:var(--dim);font:700 11px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
+.mc p{color:var(--dim);margin:0 0 14px;font-size:14px}
+.ma{display:flex;gap:8px;margin-top:16px}.ma .btn{flex:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}.seg button{flex:1;border:0;background:none;padding:10px 6px;font-size:13px;font-weight:600;border-left:1px solid var(--line);color:var(--dim)}.seg button:first-child{border-left:0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#toasts{position:fixed;left:0;right:0;bottom:18px;z-index:80;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 14px}
+.toast{pointer-events:auto;display:flex;gap:10px;align-items:center;max-width:460px;background:var(--ink);color:var(--bg);border-radius:14px;padding:11px 16px;font-size:14px;font-weight:550;box-shadow:0 12px 40px rgba(0,0,0,.3);animation:tin .38s cubic-bezier(.2,.9,.25,1.1)}
+.toast.err{background:var(--bad);color:#fff}.toast.out{opacity:0;transform:translateY(8px) scale(.98);filter:blur(3px);transition:.22s}
+@keyframes tin{from{opacity:0;transform:translateY(14px) scale(.96);filter:blur(5px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="key" viewBox="0 0 24 24"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="rot" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+<symbol id="act" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.48 12H2"/></symbol>
+<symbol id="dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+<symbol id="mon" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+<symbol id="chk" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="flask" viewBox="0 0 24 24"><path d="M10 2v7.5L4.7 19a2 2 0 0 0 1.7 3h11.2a2 2 0 0 0 1.7-3L14 9.5V2"/><path d="M8.5 2h7"/></symbol>
+</defs></svg>
+<header class="top"><div class="top-in">
+<div class="brand"><svg class="i"><use href="#shield"/></svg>Ingato by PageGate<span class="tag">preview, fake data</span></div>
+<nav class="tabs" role="tablist" aria-label="Sections">
+<button class="tab" role="tab" data-t="keys">Keys</button><button class="tab" role="tab" data-t="ping">Ping</button><button class="tab" role="tab" data-t="log">Audit log</button><button class="tab" role="tab" data-t="policy">Policy</button></nav>
+<button class="ib" id="th" aria-label="Theme"><svg class="i"><use href="#mon"/></svg></button>
+</div></header>
+<main>
+<section id="p-keys" hidden>
+<h1>Keys</h1><p class="lead">Fingerprints of the keys each site uses. The key itself is never entered, stored or shown here.</p>
+<div id="rem"></div>
+<div class="bar"><h2 id="kcount"></h2><button class="btn p" id="add"><svg class="i"><use href="#plus"/></svg>Add key</button></div>
+<div class="keys" id="keys"></div>
+</section>
+<section id="p-ping" hidden>
+<h1>Ping</h1><p class="lead">Check whether a key is still allowed. Limited to 5 checks a minute per key.</p>
+<div class="card"><form class="pr" id="pf"><div class="f"><label>Key fingerprint<input id="pfp" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="8 letters or digits, a to f"></label></div><button class="btn p" id="ping" style="align-self:end;height:44px"><svg class="i"><use href="#act"/></svg>Ping</button></form>
+<div class="ferr" id="pe"></div><div id="pres"></div></div>
+</section>
+<section id="p-log" hidden>
+<h1>Audit log</h1><p class="lead">Every action is recorded with fingerprints only. Each row locks to the one before it, so edits or deleted rows show up.</p>
+<div class="bar"><span class="chip" id="chain"></span><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn s" href="/api/log/export?format=json"><svg class="i"><use href="#dl"/></svg>Export JSON</a><a class="btn s" href="/api/log/export?format=csv"><svg class="i"><use href="#dl"/></svg>Export CSV</a></div></div>
+<div id="logw"></div>
+<div class="demo"><span>Preview only: replace everything with fake demo data.</span><button class="btn s" id="seed"><svg class="i"><use href="#flask"/></svg>Load fake demo data</button></div>
+</section>
+<section id="p-policy" hidden>
+<h1>Policy</h1><p class="lead">The rules this page applies. "Enforced" means the action is refused. "Warning" means it only tells you.</p>
+<div class="pol" id="pol"></div>
+</section>
+</main>
+<div id="toasts" aria-live="polite"></div>
+<script>
+const $=id=>document.getElementById(id),ic=n=>'<svg class="i"><use href="#'+n+'"/></svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D=ms=>new Date(ms).toISOString().slice(0,10),T=ms=>new Date(ms).toISOString().slice(0,16).replace('T',' ');
+/* theme: one icon button cycles System, Light, Dark. System is the default. */
+const mq=matchMedia('(prefers-color-scheme:dark)'),MODES=['system','light','dark'];
+const mode=()=>{try{return localStorage.pgkTheme||'system'}catch(e){return'system'}};
+function applyTheme(){const m=mode();document.documentElement.dataset.mode=m==='dark'||m==='system'&&mq.matches?'dark':'light';$('th').innerHTML=ic({system:'mon',light:'sun',dark:'moon'}[m]);$('th').title='Theme: '+m;$('th').setAttribute('aria-label','Theme: '+m+'. Tap to change')}
+$('th').onclick=()=>{const n=MODES[(MODES.indexOf(mode())+1)%3];try{localStorage.pgkTheme=n}catch(e){}applyTheme();toast('Theme: '+{system:'System',light:'Light',dark:'Black'}[n])};
+mq.addEventListener('change',applyTheme);applyTheme();
+/* tabs */
+function tab(t){if(!['keys','ping','log','policy'].includes(t))t='keys';for(const s of ['keys','ping','log','policy'])$('p-'+s).hidden=s!==t;document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t)}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.t));tab(location.hash.slice(1));
+/* toast + modal */
+function toast(msg,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.innerHTML=ic(err?'warn':'chk')+'<span></span>';t.lastChild.textContent=msg;$('toasts').append(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),260)},3600)}
+function modal({icon='key',danger,kicker,title,body,confirm,danger:dg,onOpen,onOk}){return new Promise(res=>{const o=document.createElement('div');o.className='mo';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+o.innerHTML='<div class="mc"><div class="mh"><div class="ci'+(dg?' d':'')+'">'+ic(icon)+'</div><div><small></small><h3></h3></div></div><div class="mb"></div><div class="ferr" role="alert"></div><div class="ma"><button class="btn" data-c>Cancel</button><button class="btn '+(dg?'d':'p')+'" data-ok></button></div></div>';
+o.querySelector('small').textContent=kicker||'';o.querySelector('h3').textContent=title;o.querySelector('.mb').innerHTML=body||'';o.querySelector('[data-ok]').textContent=confirm;
+const prev=document.activeElement;document.body.append(o);requestAnimationFrame(()=>o.classList.add('in'));
+const close=v=>{o.classList.remove('in');setTimeout(()=>{o.remove();prev&&prev.focus&&prev.focus()},220);res(v)};
+const err=m=>o.querySelector('.ferr').textContent=m;
+o.querySelector('[data-c]').onclick=()=>close(false);o.onclick=e=>{if(e.target===o)close(false)};
+o.onkeydown=e=>{if(e.key==='Escape')close(false)};
+const ok=o.querySelector('[data-ok]');ok.onclick=async()=>{ok.disabled=true;try{await onOk(o);close(true)}catch(e){err(e.message);ok.disabled=false}};
+o.querySelector('form')&&(o.querySelector('form').onsubmit=e=>{e.preventDefault();ok.click()});
+onOpen&&onOpen(o);(o.querySelector('input')||ok).focus()})}
+async function api(p,b){const r=await fetch('/api/'+p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||('Request failed ('+r.status+')'));return j}
+let S=null;
+async function load(){S=await api('state');render()}
+function render(){const s=S;
+$('rem').innerHTML=s.reminders.map(r=>'<div class="al '+(r.kind==='overdue'?'bad':'warn')+'">'+ic('warn')+'<div><b>'+(r.kind==='overdue'?'Overdue: ':'Rotate soon: ')+esc(r.site)+'</b><span>Key <code>'+esc(r.fp)+'</code> '+(r.kind==='overdue'?'is '+(-r.days_left)+' days past its rotate-by date. Pings are refused until you rotate it.':'needs rotating in '+r.days_left+' days.')+'</span></div></div>').join('');
+const live=s.keys.filter(k=>k.status!=='revoked').length;$('kcount').textContent=s.keys.length?live+' live, '+(s.keys.length-live)+' revoked':'';
+$('keys').innerHTML=s.keys.length?s.keys.map(k=>'<div class="kc"><div><div class="site">'+esc(k.site)+'</div><div class="meta"><code>'+esc(k.fp)+'</code><span class="chip '+esc(k.status)+'">'+esc(k.status)+'</span><span>Rotate by '+D(k.rotate_by)+'</span>'+(k.stops_at?'<span>'+(k.status==='revoked'?'Stopped ':'Stops ')+T(k.stops_at)+' UTC</span>':'')+'</div></div><div class="acts">'+(k.status==='active'||k.status==='overdue'?'<button class="btn s" data-r="'+esc(k.fp)+'">'+ic('rot')+'Rotate</button><button class="btn s d" data-v="'+esc(k.fp)+'">'+ic('ban')+'Revoke</button>':k.status==='retiring'?'<button class="btn s d" data-v="'+esc(k.fp)+'" data-now="1">'+ic('ban')+'Revoke now</button>':'')+'</div></div>').join(''):'<div class="card empty">'+ic('key')+'<b>No keys yet</b>Add the fingerprint of a key a site uses, or load the demo data from the Audit log tab.<br><button class="btn p" data-add>'+ic('plus')+'Add key</button></div>';
+const p=s.policy,pc=(a,b,c,m)=>'<div class="pc"><small>'+a+'</small><strong>'+b+'</strong><div class="hint" style="margin-top:4px">'+c+'</div><span class="mode '+(m?'enf':'wrn')+'">'+(m?'Enforced':'Warning only')+'</span></div>';
+$('pol').innerHTML=pc('Max key age',p.maxAgeDays+' days','A rotate-by date further away is refused.',1)+pc('Keys per site','1 live key','A second live key for a site is refused.',1)+pc('Overlap on rotate or revoke','up to '+p.maxOverlapHours+' h','Default '+p.defaultOverlapHours+' h on rotate. The old key stops after that.',1)+pc('Ping limit',p.pingPerMinute+' a minute','Per key. Over the limit is refused.',1)+pc('Overdue keys','Blocked','Pings for an overdue key are denied.',1)+pc('Reminder',p.reminderDays+' days ahead','Shown on the Keys tab. Nothing is sent.',0);
+$('chain').className='chip '+(s.chain.ok?'active':'revoked');$('chain').textContent=s.chain.ok?'Chain intact, '+s.chain.count+' rows':'Chain broken at row '+s.chain.brokenAt;
+$('logw').innerHTML=s.log.length?'<div class="tw"><table><thead><tr><th>Event<th>Time (UTC)<th>Fingerprint<th>Site<th>Note<th>Hash<th>#</tr></thead><tbody>'+s.log.map(r=>'<tr><td>'+esc(r.event)+'<td>'+T(r.ts)+'<td><code>'+esc(r.fp)+'</code><td>'+esc(r.site)+'<td>'+esc(r.note)+'<td><code>'+esc(r.hash.slice(0,8))+'</code><td>'+r.seq+'</tr>').join('')+'</tbody></table></div>':'<div class="card empty">'+ic('shield')+'<b>No log entries yet</b>Actions appear here once you add or rotate a key.</div>'}
+const fpField=(id,l)=>'<label>'+l+'<input id="'+id+'" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="8 letters or digits, a to f"><span class="hint">Fingerprint only. Never paste the key.</span></label>';
+function addKey(){return modal({icon:'plus',kicker:'New key',title:'Add a key',confirm:'Register',body:'<form class="f"><label>Site<input id="m-site" autocomplete="off" autocapitalize="off" placeholder="demo-wiki.example"></label>'+fpField('m-fp','Key fingerprint')+'<label>Rotate by (optional)<input id="m-rb" type="date"><span class="hint">Up to '+S.policy.maxAgeDays+' days from today. Blank means '+S.policy.maxAgeDays+' days.</span></label></form>',
+onOk:async o=>{const rb=o.querySelector('#m-rb').value;await api('register',{site:o.querySelector('#m-site').value.trim(),fp:o.querySelector('#m-fp').value.trim(),rotate_by:rb?new Date(rb).toISOString():undefined});toast('Key registered');await load()}})}
+function rotateKey(fp,site){return modal({icon:'rot',kicker:'Rotate',title:'Rotate '+site,confirm:'Rotate',body:'<p>The new key takes over. The old key <code>'+fp+'</code> keeps working during the overlap, then stops.</p><form class="f">'+fpField('m-nf','New key fingerprint')+'<label>Old key keeps working for<div class="seg" id="m-ov"><button type="button" data-h="0">None</button><button type="button" data-h="2">2 h</button><button type="button" data-h="24" aria-pressed="true">24 h</button><button type="button" data-h="72">72 h</button></div></label></form>',
+onOpen:o=>o.querySelectorAll('#m-ov button').forEach(b=>b.onclick=()=>{o.querySelectorAll('#m-ov button').forEach(x=>x.setAttribute('aria-pressed',x===b));}),
+onOk:async o=>{const h=+o.querySelector('#m-ov [aria-pressed=true]').dataset.h;await api('rotate',{fp,new_fp:o.querySelector('#m-nf').value.trim(),overlap_hours:h});toast('Rotated. Old key '+(h?'works for '+h+' h':'stops now'));await load()}})}
+function revokeKey(fp,site,now){return modal({icon:'ban',danger:1,kicker:'Revoke',title:(now?'Revoke now: ':'Revoke ')+site,confirm:now?'Revoke now':'Revoke',body:'<p>Key <code>'+fp+'</code> '+(now?'will stop working immediately.':'will be blocked.')+' This cannot be undone.</p>'+(now?'':'<div class="f"><label>Stops<div class="seg" id="m-ov"><button type="button" data-h="0" aria-pressed="true">Immediately</button><button type="button" data-h="2">In 2 h</button><button type="button" data-h="24">In 24 h</button></div></label></div>'),
+onOpen:o=>o.querySelectorAll('#m-ov button').forEach(b=>b.onclick=()=>o.querySelectorAll('#m-ov button').forEach(x=>x.setAttribute('aria-pressed',x===b))),
+onOk:async o=>{const a=o.querySelector('#m-ov [aria-pressed=true]');const h=a?+a.dataset.h:0;await api('revoke',{fp,overlap_hours:h});toast(h?'Key stops in '+h+' h':'Key revoked');await load()}})}
+$('add').onclick=addKey;
+$('keys').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add!=null)return addKey();const k=S.keys.find(x=>x.fp===(b.dataset.r||b.dataset.v));if(!k)return;if(b.dataset.r)rotateKey(k.fp,k.site);else revokeKey(k.fp,k.site,!!b.dataset.now)};
+$('pf').onsubmit=async e=>{e.preventDefault();$('pe').textContent='';const b=$('ping');b.disabled=true;try{const r=await api('ping',{fp:$('pfp').value.trim()});$('pres').innerHTML='<div class="res '+(r.ok?'ok':'no')+'" role="status">'+ic(r.ok?'chk':'x')+'<div><b>'+(r.ok?'Allowed':'Denied')+': '+r.status+'</b><span class="hint">'+(r.site?esc(r.site)+'. ':'No key with this fingerprint. ')+(r.warning?esc(r.warning):'')+'</span></div></div>';await load()}catch(er){$('pres').innerHTML='';$('pe').textContent=er.message;if(/Rate/.test(er.message))toast(er.message,1)}b.disabled=false};
+$('seed').onclick=()=>modal({icon:'flask',danger:1,kicker:'Preview only',title:'Load fake demo data?',confirm:'Replace with demo data',body:'<p>This deletes everything in this preview, including the log, and loads made-up keys. Nothing real is affected.</p>',onOk:async()=>{await api('seed',{});toast('Demo data loaded');await load()}});
+load().catch(e=>toast(e.message,1));
+</script></body></html>
