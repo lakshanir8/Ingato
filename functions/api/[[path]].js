@@ -8,6 +8,7 @@ export async function onRequest({ request, env, params }) {
     await C.init(db);
     if (m === 'GET' && path === 'state') return J(await C.state(db, now));
     if (m === 'GET' && path === 'log/export') { const r = await C.exportLog(db, u.searchParams.get('format') === 'csv' ? 'csv' : 'json'); return new Response(r.body, { headers: { 'content-type': r.type, 'content-disposition': 'attachment; filename="ingato-log.' + (r.type === 'text/csv' ? 'csv' : 'json') + '"', 'cache-control': 'no-store' } }); }
+    if (m === 'GET' && path === 'whoami') return J({ role: 'owner' }); /* the self-hosted server answers this itself, for the read-only login */
     if (m === 'GET' && path === 'anchor') return J(await C.head(db));
     if (m === 'GET' && path === 'log/verify') return J(await C.verifyChain(db));
     if (m !== 'POST') return J({ error: 'not found' }, 404);
