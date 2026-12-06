@@ -47,7 +47,8 @@ Needs Node 22.13 or newer. Other databases: set `PGK_DB=postgres` or `mysql` and
 
 Ping from a cron job with the token (exit codes 0 ok, 3 denied, 1 error, 2 usage):
 ```bash
-PGK_PING_TOKEN=... node scripts/ingato-ping.mjs --help
+# server side: PGK_PING_TOKEN (24+ chars). Client side: INGATO_PING_TOKEN or --token-file
+node scripts/ingato-ping.mjs --url https://your-host --fp 0123abcd
 ```
 
 ## How it works
