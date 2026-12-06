@@ -1,21 +1,16 @@
 # Changelog
 
-All notable changes are listed here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are release dates.
+Dates are real commit dates. Format follows Keep a Changelog.
 
-## [Unreleased]
-
-## [0.1.0] - 2026-12-06
-First source drop. Preview, fake data only.
-
+## Unreleased (2026-12-06)
 ### Added
-- Key tracker for 8-character fingerprints: rotate-by date, 90 day maximum, one live key per site, overdue keys denied, ping limit of 5 per minute.
-- Rotate and revoke with 0 to 72 hours of overlap.
-- Audit log where each row hashes the one before it, with JSON and CSV export and a chain check.
-- Cloudflare Pages version (`functions/`) and a Node server (`server/`) with SQLite, Postgres and MySQL adapters.
-- Owner login with optional authenticator code, and optional anchors of the log head to a file or webhook.
-- Tests for rules, security, race conditions, anchors, auth and the server. Docs for the gate, databases, self-hosting and security.
+- Read-only viewer login and ping-only bearer token; `scripts/ingato-ping.mjs`.
+- Optional reminder webhook, one message per key per UTC day.
+- UI: key search, status filter, Verify now, Copy head hash.
+- GitHub Actions: SQLite job and Postgres 17 / MySQL 8.4 job.
+- ARCHITECTURE.md, CONTRIBUTING.md, SECURITY.md, ROADMAP, issue and PR templates.
+### Fixed
+- Test files ran in parallel against one shared database and wiped each other's tables, failing Postgres CI (#13). Tests now run one file at a time.
 
-### Known gaps
-- Docker files are written but not built.
-- Postgres and MySQL runs are not verified in CI.
-- Authenticator login is untested with a real authenticator app and real HTTPS.
+## 2026-12-06
+- First public push: ingest log with hash chain, 90-day cap, rotate/revoke with overlap, anchors, TOTP, four database adapters. GPL-3.0.

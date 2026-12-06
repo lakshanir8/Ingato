@@ -32,6 +32,16 @@ Read from each project's README, docs and pricing page. None of them was install
 3. External log anchors catch a full chain rewrite. I did not find an equivalent in the READMEs I read.
 4. Hard rules in code: 90-day cap, one live key per site, overlap on rotate and revoke, race-proof.
 
+
+## Added comparisons (read from repo pages, none run)
+| Project | Licence | Stack | Stars (read 2026-12-06) | Difference |
+|---|---|---|---|---|
+| Infisical | Other (mixed, check repo) | Go/TypeScript | 32248 | Full secrets manager with rotation and dynamic secrets. Stores secrets; Ingato does not. |
+| OpenBao | MPL-2.0 | Go | 9470 | Open Vault fork. Server you operate, stores secrets. |
+| Passbolt | AGPL-3.0 | PHP/CakePHP | 6245 | Team password manager, yearly audit stated in its README. Ingato has no audit. |
+
+None of these were installed or benchmarked. They solve storing and sharing secrets, a different job from tracking key age and expiry.
+
 ## Sources (opened)
 - https://github.com/tokentimerch/tokentimer-core and its docs/AUTHENTICATION.md and docs/CONFIGURATION.md on raw.githubusercontent.com
 - https://github.com/keyflare-labs/keyflare
@@ -40,3 +50,4 @@ Read from each project's README, docs and pricing page. None of them was install
 - https://github.com/hashicorp/vault and https://raw.githubusercontent.com/hashicorp/vault/main/LICENSE
 - https://www.doppler.com/pricing and https://docs.doppler.com/docs/secrets-rotation
 - https://aws.amazon.com/secrets-manager/pricing/ and https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html
+- https://github.com/Infisical/infisical, https://github.com/openbao/openbao, https://github.com/passbolt/passbolt_api

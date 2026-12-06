@@ -36,7 +36,7 @@ Needs Node 22.13 or newer. Pick another database with `PGK_DB=postgres` or `PGK_
 
 ## Tests
 `npm test` runs on SQLite with no setup. `npm run test:all` also starts a throwaway Postgres and MySQL server on localhost (see `dev/servers.sh`) and runs the same suite on each.
-Last run: 72 passed, 0 failed, 1 skipped on SQLite, PostgreSQL 17 and MySQL 8.4.9 (real servers on localhost). The skipped test is the PageGate-proxy recipe, which runs when `PAGEGATE_DIR` is set. `dev/ui-smoke.py` passed 9 of 9 on each of the three databases.
+Last run: 77 passed, 0 failed, 1 skipped (78 tests) on SQLite, PostgreSQL 17 and MySQL 8.4.9 (real servers on localhost). The skipped test is the PageGate-proxy recipe, which runs when `PAGEGATE_DIR` is set. `dev/ui-smoke.py` passed 18 of 18 on SQLite (the other two databases were checked at 9 of 9 before the new UI checks). See CHANGELOG.md.
 
 ## Not done
 - No real key creation, storage or automatic rotation.
