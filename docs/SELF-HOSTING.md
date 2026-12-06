@@ -42,3 +42,6 @@ The server will not start without a password of 12 or more characters. It locks 
 INGATO_PING_TOKEN=... node scripts/ingato-ping.mjs --url https://ingato.example.com --fp a1b2c3d4
 ```
 Exit codes: 0 active, 3 still works but retiring (message on stderr), 1 not allowed, 2 could not ask. Prefer `--token-file` over the environment on shared machines. The usual 5 pings a minute per key still applies.
+
+## Reminders by webhook
+Set `PGK_NOTIFY_WEBHOOK_URL` and the server posts overdue and due-soon keys to it, at most once per key per UTC day, checking every `PGK_NOTIFY_EVERY_MIN` minutes (default 60). The JSON has `text` and `content` (ready for Slack and Discord incoming webhooks) and a `reminders` list with kind, site, fingerprint and days left. Nothing is sent unless you set the URL. If the receiver is down or answers with an error, nothing is marked as sent and the next check tries again. Email and WhatsApp are not built in: use a receiver that forwards to them.

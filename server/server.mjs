@@ -10,6 +10,7 @@ import { dirname, join } from 'node:path';
 import { onRequest } from '../functions/api/[[path]].js';
 import { openDb } from '../adapters/index.mjs';
 import { createAnchorer } from './anchor.mjs';
+import { createNotifier } from './notify.mjs';
 import { b32decode, verifyTotp, useRecoveryCode } from './totp.mjs';
 import { createHmac, randomBytes } from 'node:crypto';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -34,7 +35,7 @@ export async function createServer({ env = process.env, db } = {}) {
   const okCookie = h => { const m = /(?:^|; )pgk_session=([0-9]+)\.([0-9a-f]{64})/.exec(h || ''); return !!m && Number(m[1]) > Date.now() && same(m[2], createHmac('sha256', skey).update(m[1]).digest('hex')); };
   const LOGIN = e => '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Ingato by PageGate</title><style>:root{color-scheme:light dark}body{font:16px system-ui;display:grid;place-items:center;min-height:100vh;margin:0;background:Canvas}form{display:grid;gap:12px;width:min(340px,90vw)}input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #8886;min-height:44px}button{background:#111;color:#fff;border-color:#111;cursor:pointer}@media(prefers-color-scheme:dark){button{background:#fff;color:#000}}.e{color:#c0392b}</style><form method=post action=/login><h1 style="margin:0">Ingato</h1><label>Username<input name=user autocomplete=username value=owner required></label><label>Password<input name=password type=password autocomplete=current-password required></label><label>Authenticator code or recovery code<input name=code inputmode=numeric autocomplete=one-time-code required></label>' + (e ? '<p class=e role=alert>' + e + '</p>' : '') + '<button>Sign in</button></form>';
   db = db || await openDb(env);
-  const anchor = createAnchorer(env, db); anchor.start();
+  const anchor = createAnchorer(env, db); anchor.start(); const notifier = createNotifier(env, db); notifier.start();
   const fails = new Map(); /* ip -> [timestamps] */
   const html = readFileSync(join(ROOT, 'index.html'));
   const send = (res, code, body, h = {}) => { res.writeHead(code, { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'referrer-policy': 'no-referrer', ...h }); res.end(body); };
@@ -88,7 +89,7 @@ export async function createServer({ env = process.env, db } = {}) {
     } catch { send(res, 500, 'Server error'); }
   });
   await new Promise(r => srv.listen(port, host, r));
-  return { srv, db, port: srv.address().port, close: async () => { anchor.stop(); await new Promise(r => srv.close(r)); srv.closeAllConnections?.(); if (db.close) await db.close(); } };
+  return { srv, db, port: srv.address().port, close: async () => { anchor.stop(); notifier.stop(); await new Promise(r => srv.close(r)); srv.closeAllConnections?.(); if (db.close) await db.close(); } };
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   createServer().then(s => console.log('Ingato by PageGate listening on ' + (process.env.PGK_HOST || '127.0.0.1') + ':' + s.port + ' (db: ' + (process.env.PGK_DB || 'sqlite') + ')')).catch(e => { console.error(e.message); process.exit(1); });
