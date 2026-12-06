@@ -7,7 +7,9 @@ for i in $(seq 1 30); do [ "$(curl -s -o /dev/null -w "%{http_code}" "$BASE/" 2>
 code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
 [ "$(code "$BASE/api/state")" = 401 ] || { echo "FAIL: api open without login"; exit 1; }
 # Without an authenticator secret the server uses HTTP Basic auth (no /login form).
-[ "$(code -u "owner:$PW" "$BASE/api/state")" = 200 ] || { echo "FAIL: basic auth login"; exit 1; }
+# The database may need a few seconds after the server starts, so retry the first authenticated call.
+for i in $(seq 1 30); do C=$(code -u "owner:$PW" "$BASE/api/state"); [ "$C" = 200 ] && break; sleep 2; done
+[ "$C" = 200 ] || { echo "FAIL: basic auth login, last status $C"; curl -s -u "owner:$PW" "$BASE/api/state" | head -c 300; echo; exit 1; }
 [ "$(code -u "owner:wrong-password-xx" "$BASE/api/state")" = 401 ] || { echo "FAIL: wrong password accepted"; exit 1; }
 curl -fsS -u "owner:$PW" "$BASE/api/state" | python3 -c 'import sys,json; s=json.load(sys.stdin); assert s["chain"]["ok"] is True, s; print("state ok, chain ok, keys:", len(s["keys"]))'
 echo "docker smoke passed on $BASE"
