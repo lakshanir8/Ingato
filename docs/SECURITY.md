@@ -63,3 +63,22 @@ Server and test client on the same laptop-class box, 200 sites, 1,000 pings, 300
 | MySQL 8.4.9 | 221/s | 298/s | 33/s, 212/s |
 
 These are localhost numbers with no network and no TLS. They show no collapse and no lost rows, not what a public site would do. Cloudflare D1 was not load tested.
+
+## Review pass, December 8 2026 (self-review, not an outside audit)
+Scope: every route in `functions/api/[[path]].js`, `server/server.mjs`, headers, logging, dependencies, the new features.
+Fixed:
+1. Writes had no body cap on the Cloudflare path. Now JSON only (415 otherwise) and 16 KB (413), the same as the Node server. Tested.
+2. The Node server had no write limit except ping. Now 120 writes a minute per address, then 429. Tested.
+3. `POST /api/leak/report` could fill the log. Now one `leak-found` row per key per 10 minutes. Tested.
+4. Extra response headers: Permissions-Policy, Cross-Origin-Opener-Policy, Cross-Origin-Resource-Policy (server and `_headers`), and HSTS on the server when the public origin is https. Tested on the server. The `_headers` file is read by Cloudflare Pages, not tested here.
+5. `npm audit` reported a high issue in mysql2 (clear-text auth downgrade and a decompression bomb). Moved to mysql2 3.26.1. The audit is clean. The MySQL adapter has not been run against 3.26.1 here; CI is the check.
+6. Decoy and leak features follow the same rules as the rest: fingerprints only, key-like field names refused, strict formats for site, label, owner and rule. Tested.
+7. Alert webhook: URL only from the environment, https required (http only to localhost), redirects refused, 8 second timeout, payload has no key material, optional HMAC. Tested.
+Checked, no change needed: every route needs the gate or the login (tested for 13 route and method pairs on the server); same-origin check on every POST; SQL uses bound values (the log filter fields are validated first); error answers carry no stack or path; the log never holds key text because key-like fields are refused before they reach it.
+Open:
+- The audit log has no per-person field. There is one signed-in owner, so "who" is that login. A per-person record would need a change to the hashed row layout.
+- On Cloudflare Pages there is no write limit beyond ping. Use a Cloudflare rate limiting rule in front (free tier has one rule).
+- Pages has no timer for alerts. Call `POST /api/alerts/run` from any scheduler.
+- `style-src 'unsafe-inline'` and `script-src 'unsafe-inline'` stay, because the page is a single file with inline code. Moving the code to a separate file would let the policy drop them.
+- Postgres and MySQL were not run locally. Only CI can show them.
+- The scanner has a short rule list and was not measured against real repositories.

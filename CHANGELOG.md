@@ -4,6 +4,11 @@ All notable changes are listed here. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Changed
+- New console-style interface in `index.html`: left navigation, key table with filters, key detail with history, alerts, decoys, scanner, import, audit log view with filters and paging, policy, key test.
+- Security pass: see docs/SECURITY.md (body cap and JSON-only writes on Pages, write limit on the server, leak-report flood guard, extra headers, mysql2 3.26.1).
+- `GET /api/log` with `event`, `fp`, `site`, `before` and `limit` filters.
+
 ### Added
 - Owner label per key (set at register, import or `POST /api/owner`; kept on rotate). Older databases get the column on first start.
 - Outgoing alerts by webhook (`PGK_ALERT_WEBHOOK_URL`, optional `PGK_ALERT_SECRET` HMAC, `PGK_ALERT_EVERY_MIN` timer). Messages carry site, fingerprint, owner label and days left. Never a key. One alert per key and kind a day, retried if the webhook is down.

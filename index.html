@@ -1,179 +1,162 @@
-<!doctype html><html lang="en" data-mode="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ingato by PageGate</title>
-<script>(()=>{let m='system';try{m=localStorage.pgkTheme||'system'}catch(e){}const d=m==='dark'||m==='system'&&matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.dataset.mode=d?'dark':'light'})()</script>
+<!doctype html>
+<html lang="en" data-mode="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ingato by PageGate</title>
+<meta name="color-scheme" content="dark light">
 <style>
-:root{--bg:#faf6ec;--card:#fffdf7;--ink:#20241b;--dim:#717968;--line:#dfdfd1;--acc:#4d752e;--on:#f2ffe3;--bad:#b3341f;--warn:#9a5b00;--inset:#eeeadf;--r:16px}
-html[data-mode=dark]{--bg:#000;--card:#10130e;--ink:#f2f5eb;--dim:#a2ad98;--line:#2a3024;--acc:#b9ff66;--on:#132105;--bad:#ff8a73;--warn:#ffcf66;--inset:#11160e}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
-svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-button,input,select{font:inherit;color:var(--ink)}button{cursor:pointer}
-:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-/* top bar: brand, pill tabs, theme icon */
-.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
-.top-in{max-width:1080px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:9px;font-weight:750;font-size:16px;letter-spacing:-.4px}.brand svg{color:var(--acc)}
-.tag{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:20px;padding:2px 8px}
-.tabs{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
-.tab{border:0;background:none;color:var(--dim);font-size:13px;font-weight:500;padding:9px 14px;border-radius:30px;white-space:nowrap}
-.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
-.ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
-@media(max-width:700px){.tabs{order:3;width:100%;margin:0}.ib{margin-left:auto}.tab{flex:1;text-align:center}}
-main{max-width:1080px;margin:0 auto;padding:22px 18px 80px}
-.lead{color:var(--dim);margin:0 0 18px;max-width:62ch}
-h1{font-size:22px;letter-spacing:-.03em;margin:0 0 4px}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}
-.bar h2{margin:0;font-size:16px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;text-decoration:none}
-.btn.p{background:var(--acc);border-color:var(--acc);color:var(--on)}.btn.d{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
-.btn.s{min-height:36px;padding:0 12px;font-size:13px;border-radius:10px}
-.btn:disabled{opacity:.55;cursor:wait}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
-/* alerts */
-.al{display:flex;gap:11px;align-items:flex-start;border:1px solid;border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:14px}
-.al.bad{color:var(--bad);border-color:var(--bad)}.al.warn{color:var(--warn);border-color:var(--warn)}.al b{display:block}.al span{color:var(--ink);opacity:.8}
-/* key cards */
-.keys{display:grid;gap:10px}
-.kc{display:grid;grid-template-columns:1fr auto;gap:10px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
-.kc .site{font-weight:650;font-size:15px;overflow-wrap:anywhere}
-.meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--dim);font-size:13px;margin-top:4px}
-code{font:12.5px ui-monospace,"SF Mono",monospace}
-.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600}
-.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-.chip.active{color:var(--acc);border-color:var(--acc)}.chip.overdue,.chip.revoked{color:var(--bad);border-color:var(--bad)}.chip.retiring{color:var(--warn);border-color:var(--warn)}
-.acts{display:flex;gap:8px;grid-column:2;grid-row:1 / span 2}
-@media(max-width:700px){.kc{grid-template-columns:1fr}.acts{grid-column:1;grid-row:auto}.acts .btn{flex:1}}
-/* empty */
-.empty{text-align:center;padding:38px 18px;color:var(--dim)}.empty svg{width:34px;height:34px;color:var(--acc);margin-bottom:8px}.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}.empty .btn{margin-top:14px}
-/* forms */
-.f{display:grid;gap:12px}.f label{display:grid;gap:5px;font-size:13px;color:var(--dim);font-weight:600}
-.f input,.f select{height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px;width:100%}
-.hint{font-size:12.5px;color:var(--dim);font-weight:400}.ferr{color:var(--bad);font-size:13px;min-height:18px}
-.pr{display:flex;gap:8px;align-items:center}.pr .f{flex:1}
-.res{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center}
-.res.ok{border-color:var(--acc)}.res.no{border-color:var(--bad)}.res b{display:block}
-/* policy */
-.pol{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
-.pc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}.pc small{color:var(--dim);display:block}.pc strong{font-size:20px;letter-spacing:-.02em}
-.mode{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-top:8px;display:inline-block;border-radius:20px;padding:2px 9px;border:1px solid}
-.mode.enf{color:var(--acc);border-color:var(--acc)}.mode.wrn{color:var(--warn);border-color:var(--warn)}
-/* log table: first column stays, rest scrolls */
-.tw{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card);max-height:520px}
-table{border-collapse:separate;border-spacing:0;width:100%;min-width:640px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;white-space:nowrap}
-th{position:sticky;top:0;background:var(--card);color:var(--dim);font-weight:600;z-index:2}tr:last-child td{border-bottom:0}
-th:first-child,td:first-child{position:sticky;left:0;background:var(--card);z-index:1;border-right:1px solid var(--line)}th:first-child{z-index:3}
-.demo{margin-top:18px;border:1px dashed var(--line);border-radius:var(--r);padding:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:var(--dim);font-size:13px}
-/* modal + toast, same look as the alert pop-up */
-.mo{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:color-mix(in srgb,var(--bg) 62%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .22s}
-@media(min-width:700px){.mo{align-items:center}}
-.mo.in{opacity:1}
-.mc{width:100%;max-width:460px;max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.35);transform:translateY(18px) scale(.96);filter:blur(6px);opacity:0;transition:transform .4s cubic-bezier(.2,.9,.25,1.12),opacity .25s,filter .25s}
-.mo.in .mc{transform:none;filter:none;opacity:1}
-.mh{display:flex;gap:12px;align-items:center;margin-bottom:14px}.mh .ci{width:38px;height:38px;border-radius:50%;border:1px solid var(--acc);color:var(--acc);display:grid;place-items:center}.mh .ci.d{border-color:var(--bad);color:var(--bad)}
-.mh h3{margin:0;font-size:18px;letter-spacing:-.02em}.mh small{display:block;color:var(--dim);font:700 11px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
-.mc p{color:var(--dim);margin:0 0 14px;font-size:14px}
-.ma{display:flex;gap:8px;margin-top:16px}.ma .btn{flex:1}
-.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}.seg button{flex:1;border:0;background:none;padding:10px 6px;font-size:13px;font-weight:600;border-left:1px solid var(--line);color:var(--dim)}.seg button:first-child{border-left:0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#toasts{position:fixed;left:0;right:0;bottom:18px;z-index:80;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 14px}
-.toast{pointer-events:auto;display:flex;gap:10px;align-items:center;max-width:460px;background:var(--ink);color:var(--bg);border-radius:14px;padding:11px 16px;font-size:14px;font-weight:550;box-shadow:0 12px 40px rgba(0,0,0,.3);animation:tin .38s cubic-bezier(.2,.9,.25,1.1)}
-.toast.err{background:var(--bad);color:#fff}.toast.out{opacity:0;transform:translateY(8px) scale(.98);filter:blur(3px);transition:.22s}
-@keyframes tin{from{opacity:0;transform:translateY(14px) scale(.96);filter:blur(5px)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-[hidden]{display:none!important}
-</style></head><body>
-<svg width="0" height="0" style="position:absolute"><defs>
-<symbol id="key" viewBox="0 0 24 24"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></symbol>
-<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
-<symbol id="rot" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
-<symbol id="ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
-<symbol id="act" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.48 12H2"/></symbol>
-<symbol id="dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
-<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></symbol>
-<symbol id="moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
-<symbol id="mon" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
-<symbol id="shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
-<symbol id="warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
-<symbol id="chk" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
-<symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
-<symbol id="flask" viewBox="0 0 24 24"><path d="M10 2v7.5L4.7 19a2 2 0 0 0 1.7 3h11.2a2 2 0 0 0 1.7-3L14 9.5V2"/><path d="M8.5 2h7"/></symbol>
-</defs></svg>
-<header class="top"><div class="top-in">
-<div class="brand"><svg class="i"><use href="#shield"/></svg>Ingato by PageGate<span class="tag">preview, fake data</span></div>
-<nav class="tabs" role="tablist" aria-label="Sections">
-<button class="tab" role="tab" data-t="keys">Keys</button><button class="tab" role="tab" data-t="ping">Ping</button><button class="tab" role="tab" data-t="log">Audit log</button><button class="tab" role="tab" data-t="policy">Policy</button></nav>
-<button class="ib" id="th" aria-label="Theme"><svg class="i"><use href="#mon"/></svg></button>
-</div></header>
-<main>
-<section id="p-keys" hidden>
-<h1>Keys</h1><p class="lead">Fingerprints of the keys each site uses. The key itself is never entered, stored or shown here.</p>
-<div id="rem"></div>
-<div class="bar"><h2 id="kcount"></h2><button class="btn p" id="add"><svg class="i"><use href="#plus"/></svg>Add key</button></div>
-<div class="keys" id="keys"></div>
-</section>
-<section id="p-ping" hidden>
-<h1>Ping</h1><p class="lead">Check whether a key is still allowed. Limited to 5 checks a minute per key.</p>
-<div class="card"><form class="pr" id="pf"><div class="f"><label>Key fingerprint<input id="pfp" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="8 letters or digits, a to f"></label></div><button class="btn p" id="ping" style="align-self:end;height:44px"><svg class="i"><use href="#act"/></svg>Ping</button></form>
-<div class="ferr" id="pe"></div><div id="pres"></div></div>
-</section>
-<section id="p-log" hidden>
-<h1>Audit log</h1><p class="lead">Every action is recorded with fingerprints only. Each row locks to the one before it, so edits or deleted rows show up.</p>
-<div class="bar"><span class="chip" id="chain"></span><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn s" href="/api/log/export?format=json"><svg class="i"><use href="#dl"/></svg>Export JSON</a><a class="btn s" href="/api/log/export?format=csv"><svg class="i"><use href="#dl"/></svg>Export CSV</a></div></div>
-<div id="logw"></div>
-<div class="demo"><span>Preview only: replace everything with fake demo data.</span><button class="btn s" id="seed"><svg class="i"><use href="#flask"/></svg>Load fake demo data</button></div>
-</section>
-<section id="p-policy" hidden>
-<h1>Policy</h1><p class="lead">The rules this page applies. "Enforced" means the action is refused. "Warning" means it only tells you.</p>
-<div class="pol" id="pol"></div>
-</section>
-</main>
+:root{--bg:#f4f5f2;--pan:#fff;--ink:#1c2018;--dim:#5f6a55;--line:#d9ddd2;--acc:#3f6b22;--accbg:#e8f1de;--on:#fff;--bad:#b3261e;--badbg:#fbe9e7;--warn:#8a5300;--warnbg:#fff3dc;--hov:#eef0ea;--top:#1b2316;--topink:#e9f2dc}
+html[data-mode=dark]{--bg:#0b0e09;--pan:#12160f;--ink:#e6ecd9;--dim:#94a086;--line:#262d20;--acc:#b9ff66;--accbg:#1d2a10;--on:#0f1a05;--bad:#ff8a73;--badbg:#2a1511;--warn:#ffcf66;--warnbg:#2a2210;--hov:#181d13;--top:#05070a;--topink:#e6ecd9}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--acc)}button,input,select,textarea{font:inherit;color:var(--ink)}button{cursor:pointer}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace}
+.top{position:sticky;top:0;z-index:30;height:48px;background:var(--top);color:var(--topink);display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid var(--line)}
+.brand{font-weight:750;letter-spacing:-.3px;display:flex;gap:8px;align-items:center}.brand i{width:10px;height:10px;border-radius:3px;background:#b9ff66;display:inline-block}
+.env{font-size:11px;border:1px solid #8a9a7a;border-radius:4px;padding:1px 7px;color:#ffcf66}
+.srch{flex:1;max-width:420px;margin-left:10px}.srch input{width:100%;height:32px;border-radius:6px;border:1px solid #3a4630;background:#0d120a;color:#e6ecd9;padding:0 10px}
+.tb{background:none;border:1px solid #3a4630;color:inherit;height:32px;min-width:32px;border-radius:6px;padding:0 10px}
+.menu{display:none}
+.shell{display:grid;grid-template-columns:232px 1fr;min-height:calc(100vh - 48px)}
+nav.side{background:var(--pan);border-right:1px solid var(--line);padding:10px 8px;position:sticky;top:48px;height:calc(100vh - 48px);overflow:auto}
+nav.side h6{margin:14px 10px 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+nav.side a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:6px;color:var(--ink);text-decoration:none;border-left:3px solid transparent}
+nav.side a:hover{background:var(--hov)}nav.side a[aria-current=page]{background:var(--accbg);border-left-color:var(--acc);font-weight:650}
+.cnt{font-size:11px;min-width:20px;text-align:center;border-radius:10px;padding:0 6px;background:var(--hov);color:var(--dim)}.cnt.bad{background:var(--badbg);color:var(--bad);font-weight:700}
+main{padding:16px 22px 40px;min-width:0;max-width:1240px}
+.bc{font-size:12.5px;color:var(--dim);margin-bottom:4px}.bc a{color:var(--dim)}
+.ph{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin:2px 0 14px}h1{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em}.sub{color:var(--dim);margin:2px 0 0;max-width:70ch}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--pan);font-weight:600;text-decoration:none;color:var(--ink)}.btn:hover{background:var(--hov)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--on)}.btn.p:hover{filter:brightness(1.07)}.btn.d{color:var(--bad);border-color:var(--bad)}.btn.s{min-height:28px;padding:0 10px;font-size:13px}.btn:disabled{opacity:.5;cursor:default}
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:8px;margin-bottom:14px}.panel>h2{font-size:14px;margin:0;padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}.pb{padding:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.kpi{background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:12px 14px;text-decoration:none;color:var(--ink);display:block}.kpi:hover{background:var(--hov)}.kpi b{font-size:26px;display:block;line-height:1.2}.kpi span{color:var(--dim);font-size:12.5px}.kpi.bad b{color:var(--bad)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}.tools input,.tools select{height:32px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px}.tools input{flex:1;min-width:160px}
+.tw{overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}th{font-size:12px;color:var(--dim);font-weight:650;background:var(--bg)}tr:last-child td{border:0}tbody tr.go{cursor:pointer}tbody tr:hover{background:var(--hov)}
+td.w{white-space:normal;min-width:180px}
+.bdg{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:650;border-radius:4px;padding:1px 8px;border:1px solid var(--line)}.bdg:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.bdg.active,.bdg.ok{color:var(--acc);background:var(--accbg);border-color:transparent}.bdg.overdue,.bdg.revoked,.bdg.bad{color:var(--bad);background:var(--badbg);border-color:transparent}.bdg.retiring,.bdg.warn{color:var(--warn);background:var(--warnbg);border-color:transparent}.bdg.n{color:var(--dim)}
+.bar{height:6px;background:var(--line);border-radius:6px;min-width:90px}.bar i{display:block;height:100%;border-radius:6px;background:var(--acc)}.bar.bad i{background:var(--bad)}.bar.warn i{background:var(--warn)}
+.dl{display:grid;grid-template-columns:minmax(120px,200px) 1fr;gap:8px 16px;margin:0}.dl dt{color:var(--dim)}.dl dd{margin:0;overflow-wrap:anywhere}
+.al{display:flex;gap:10px;border:1px solid var(--bad);background:var(--badbg);color:var(--ink);border-radius:8px;padding:10px 14px;margin-bottom:8px}.al.warn{border-color:var(--warn);background:var(--warnbg)}.al b{display:block}.al .x{color:var(--dim)}
+.f{display:grid;gap:12px}.f label{display:grid;gap:4px;font-weight:600;font-size:13px}.f input,.f select,.f textarea{border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:8px 10px;width:100%}textarea{min-height:130px;font:13px ui-monospace,monospace}.hint{font-weight:400;color:var(--dim);font-size:12.5px}.ferr{color:var(--bad);min-height:18px;font-size:13px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:5px 12px}.seg button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.empty{text-align:center;padding:36px 16px;color:var(--dim)}.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.mo{position:fixed;inset:0;background:#0009;z-index:50;display:grid;place-items:center;padding:16px}.mc{background:var(--pan);border:1px solid var(--line);border-radius:10px;width:min(480px,100%);max-height:92vh;overflow:auto;padding:18px}.mc h3{margin:0 0 4px;font-size:17px}.mc small{color:var(--dim)}.ma{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+#toasts{position:fixed;right:14px;bottom:14px;display:grid;gap:8px;z-index:60}.toast{background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;max-width:360px}.toast.err{background:var(--bad);color:#fff}
+.legal{color:var(--dim);font-size:12px;text-align:center;padding:18px}
+@media(max-width:860px){.shell{grid-template-columns:1fr}nav.side{position:fixed;left:0;top:48px;bottom:0;width:250px;height:auto;z-index:40;transform:translateX(-102%);transition:transform .2s}body.nav nav.side{transform:none;box-shadow:0 0 30px #0008}.menu{display:inline-block}main{padding:14px 12px 40px}.srch{display:none}.dl{grid-template-columns:1fr}.dl dt{margin-top:6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header class="top"><button class="tb menu" id="mn" aria-label="Menu">Menu</button><div class="brand"><i></i>Ingato <span style="font-weight:400;opacity:.7">by PageGate</span></div><span class="env" id="env" hidden>Preview, fake data</span>
+<div class="srch"><input id="gs" type="search" placeholder="Search keys by site, fingerprint or owner" aria-label="Search keys" autocomplete="off"></div><span style="flex:1"></span><button class="tb" id="th" aria-label="Theme">Theme</button></header>
+<div class="shell"><nav class="side" id="side" aria-label="Main"></nav><main id="main" tabindex="-1"></main></div>
+<div class="legal">© 2026 Lakshan I R · GPL-3.0 · Ingato never holds a key: fingerprints only.</div>
 <div id="toasts" aria-live="polite"></div>
-<script>
-const $=id=>document.getElementById(id),ic=n=>'<svg class="i"><use href="#'+n+'"/></svg>';
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const D=ms=>new Date(ms).toISOString().slice(0,10),T=ms=>new Date(ms).toISOString().slice(0,16).replace('T',' ');
-/* theme: one icon button cycles System, Light, Dark. System is the default. */
-const mq=matchMedia('(prefers-color-scheme:dark)'),MODES=['system','light','dark'];
-const mode=()=>{try{return localStorage.pgkTheme||'system'}catch(e){return'system'}};
-function applyTheme(){const m=mode();document.documentElement.dataset.mode=m==='dark'||m==='system'&&mq.matches?'dark':'light';$('th').innerHTML=ic({system:'mon',light:'sun',dark:'moon'}[m]);$('th').title='Theme: '+m;$('th').setAttribute('aria-label','Theme: '+m+'. Tap to change')}
-$('th').onclick=()=>{const n=MODES[(MODES.indexOf(mode())+1)%3];try{localStorage.pgkTheme=n}catch(e){}applyTheme();toast('Theme: '+{system:'System',light:'Light',dark:'Black'}[n])};
-mq.addEventListener('change',applyTheme);applyTheme();
-/* tabs */
-function tab(t){if(!['keys','ping','log','policy'].includes(t))t='keys';for(const s of ['keys','ping','log','policy'])$('p-'+s).hidden=s!==t;document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t)}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.t));tab(location.hash.slice(1));
-/* toast + modal */
-function toast(msg,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.innerHTML=ic(err?'warn':'chk')+'<span></span>';t.lastChild.textContent=msg;$('toasts').append(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),260)},3600)}
-function modal({icon='key',danger,kicker,title,body,confirm,danger:dg,onOpen,onOk}){return new Promise(res=>{const o=document.createElement('div');o.className='mo';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
-o.innerHTML='<div class="mc"><div class="mh"><div class="ci'+(dg?' d':'')+'">'+ic(icon)+'</div><div><small></small><h3></h3></div></div><div class="mb"></div><div class="ferr" role="alert"></div><div class="ma"><button class="btn" data-c>Cancel</button><button class="btn '+(dg?'d':'p')+'" data-ok></button></div></div>';
-o.querySelector('small').textContent=kicker||'';o.querySelector('h3').textContent=title;o.querySelector('.mb').innerHTML=body||'';o.querySelector('[data-ok]').textContent=confirm;
-const prev=document.activeElement;document.body.append(o);requestAnimationFrame(()=>o.classList.add('in'));
-const close=v=>{o.classList.remove('in');setTimeout(()=>{o.remove();prev&&prev.focus&&prev.focus()},220);res(v)};
-const err=m=>o.querySelector('.ferr').textContent=m;
-o.querySelector('[data-c]').onclick=()=>close(false);o.onclick=e=>{if(e.target===o)close(false)};
-o.onkeydown=e=>{if(e.key==='Escape')close(false)};
-const ok=o.querySelector('[data-ok]');ok.onclick=async()=>{ok.disabled=true;try{await onOk(o);close(true)}catch(e){err(e.message);ok.disabled=false}};
-o.querySelector('form')&&(o.querySelector('form').onsubmit=e=>{e.preventDefault();ok.click()});
-onOpen&&onOpen(o);(o.querySelector('input')||ok).focus()})}
-async function api(p,b){const r=await fetch('/api/'+p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||('Request failed ('+r.status+')'));return j}
-let S=null;
-async function load(){S=await api('state');render()}
-function render(){const s=S;
-$('rem').innerHTML=s.reminders.map(r=>'<div class="al '+(r.kind==='overdue'?'bad':'warn')+'">'+ic('warn')+'<div><b>'+(r.kind==='overdue'?'Overdue: ':'Rotate soon: ')+esc(r.site)+'</b><span>Key <code>'+esc(r.fp)+'</code> '+(r.kind==='overdue'?'is '+(-r.days_left)+' days past its rotate-by date. Pings are refused until you rotate it.':'needs rotating in '+r.days_left+' days.')+'</span></div></div>').join('');
-const live=s.keys.filter(k=>k.status!=='revoked').length;$('kcount').textContent=s.keys.length?live+' live, '+(s.keys.length-live)+' revoked':'';
-$('keys').innerHTML=s.keys.length?s.keys.map(k=>'<div class="kc"><div><div class="site">'+esc(k.site)+'</div><div class="meta"><code>'+esc(k.fp)+'</code><span class="chip '+esc(k.status)+'">'+esc(k.status)+'</span><span>Rotate by '+D(k.rotate_by)+'</span>'+(k.stops_at?'<span>'+(k.status==='revoked'?'Stopped ':'Stops ')+T(k.stops_at)+' UTC</span>':'')+'</div></div><div class="acts">'+(k.status==='active'||k.status==='overdue'?'<button class="btn s" data-r="'+esc(k.fp)+'">'+ic('rot')+'Rotate</button><button class="btn s d" data-v="'+esc(k.fp)+'">'+ic('ban')+'Revoke</button>':k.status==='retiring'?'<button class="btn s d" data-v="'+esc(k.fp)+'" data-now="1">'+ic('ban')+'Revoke now</button>':'')+'</div></div>').join(''):'<div class="card empty">'+ic('key')+'<b>No keys yet</b>Add the fingerprint of a key a site uses, or load the demo data from the Audit log tab.<br><button class="btn p" data-add>'+ic('plus')+'Add key</button></div>';
-const p=s.policy,pc=(a,b,c,m)=>'<div class="pc"><small>'+a+'</small><strong>'+b+'</strong><div class="hint" style="margin-top:4px">'+c+'</div><span class="mode '+(m?'enf':'wrn')+'">'+(m?'Enforced':'Warning only')+'</span></div>';
-$('pol').innerHTML=pc('Max key age',p.maxAgeDays+' days','A rotate-by date further away is refused.',1)+pc('Keys per site','1 live key','A second live key for a site is refused.',1)+pc('Overlap on rotate or revoke','up to '+p.maxOverlapHours+' h','Default '+p.defaultOverlapHours+' h on rotate. The old key stops after that.',1)+pc('Ping limit',p.pingPerMinute+' a minute','Per key. Over the limit is refused.',1)+pc('Overdue keys','Blocked','Pings for an overdue key are denied.',1)+pc('Reminder',p.reminderDays+' days ahead','Shown on the Keys tab. Nothing is sent.',0);
-$('chain').className='chip '+(s.chain.ok?'active':'revoked');$('chain').textContent=s.chain.ok?'Chain intact, '+s.chain.count+' rows':'Chain broken at row '+s.chain.brokenAt;
-$('logw').innerHTML=s.log.length?'<div class="tw"><table><thead><tr><th>Event<th>Time (UTC)<th>Fingerprint<th>Site<th>Note<th>Hash<th>#</tr></thead><tbody>'+s.log.map(r=>'<tr><td>'+esc(r.event)+'<td>'+T(r.ts)+'<td><code>'+esc(r.fp)+'</code><td>'+esc(r.site)+'<td>'+esc(r.note)+'<td><code>'+esc(r.hash.slice(0,8))+'</code><td>'+r.seq+'</tr>').join('')+'</tbody></table></div>':'<div class="card empty">'+ic('shield')+'<b>No log entries yet</b>Actions appear here once you add or rotate a key.</div>'}
-const fpField=(id,l)=>'<label>'+l+'<input id="'+id+'" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="8 letters or digits, a to f"><span class="hint">Fingerprint only. Never paste the key.</span></label>';
-function addKey(){return modal({icon:'plus',kicker:'New key',title:'Add a key',confirm:'Register',body:'<form class="f"><label>Site<input id="m-site" autocomplete="off" autocapitalize="off" placeholder="demo-wiki.example"></label>'+fpField('m-fp','Key fingerprint')+'<label>Rotate by (optional)<input id="m-rb" type="date"><span class="hint">Up to '+S.policy.maxAgeDays+' days from today. Blank means '+S.policy.maxAgeDays+' days.</span></label></form>',
-onOk:async o=>{const rb=o.querySelector('#m-rb').value;await api('register',{site:o.querySelector('#m-site').value.trim(),fp:o.querySelector('#m-fp').value.trim(),rotate_by:rb?new Date(rb).toISOString():undefined});toast('Key registered');await load()}})}
-function rotateKey(fp,site){return modal({icon:'rot',kicker:'Rotate',title:'Rotate '+site,confirm:'Rotate',body:'<p>The new key takes over. The old key <code>'+fp+'</code> keeps working during the overlap, then stops.</p><form class="f">'+fpField('m-nf','New key fingerprint')+'<label>Old key keeps working for<div class="seg" id="m-ov"><button type="button" data-h="0">None</button><button type="button" data-h="2">2 h</button><button type="button" data-h="24" aria-pressed="true">24 h</button><button type="button" data-h="72">72 h</button></div></label></form>',
-onOpen:o=>o.querySelectorAll('#m-ov button').forEach(b=>b.onclick=()=>{o.querySelectorAll('#m-ov button').forEach(x=>x.setAttribute('aria-pressed',x===b));}),
-onOk:async o=>{const h=+o.querySelector('#m-ov [aria-pressed=true]').dataset.h;await api('rotate',{fp,new_fp:o.querySelector('#m-nf').value.trim(),overlap_hours:h});toast('Rotated. Old key '+(h?'works for '+h+' h':'stops now'));await load()}})}
-function revokeKey(fp,site,now){return modal({icon:'ban',danger:1,kicker:'Revoke',title:(now?'Revoke now: ':'Revoke ')+site,confirm:now?'Revoke now':'Revoke',body:'<p>Key <code>'+fp+'</code> '+(now?'will stop working immediately.':'will be blocked.')+' This cannot be undone.</p>'+(now?'':'<div class="f"><label>Stops<div class="seg" id="m-ov"><button type="button" data-h="0" aria-pressed="true">Immediately</button><button type="button" data-h="2">In 2 h</button><button type="button" data-h="24">In 24 h</button></div></label></div>'),
-onOpen:o=>o.querySelectorAll('#m-ov button').forEach(b=>b.onclick=()=>o.querySelectorAll('#m-ov button').forEach(x=>x.setAttribute('aria-pressed',x===b))),
-onOk:async o=>{const a=o.querySelector('#m-ov [aria-pressed=true]');const h=a?+a.dataset.h:0;await api('revoke',{fp,overlap_hours:h});toast(h?'Key stops in '+h+' h':'Key revoked');await load()}})}
-$('add').onclick=addKey;
-$('keys').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add!=null)return addKey();const k=S.keys.find(x=>x.fp===(b.dataset.r||b.dataset.v));if(!k)return;if(b.dataset.r)rotateKey(k.fp,k.site);else revokeKey(k.fp,k.site,!!b.dataset.now)};
-$('pf').onsubmit=async e=>{e.preventDefault();$('pe').textContent='';const b=$('ping');b.disabled=true;try{const r=await api('ping',{fp:$('pfp').value.trim()});$('pres').innerHTML='<div class="res '+(r.ok?'ok':'no')+'" role="status">'+ic(r.ok?'chk':'x')+'<div><b>'+(r.ok?'Allowed':'Denied')+': '+r.status+'</b><span class="hint">'+(r.site?esc(r.site)+'. ':'No key with this fingerprint. ')+(r.warning?esc(r.warning):'')+'</span></div></div>';await load()}catch(er){$('pres').innerHTML='';$('pe').textContent=er.message;if(/Rate/.test(er.message))toast(er.message,1)}b.disabled=false};
-$('seed').onclick=()=>modal({icon:'flask',danger:1,kicker:'Preview only',title:'Load fake demo data?',confirm:'Replace with demo data',body:'<p>This deletes everything in this preview, including the log, and loads made-up keys. Nothing real is affected.</p>',onOk:async()=>{await api('seed',{});toast('Demo data loaded');await load()}});
-load().catch(e=>toast(e.message,1));
+<script type="module">
+import{scanText}from'/lib/scan.js';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D=ms=>new Date(ms).toISOString().slice(0,10),T=ms=>new Date(ms).toISOString().slice(0,16).replace('T',' ')+' UTC';
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<2880?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+async function api(p,b){const r=await fetch('/api/'+p,b!==undefined?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});let j={};try{j=await r.json()}catch{}if(!r.ok)throw new Error(j.error||'Request failed ('+r.status+')');return j}
+function toast(m,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.textContent=m;$('toasts').append(t);setTimeout(()=>t.remove(),3800)}
+/* theme: System, Light or Dark */
+const mq=matchMedia('(prefers-color-scheme:dark)'),MODES=['system','light','dark'],mode=()=>{try{return localStorage.pgkTheme||'system'}catch{return'system'}};
+function theme(){const m=mode();document.documentElement.dataset.mode=m==='dark'||m==='system'&&mq.matches?'dark':'light';$('th').textContent='Theme: '+m}
+$('th').onclick=()=>{try{localStorage.pgkTheme=MODES[(MODES.indexOf(mode())+1)%3]}catch{}theme()};mq.addEventListener('change',theme);theme();
+$('mn').onclick=()=>document.body.classList.toggle('nav');
+/* modal */
+function modal({kicker,title,body,confirm,danger,onOpen,onOk}){return new Promise(res=>{const o=document.createElement('div');o.className='mo';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+o.innerHTML='<div class="mc"><small></small><h3></h3><div class="mb"></div><div class="ferr" role="alert"></div><div class="ma"><button class="btn" data-c>Cancel</button><button class="btn '+(danger?'d':'p')+'" data-ok></button></div></div>';
+o.querySelector('small').textContent=kicker||'';o.querySelector('h3').textContent=title;o.querySelector('.mb').innerHTML=body||'';const ok=o.querySelector('[data-ok]');ok.textContent=confirm;
+const prev=document.activeElement;document.body.append(o);const close=v=>{o.remove();prev&&prev.focus&&prev.focus();res(v)};
+o.querySelector('[data-c]').onclick=()=>close(false);o.onclick=e=>{if(e.target===o)close(false)};o.onkeydown=e=>{if(e.key==='Escape')close(false)};
+ok.onclick=async()=>{ok.disabled=true;try{await onOk(o);close(true)}catch(e){o.querySelector('.ferr').textContent=e.message;ok.disabled=false}};
+const f=o.querySelector('form');if(f)f.onsubmit=e=>{e.preventDefault();ok.click()};onOpen&&onOpen(o);(o.querySelector('input')||ok).focus()})}
+/* data */
+const PREV=/preview|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+let S=null,AL=[],DC=[],WH=false;
+async function load(redraw=true){const[s,a,d]=await Promise.all([api('state'),api('alerts').catch(()=>({alerts:[],webhook:false})),api('decoys').catch(()=>({decoys:[]}))]);S=s;AL=a.alerts;WH=a.webhook;DC=d.decoys;if(redraw)draw();else side()}
+const NAV=[['Overview','overview'],['Resources'],['Keys','keys',()=>S.keys.length],['Decoy keys','decoys',()=>DC.length],['Detection'],['Alerts','alerts',()=>AL.length,1],['Leak scanner','scan'],['Manage'],['Import','import'],['Audit log','log'],['Policy','policy'],['Test a key','ping']];
+const route=()=>{const h=location.hash.replace(/^#\/?/,'').split('/');return{page:h[0]||'overview',id:h[1]||''}};
+const bc=(...p)=>'<div class="bc"><a href="#/overview">Ingato</a>'+p.map(x=>' / '+(x[1]?'<a href="'+x[1]+'">'+esc(x[0])+'</a>':esc(x[0]))).join('')+'</div>';
+const ph=(t,sub,act='')=>'<div class="ph"><div><h1>'+esc(t)+'</h1>'+(sub?'<p class="sub">'+esc(sub)+'</p>':'')+'</div><div class="row">'+act+'</div></div>';
+const badge=(c,t)=>'<span class="bdg '+esc(c)+'">'+esc(t||c)+'</span>';
+const left=k=>k.status==='revoked'?'revoked':k.status==='overdue'?(-k.days_left)+' d overdue':k.days_left+' d left';
+const life=k=>{const p=Math.max(0,Math.min(1,(k.rotate_by-k.created_at)>0?1-(k.rotate_by-Date.now())/(k.rotate_by-k.created_at):1));return '<div class="bar '+(k.status==='overdue'?'bad':k.days_left<=14?'warn':'')+'"><i style="width:'+Math.round(p*100)+'%"></i></div>'};
+function side(){const{page}=route();$('side').innerHTML=NAV.map(n=>n.length===1?'<h6>'+n[0]+'</h6>':'<a href="#/'+n[1]+'"'+(n[1]===page?' aria-current="page"':'')+'><span>'+n[0]+'</span>'+(n[2]?'<span class="cnt'+(n[3]&&n[2]()?' bad':'')+'">'+n[2]()+'</span>':'')+'</a>').join('')}
+function draw(){if(!S)return;const{page,id}=route();side();document.body.classList.remove('nav');const M=$('main');
+const fn={overview,keys,decoys,alerts:alertsPg,scan,import:importPg,log:logPg,policy,ping}[page]||overview;M.innerHTML='';M.onclick=null;fn(M,id);document.title=({overview:'Overview',keys:'Keys',decoys:'Decoy keys',alerts:'Alerts',scan:'Leak scanner',import:'Import',log:'Audit log',policy:'Policy',ping:'Test a key'}[page]||'Overview')+' · Ingato'}
+addEventListener('hashchange',()=>{draw();$('main').focus()});
+const KINDS={overdue:'Overdue for rotation','due-soon':'Rotation due soon','leak-found':'Key found in a file','decoy-tripped':'Decoy key was used'};
+const remHtml=()=>AL.map(a=>'<div class="al'+(a.kind==='due-soon'?' warn':'')+'"><div><b>'+esc(KINDS[a.kind]||a.kind)+': '+esc(a.site)+'</b><span class="x">Fingerprint <code>'+esc(a.fp)+'</code>'+(a.owner?' · owner '+esc(a.owner):'')+(a.days_left!=null?' · '+(a.days_left<0?-a.days_left+' days overdue':a.days_left+' days left'):'')+'</span></div></div>').join('');
+/* Overview */
+function overview(M){const ks=S.keys,live=ks.filter(k=>k.status==='active'||k.status==='retiring'),od=ks.filter(k=>k.status==='overdue'),soon=S.reminders.filter(r=>r.kind==='due-soon'),un=live.filter(k=>!k.owner),trip=DC.filter(d=>Number(d.trips)>0);
+M.innerHTML=bc(['Overview'])+ph('Overview','Fingerprints only. No key is ever stored, shown or sent here.','<button class="btn p" data-add>Add key</button>'+(PREV?'<button class="btn" data-seed>Load fake demo data</button>':''))+remHtml()+
+'<div class="kpis"><a class="kpi" href="#/keys"><b>'+live.length+'</b><span>Keys in use</span></a><a class="kpi'+(od.length?' bad':'')+'" href="#/keys"><b>'+od.length+'</b><span>Overdue</span></a><a class="kpi" href="#/keys"><b>'+soon.length+'</b><span>Due within '+S.policy.reminderDays+' days</span></a><a class="kpi" href="#/keys"><b>'+un.length+'</b><span>No owner</span></a><a class="kpi'+(trip.length?' bad':'')+'" href="#/decoys"><b>'+DC.length+'</b><span>Decoys ('+trip.length+' used)</span></a><a class="kpi" href="#/log"><b>'+(S.chain.ok?'OK':'BROKEN')+'</b><span>Audit chain, '+S.chain.count+' rows</span></a></div>'+
+'<div class="panel"><h2>Recent activity <a class="btn s" href="#/log">Open audit log</a></h2><div class="tw"><table><thead><tr><th>Event<th>Key<th>Site<th>When</tr></thead><tbody>'+(S.log.slice(0,8).map(r=>'<tr><td>'+esc(r.event)+'<td><code>'+esc(r.fp)+'</code><td>'+esc(r.site)+'<td>'+ago(r.ts)+'</tr>').join('')||'<tr><td colspan=4><div class=empty><b>No activity yet</b></div>')+'</tbody></table></div></div>'}
+/* Keys */
+let KF={q:'',st:''};
+function keys(M,id){if(id)return keyDetail(M,id);
+M.innerHTML=bc(['Keys'])+ph('Keys','One live key per site. Each row is a fingerprint.','<button class="btn p" data-add>Add key</button>')+remHtml()+'<div class="panel"><div class="tools"><input id="kq" placeholder="Filter by site, fingerprint or owner" aria-label="Filter" value="'+esc(KF.q)+'"><select id="ks" aria-label="Status"><option value="">All statuses</option>'+['active','retiring','overdue','revoked'].map(s=>'<option'+(KF.st===s?' selected':'')+'>'+s+'</option>').join('')+'</select></div><div class="tw" id="kt"></div></div>';
+const paint=()=>{const q=KF.q.toLowerCase(),r=S.keys.filter(k=>(!KF.st||k.status===KF.st)&&(!q||(k.site+' '+k.fp+' '+(k.owner||'')).toLowerCase().includes(q)));
+$('kt').innerHTML=r.length?'<table><thead><tr><th>Site<th>Fingerprint<th>Status<th>Owner<th>Rotate by<th>Lifetime</tr></thead><tbody>'+r.map(k=>'<tr class="go" tabindex="0" data-fp="'+esc(k.fp)+'"><td><b>'+esc(k.site)+'</b><td><code>'+esc(k.fp)+'</code><td>'+badge(k.status)+'<td>'+(k.owner?esc(k.owner):badge('n','none'))+'<td>'+D(k.rotate_by)+' <span style="color:var(--dim)">('+left(k)+')</span><td>'+life(k)+'</tr>').join('')+'</tbody></table>':'<div class="empty"><b>'+(S.keys.length?'No keys match':'No keys yet')+'</b>'+(S.keys.length?'Change the filter.':'Add a key fingerprint to start tracking it.')+'</div>'};
+$('kq').oninput=e=>{KF.q=e.target.value;paint()};$('ks').onchange=e=>{KF.st=e.target.value;paint()};paint();
+$('kt').onclick=e=>{const t=e.target.closest('tr[data-fp]');if(t)location.hash='#/keys/'+t.dataset.fp};$('kt').onkeydown=e=>{if(e.key==='Enter'){const t=e.target.closest('tr[data-fp]');if(t)location.hash='#/keys/'+t.dataset.fp}}}
+async function keyDetail(M,fp){const k=S.keys.find(x=>x.fp===fp);if(!k){M.innerHTML=bc(['Keys','#/keys'],['Not found'])+'<div class="panel empty"><b>No key with that fingerprint</b></div>';return}
+const live=k.status==='active'||k.status==='retiring';
+M.innerHTML=bc(['Keys','#/keys'],[k.site])+ph(k.site,'Fingerprint '+k.fp,'<button class="btn" id="o-set">Set owner</button>'+(live?'<button class="btn" id="o-rot">Rotate</button><button class="btn d" id="o-rev">Revoke</button>':''))+
+'<div class="panel"><h2>Details '+badge(k.status)+'</h2><div class="pb"><dl class="dl"><dt>Site<dd>'+esc(k.site)+'<dt>Fingerprint<dd><code>'+esc(k.fp)+'</code><dt>Owner<dd>'+(k.owner?esc(k.owner):'none')+'<dt>Created<dd>'+T(k.created_at)+'<dt>Rotate by<dd>'+D(k.rotate_by)+' ('+left(k)+')<dt>Lifetime<dd>'+life(k)+(k.stops_at?'<dt>'+(k.status==='revoked'?'Stopped':'Stops')+'<dd>'+T(k.stops_at):'')+'</dl></div></div><div class="panel"><h2>History</h2><div class="tw" id="hist"><div class="empty">Loading</div></div></div>';
+$('o-set').onclick=()=>setOwner(k);if($('o-rot'))$('o-rot').onclick=()=>rotateKey(k);if($('o-rev'))$('o-rev').onclick=()=>revokeKey(k);
+try{const h=await api('log?limit=30&fp='+k.fp);$('hist').innerHTML=h.rows.length?'<table><thead><tr><th>#<th>Event<th>Time<th>Note</tr></thead><tbody>'+h.rows.map(r=>'<tr><td>'+r.seq+'<td>'+esc(r.event)+'<td>'+T(r.ts)+'<td class=w>'+esc(r.note)+'</tr>').join('')+'</tbody></table>':'<div class="empty">No history</div>'}catch(e){if($('hist'))$('hist').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
+const fpField=(id,l)=>'<label>'+l+'<input id="'+id+'" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="8 characters, 0-9 a-f"><span class="hint">Fingerprint only. Never paste the key.</span></label>';
+const addKey=()=>modal({kicker:'New key',title:'Add a key',confirm:'Register',body:'<form class="f"><label>Site<input id="m-site" autocomplete="off" autocapitalize="off" placeholder="demo-wiki.example"></label>'+fpField('m-fp','Key fingerprint')+'<label>Owner (optional)<input id="m-ow" maxlength="40" autocomplete="off" placeholder="Name or team"></label><label>Rotate by (optional)<input id="m-rb" type="date"><span class="hint">Up to '+S.policy.maxAgeDays+' days from today. Blank means '+S.policy.maxAgeDays+'.</span></label></form>',
+onOk:async o=>{const rb=o.querySelector('#m-rb').value;await api('register',{site:o.querySelector('#m-site').value.trim(),fp:o.querySelector('#m-fp').value.trim(),owner:o.querySelector('#m-ow').value.trim()||undefined,rotate_by:rb?new Date(rb).toISOString():undefined});toast('Key registered');await load()}});
+const setOwner=k=>modal({kicker:k.site,title:'Set owner',confirm:'Save',body:'<form class="f"><label>Owner<input id="m-ow" maxlength="40" autocomplete="off" value="'+esc(k.owner||'')+'" placeholder="Name or team"><span class="hint">A label, not a login. Blank clears it.</span></label></form>',onOk:async o=>{await api('owner',{fp:k.fp,owner:o.querySelector('#m-ow').value.trim()});toast('Owner saved');await load()}});
+const seg=def=>'<div class="seg" id="m-ov">'+[['0','None'],['2','2 h'],['24','24 h'],['72','72 h']].map(([h,l])=>'<button type="button" data-h="'+h+'"'+(h===def?' aria-pressed="true"':'')+'>'+l+'</button>').join('')+'</div>';
+const segOpen=o=>o.querySelectorAll('#m-ov button').forEach(b=>b.onclick=()=>o.querySelectorAll('#m-ov button').forEach(x=>x.setAttribute('aria-pressed',x===b)));
+const rotateKey=k=>modal({kicker:'Rotate',title:'Rotate '+k.site,confirm:'Rotate',body:'<p>The new key takes over. The old key <code>'+esc(k.fp)+'</code> keeps working during the overlap, then stops.</p><form class="f">'+fpField('m-nf','New key fingerprint')+'<label>Old key keeps working for'+seg('24')+'</label></form>',onOpen:segOpen,onOk:async o=>{const h=+o.querySelector('#m-ov [aria-pressed=true]').dataset.h;await api('rotate',{fp:k.fp,new_fp:o.querySelector('#m-nf').value.trim(),overlap_hours:h});toast('Rotated');location.hash='#/keys';await load()}});
+const revokeKey=k=>modal({kicker:'Revoke',title:'Revoke '+k.site,danger:1,confirm:'Revoke',body:'<p>Key <code>'+esc(k.fp)+'</code> will be blocked. This cannot be undone.</p><div class="f"><label>Stops after'+seg('0')+'</label></div>',onOpen:segOpen,onOk:async o=>{await api('revoke',{fp:k.fp,overlap_hours:+o.querySelector('#m-ov [aria-pressed=true]').dataset.h});toast('Key revoked');await load()}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-add]'))addKey();if(e.target.closest('[data-seed]'))modal({kicker:'Preview only',title:'Load fake demo data?',danger:1,confirm:'Replace with demo data',body:'<p>This deletes everything in this preview, including the log, and loads made-up keys. Nothing real is affected.</p>',onOk:async()=>{await api('seed',{});toast('Demo data loaded');await load()}})});
+/* Decoys */
+function decoys(M){M.innerHTML=bc(['Decoy keys'])+ph('Decoy keys','A decoy is a fake fingerprint you plant where a thief would look, such as an old .env. Nothing real uses it, so any use means someone found the file.','<button class="btn p" id="da">Plant decoy</button>')+
+'<div class="panel"><div class="tw">'+(DC.length?'<table><thead><tr><th>Label<th>Site<th>Fingerprint<th>Status<th>Planted<th>Last used<th></tr></thead><tbody>'+DC.map(d=>'<tr><td><b>'+esc(d.label)+'</b><td>'+esc(d.site)+'<td><code>'+esc(d.fp)+'</code><td>'+(Number(d.trips)?badge('bad','used '+Number(d.trips)+'x'):badge('ok','quiet'))+'<td>'+D(Number(d.created_at))+'<td>'+(d.tripped_at?ago(Number(d.tripped_at)):'never')+'<td><button class="btn s d" data-rm="'+esc(d.fp)+'">Remove</button></tr>').join('')+'</tbody></table>':'<div class="empty"><b>No decoys</b>Plant one and put its fingerprint in a file nobody should open.</div>')+'</div></div>';
+$('da').onclick=()=>modal({kicker:'Decoy',title:'Plant a decoy',confirm:'Plant',body:'<form class="f"><label>Where it will sit (site name)<input id="d-s" autocomplete="off" placeholder="old-wiki.example"></label>'+fpField('d-f','Fake fingerprint')+'<label>Label<input id="d-l" maxlength="40" placeholder="old wiki page"></label></form>',onOk:async o=>{await api('decoy/add',{site:o.querySelector('#d-s').value.trim(),fp:o.querySelector('#d-f').value.trim(),label:o.querySelector('#d-l').value.trim()||undefined});toast('Decoy planted');await load()}});
+M.onclick=e=>{const b=e.target.closest('[data-rm]');if(b)modal({kicker:'Decoy',title:'Remove decoy '+b.dataset.rm+'?',danger:1,confirm:'Remove',body:'<p>It will stop raising alerts. The log keeps its history.</p>',onOk:async()=>{await api('decoy/remove',{fp:b.dataset.rm});toast('Decoy removed');await load()}})}}
+/* Alerts */
+function alertsPg(M){M.innerHTML=bc(['Alerts'])+ph('Alerts','What would be sent now. Messages hold site, fingerprint, owner label and days left. Never a key.','<button class="btn" id="ad">Check (send nothing)</button><button class="btn p" id="as"'+(WH?'':' disabled')+'>Send now</button>')+
+'<div class="panel"><h2>Delivery '+(WH?badge('ok','webhook set'):badge('warn','no webhook'))+'</h2><div class="pb">'+(WH?'Alerts go to your webhook, once per key and kind a day.':'Set PGK_ALERT_WEBHOOK_URL on the server to send alerts out. Until then they show here only.')+'</div></div><div class="panel"><h2>Pending</h2><div class="tw">'+(AL.length?'<table><thead><tr><th>Alert<th>Site<th>Fingerprint<th>Owner<th>Detail</tr></thead><tbody>'+AL.map(a=>'<tr><td>'+badge(a.kind==='due-soon'?'warn':'bad',a.kind)+'<td>'+esc(a.site)+'<td><code>'+esc(a.fp)+'</code><td>'+esc(a.owner||'none')+'<td>'+(a.days_left!=null?(a.days_left<0?-a.days_left+' d overdue':a.days_left+' d left'):'')+'</tr>').join('')+'</tbody></table>':'<div class="empty"><b>Nothing pending</b></div>')+'</div></div>';
+const run=dry=>async()=>{try{const r=await api('alerts/run',{dry_run:dry});toast(dry?r.pending+' pending, nothing sent':r.sent+' sent, '+r.failed+' failed');await load()}catch(e){toast(e.message,1)}};$('ad').onclick=run(true);$('as').onclick=run(false)}
+/* Scanner */
+function scan(M){M.innerHTML=bc(['Leak scanner'])+ph('Leak scanner','Finds key-like text in a file you paste or open. It runs in this browser. Only the rule name, line and 8-hex fingerprint can leave it, and only if you press Report.')+
+'<div class="panel"><div class="pb f"><textarea id="st" aria-label="Text to scan" placeholder="Paste a config file, .env or log"></textarea><div class="row"><input type="file" id="sf" aria-label="File"><button class="btn p" id="sb">Scan</button><button class="btn" id="ss">Use fake sample</button></div><div class="hint">The text stays on this page. Nothing is uploaded.</div></div></div><div id="so"></div>';
+$('ss').onclick=()=>{$('st').value='# fake sample\nAWS_ACCESS_KEY_ID=AKIA'+'IOSFODNN7EXAMPLE\nname=demo\n'};
+$('sf').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>1048576)return toast('File over 1 MB',1);$('st').value=await f.text()};
+let found=[];$('sb').onclick=async()=>{found=await scanText($('st').value);$('so').innerHTML='<div class="panel"><h2>'+found.length+' finding(s)'+(found.length?'<button class="btn s" id="sr">Report fingerprints to Ingato</button>':'')+'</h2><div class="tw">'+(found.length?'<table><thead><tr><th>Line<th>Rule<th>Fingerprint<th>Registered here</tr></thead><tbody>'+found.map((f,i)=>'<tr><td>'+f.line+'<td>'+esc(f.rule)+'<td><code>'+esc(f.fp)+'</code><td id="r'+i+'">not checked</tr>').join('')+'</tbody></table>':'<div class="empty"><b>Nothing found</b></div>')+'</div></div>';
+if($('sr'))$('sr').onclick=async()=>{for(let i=0;i<found.length;i++){try{const r=await api('leak/report',{fp:found[i].fp,rule:found[i].rule});$('r'+i).innerHTML=r.matched?badge('bad','yes: '+r.site):badge('n','no')}catch(e){$('r'+i).textContent=e.message}}await load(false)}}}
+/* Import */
+function importPg(M){M.innerHTML=bc(['Import'])+ph('Import fingerprints','CSV with a header: site,fp and optionally owner,rotate_by. Up to 100 rows. Check first, then import. Columns that look like key values are refused.')+
+'<div class="panel"><div class="pb f"><textarea id="ic" aria-label="CSV" placeholder="site,fp,owner&#10;shop.example,5e1f00d2,Priya"></textarea><div class="row"><input type="file" id="if" accept=".csv,text/csv" aria-label="CSV file"><button class="btn" id="id">Check only</button><button class="btn p" id="ii">Import</button></div></div></div><div id="io"></div>';
+$('if').onchange=async e=>{const f=e.target.files[0];if(f&&f.size<=16000)$('ic').value=await f.text();else if(f)toast('File over 16 KB',1)};
+const run=dry=>async()=>{try{const r=await api('import',{csv:$('ic').value,dry_run:dry});$('io').innerHTML='<div class="panel"><h2>'+(dry?r.valid+' of '+r.total+' rows are valid':'Imported '+r.imported+' of '+r.total)+'</h2><div class="tw"><table><thead><tr><th>Row<th>Site<th>Fingerprint<th>Result</tr></thead><tbody>'+r.results.map(x=>'<tr><td>'+x.row+'<td>'+esc(x.site)+'<td><code>'+esc(x.fp)+'</code><td>'+(x.ok?badge('ok'):badge('bad',x.error))+'</tr>').join('')+'</tbody></table></div></div>';if(!dry)await load(false)}catch(e){toast(e.message,1)}};$('id').onclick=run(true);$('ii').onclick=run(false)}
+/* Audit log */
+let LF={event:'',q:''};
+function logPg(M){M.innerHTML=bc(['Audit log'])+ph('Audit log','Every action, with fingerprints only. Each row locks to the one before it, so edits or removed rows show up. The log has one signed-in owner, so it does not record a separate person per action.','<a class="btn" href="/api/log/export?format=json" download>Export JSON</a><a class="btn" href="/api/log/export?format=csv" download>Export CSV</a>')+
+'<div class="panel"><h2>Chain '+(S.chain.ok?badge('ok','intact, '+S.chain.count+' rows'):badge('bad','broken at row '+S.chain.brokenAt))+'</h2><div class="tools"><select id="le" aria-label="Event"><option value="">All events</option></select><input id="lq" placeholder="Fingerprint (8 hex) or site" aria-label="Fingerprint or site" value="'+esc(LF.q)+'"><button class="btn s" id="lg">Apply</button></div><div class="tw" id="lt"></div><div class="pb" id="lm"></div></div>';
+let next=null,ev=[];const q=()=>{const v=$('lq').value.trim().toLowerCase();return(LF.event?'&event='+encodeURIComponent(LF.event):'')+(/^[0-9a-f]{8}$/.test(v)?'&fp='+v:v?'&site='+encodeURIComponent(v):'')};
+const fetchPage=async more=>{try{const r=await api('log?limit=50'+q()+(more&&next?'&before='+next:''));next=r.next;if(!ev.length){ev=r.events;$('le').innerHTML='<option value="">All events</option>'+ev.map(x=>'<option'+(x===LF.event?' selected':'')+'>'+esc(x)+'</option>').join('')}
+const rows=r.rows.map(x=>'<tr><td>'+x.seq+'<td>'+T(x.ts)+'<td>'+esc(x.event)+'<td><code>'+esc(x.fp)+'</code><td>'+esc(x.site)+'<td class=w>'+esc(x.note)+'<td><code>'+esc(x.hash.slice(0,8))+'</code></tr>').join('');
+if(!more)$('lt').innerHTML=r.rows.length?'<table><thead><tr><th>#<th>Time<th>Event<th>Key<th>Site<th>Detail<th>Hash</tr></thead><tbody id="lb"></tbody></table>':'<div class="empty"><b>No rows</b></div>';if($('lb'))$('lb').insertAdjacentHTML('beforeend',rows);
+$('lm').innerHTML=r.more?'<button class="btn s" id="lmo">Load older</button>':'';if($('lmo'))$('lmo').onclick=()=>fetchPage(true)}catch(e){$('lt').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}};
+$('lg').onclick=()=>{LF.event=$('le').value;LF.q=$('lq').value;fetchPage(false)};fetchPage(false)}
+/* Policy */
+function policy(M){const p=S.policy,row=(a,b,c,e)=>'<tr><td><b>'+a+'</b><td>'+b+'<td>'+c+'<td>'+(e?badge('ok','enforced'):badge('warn','warning only'))+'</tr>';
+M.innerHTML=bc(['Policy'])+ph('Policy','The rules Ingato applies. Enforced means the action is refused. Warning means it only tells you.')+'<div class="panel"><div class="tw"><table><thead><tr><th>Rule<th>Value<th>What happens<th>Mode</tr></thead><tbody>'+row('Max key age',p.maxAgeDays+' days','A rotate-by date further away is refused.',1)+row('Keys per site','1 live key','A second live key for a site is refused.',1)+row('Overlap on rotate or revoke','up to '+p.maxOverlapHours+' h','Default '+p.defaultOverlapHours+' h. The old key stops after that.',1)+row('Ping limit',p.pingPerMinute+' a minute','Per key. Over the limit is refused.',1)+row('Reminder window',p.reminderDays+' days','Keys inside it are listed as due soon.',0)+row('Key values','never accepted','Fields like key, secret, token, password are refused on every route.',1)+row('Writes','JSON only, 16 KB, same origin','Other writes are refused. 120 writes a minute per address on the self-hosted server.',1)+'</tbody></table></div></div>'}
+/* Test a key */
+function ping(M){M.innerHTML=bc(['Test a key'])+ph('Test a key','Check whether a fingerprint is still allowed. Limited to '+S.policy.pingPerMinute+' a minute per key. A decoy answers like an unknown key.')+'<div class="panel"><div class="pb"><form class="f" id="pf" style="max-width:420px">'+fpField('pfp','Key fingerprint')+'<div><button class="btn p" id="pb">Test</button></div></form><div class="ferr" id="pe"></div><div id="pres"></div></div></div>';
+$('pf').onsubmit=async e=>{e.preventDefault();$('pe').textContent='';$('pb').disabled=true;try{const r=await api('ping',{fp:$('pfp').value.trim()});$('pres').innerHTML='<p>'+badge(r.ok?'ok':'bad',(r.ok?'Allowed':'Denied')+': '+r.status)+' '+(r.site?esc(r.site)+'. ':'No key with this fingerprint. ')+esc(r.warning||'')+'</p>';await load(false)}catch(x){$('pe').textContent=x.message}$('pb').disabled=false}}
+/* global search */
+$('gs').onkeydown=e=>{if(e.key==='Enter'){KF.q=e.target.value;KF.st='';location.hash='#/keys';draw()}};
+if(PREV)$('env').hidden=false;
+load().catch(e=>{$('main').innerHTML='<div class="panel empty"><b>Could not load</b>'+esc(e.message)+'</div>'});
 </script></body></html>
