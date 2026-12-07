@@ -260,7 +260,9 @@ export async function leakReport(db, now, b) {
   b = cleanBody(b); const fp = fpOf(b); if (typeof b.rule !== 'string' || !RULE.test(b.rule)) throw new Err(422, 'rule must be a short lowercase name');
   const k = await db.prepare('SELECT * FROM pgk_keys WHERE fp=?').bind(fp).first();
   if (!k) return { matched: false };
-  await append(db, now, 'leak-found', fp, k.site, 'rule ' + b.rule); return { matched: true, site: k.site, owner: k.owner || null };
+  /* One leak-found row per key per 10 minutes, so a loop of reports cannot flood the log. */
+  if (!(await db.prepare("SELECT 1 x FROM pgk_log WHERE event='leak-found' AND fp=? AND ts>?").bind(fp, now - 600000).first())) await append(db, now, 'leak-found', fp, k.site, 'rule ' + b.rule);
+  return { matched: true, site: k.site, owner: k.owner || null };
 }
 /* ---- Alerts ---- */
 const COOLDOWN = DAY;
@@ -319,4 +321,20 @@ export async function importKeys(db, now, b) {
   }
   if (!dry && rows.length) await append(db, now, 'import', '-', '-', ok + ' of ' + rows.length + ' rows imported');
   return { dry_run: dry, total: rows.length, imported: dry ? 0 : ok, valid: ok, results };
+}
+
+/* ---- Audit log view: filtered, paged, fingerprints only. The "who" is the single signed-in owner; the log has no per-person field. ---- */
+const EVENT = /^[a-z0-9-]{1,32}$/;
+export async function logPage(db, q) {
+  const lim = Math.min(200, Math.max(1, Number(q.limit) || 50)), before = q.before ? Number(q.before) : null;
+  if (before != null && !Number.isInteger(before)) throw new Err(422, 'before must be a number');
+  const where = [], args = [];
+  if (q.event) { if (!EVENT.test(q.event)) throw new Err(422, 'bad event filter'); where.push('event=?'); args.push(q.event); }
+  if (q.fp) { if (!FP.test(q.fp)) throw new Err(422, 'bad fingerprint filter'); where.push('fp=?'); args.push(q.fp); }
+  if (q.site) { if (!SITE.test(q.site)) throw new Err(422, 'bad site filter'); where.push('site=?'); args.push(q.site); }
+  if (before != null) { where.push('seq<?'); args.push(before); }
+  const rows = (await db.prepare('SELECT seq,ts,event,fp,site,note,hash FROM pgk_log' + (where.length ? ' WHERE ' + where.join(' AND ') : '') + ' ORDER BY seq DESC LIMIT ' + (lim + 1)).bind(...args).all()).results;
+  const more = rows.length > lim; if (more) rows.pop();
+  const kinds = (await db.prepare('SELECT DISTINCT event FROM pgk_log ORDER BY event').all()).results.map(r => r.event);
+  return { rows, more, next: more ? rows[rows.length - 1].seq : null, events: kinds };
 }

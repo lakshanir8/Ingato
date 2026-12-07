@@ -37,11 +37,11 @@ export async function createServer({ env = process.env, db } = {}) {
   const aenv = { PGK_ALERT_WEBHOOK_URL: env.PGK_ALERT_WEBHOOK_URL, PGK_ALERT_SECRET: env.PGK_ALERT_SECRET }, aevery = Number(env.PGK_ALERT_EVERY_MIN || 0); let atimer = null;
   const alertNow = async () => { const snd = makeSender(aenv); if (!snd) return; try { await C.init(db); await C.runAlerts(db, Date.now(), snd); } catch { /* retried next time */ } };
   if (aevery > 0 && makeSender(aenv)) { atimer = setInterval(alertNow, Math.max(1, aevery) * 60000); atimer.unref?.(); }
-  const fails = new Map(); /* ip -> [timestamps] */
+  const fails = new Map(), writes = new Map(); /* ip -> [timestamps] */
   const html = readFileSync(join(ROOT, 'index.html'));
   /* Static files are a fixed list, read once. Nothing is served from a path the visitor chooses. */
   const statics = {}; for (const [u, f, t] of [['/lib/scan.js', 'lib/scan.js', 'text/javascript; charset=utf-8'], ['/demo/shared.js', 'demo/shared.js', 'text/javascript; charset=utf-8'], ['/demo/a/', 'demo/a/index.html', 'text/html; charset=utf-8'], ['/demo/b/', 'demo/b/index.html', 'text/html; charset=utf-8'], ['/demo/c/', 'demo/c/index.html', 'text/html; charset=utf-8'], ['/demo/', 'demo/index.html', 'text/html; charset=utf-8']]) if (existsSync(join(ROOT, f))) statics[u] = [readFileSync(join(ROOT, f)), t];
-  const send = (res, code, body, h = {}) => { res.writeHead(code, { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'referrer-policy': 'no-referrer', ...h }); res.end(body); };
+  const send = (res, code, body, h = {}) => { res.writeHead(code, { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'referrer-policy': 'no-referrer', 'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()', 'cross-origin-opener-policy': 'same-origin', 'cross-origin-resource-policy': 'same-origin', ...(secure ? { 'strict-transport-security': 'max-age=31536000' } : {}), ...h }); res.end(body); };
   const srv = http.createServer(async (req, res) => {
     try {
       const ip = env.PGK_TRUST_PROXY === '1' ? (String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() || req.socket.remoteAddress) : req.socket.remoteAddress, now = Date.now(); /* PGK_TRUST_PROXY=1 only when a proxy you run sets X-Forwarded-For: the LAST entry is the one your proxy added */
@@ -73,6 +73,8 @@ export async function createServer({ env = process.env, db } = {}) {
       if (url.pathname === '/api/anchor/push' && req.method === 'POST') { if (req.headers.origin !== url.origin) return send(res, 403, '{"error":"same-origin only"}', { 'content-type': 'application/json' }); return send(res, 200, JSON.stringify(await anchor.anchorNow(true)), { 'content-type': 'application/json' }); }
       if (url.pathname === '/api/anchor/check-file' && req.method === 'GET') return send(res, 200, JSON.stringify(await anchor.checkFile()), { 'content-type': 'application/json' });
       if (url.pathname === '/api/anchor/targets' && req.method === 'GET') return send(res, 200, JSON.stringify(anchor.targets()), { 'content-type': 'application/json' });
+      if (req.method === 'POST') { /* write limit per address: 120 a minute. Ping has its own, tighter limit. */
+        const w = (writes.get(ip) || []).filter(t => now - t < 60000); if (w.length >= 120) return send(res, 429, '{"error":"Too many requests"}', { 'content-type': 'application/json', 'retry-after': '60' }); w.push(now); writes.set(ip, w); if (writes.size > 5000) writes.clear(); }
       const chunks = []; if (req.method === 'POST') { let n = 0; for await (const c of req) { n += c.length; if (n > 16384) return send(res, 413, 'Too large'); chunks.push(c); } }
       const request = new Request(url, { method: req.method, headers: req.headers, body: req.method === 'POST' ? Buffer.concat(chunks) : undefined });
       const r = await onRequest({ request, env: { DB: db, ...aenv }, params: { path: url.pathname.slice(5).split('/') } });

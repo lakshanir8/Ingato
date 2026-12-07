@@ -1,6 +1,7 @@
 import * as C from '../_lib/core.js';
 import { makeSender } from '../_lib/alerts.js';
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+const MAX_BODY = 16384;
 /* Runs only after the PageGate middleware let the visitor through. Writes also need a same-origin Origin header. */
 export async function onRequest({ request, env, params }) {
   const db = env.DB; if (!db) return J({ error: 'no database bound' }, 503);
@@ -8,6 +9,7 @@ export async function onRequest({ request, env, params }) {
   try {
     await C.init(db);
     if (m === 'GET' && path === 'state') return J(await C.state(db, now));
+    if (m === 'GET' && path === 'log') return J(await C.logPage(db, Object.fromEntries(u.searchParams)));
     if (m === 'GET' && path === 'log/export') { const r = await C.exportLog(db, u.searchParams.get('format') === 'csv' ? 'csv' : 'json'); return new Response(r.body, { headers: { 'content-type': r.type, 'content-disposition': 'attachment; filename="ingato-log.' + (r.type === 'text/csv' ? 'csv' : 'json') + '"', 'cache-control': 'no-store' } }); }
     if (m === 'GET' && path === 'anchor') return J(await C.head(db));
     if (m === 'GET' && path === 'log/verify') return J(await C.verifyChain(db));
@@ -15,7 +17,9 @@ export async function onRequest({ request, env, params }) {
     if (m === 'GET' && path === 'decoys') return J(await C.listDecoys(db));
     if (m !== 'POST') return J({ error: 'not found' }, 404);
     if (request.headers.get('origin') !== u.origin) return J({ error: 'same-origin only' }, 403);
-    const body = await request.json().catch(() => null);
+    if (!/^application\/json\b/i.test(request.headers.get('content-type') || '')) return J({ error: 'JSON only' }, 415);
+    const raw = await request.text(); if (raw.length > MAX_BODY) return J({ error: 'Too large' }, 413);
+    let body = null; try { body = JSON.parse(raw); } catch { /* body stays null, handlers answer 400 */ }
     const fn = { register: C.register, rotate: C.rotate, revoke: C.revoke, ping: C.ping, owner: C.setOwner, 'decoy/add': C.addDecoy, 'decoy/remove': C.removeDecoy, 'leak/report': C.leakReport, import: C.importKeys }[path];
     if (fn) return J(await fn(db, now, body));
     if (path === 'anchor/check') return J(await C.checkAnchors(db, body && body.anchors));
