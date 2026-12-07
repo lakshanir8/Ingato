@@ -1,0 +1,45 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Ingato · C Console</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0d09;--p:#10130e;--ink:#d9e3c9;--dim:#7d8a70;--line:#232a1d;--acc:#b9ff66;--bad:#ff8a73;--warn:#ffcf66}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;height:100vh;display:grid;grid-template-rows:auto 1fr auto}
+header{display:flex;gap:16px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}header b{color:var(--acc)}header span{color:var(--dim)}.sp{flex:1}
+main{display:grid;grid-template-columns:minmax(280px,1fr) 1.4fr;min-height:0}section{overflow:auto;padding:12px 14px}section+section{border-left:1px solid var(--line);background:var(--p)}
+h3{margin:14px 0 6px;color:var(--dim);font-weight:400;text-transform:uppercase;font-size:12px;letter-spacing:.1em}h3:first-child{margin-top:0}
+.r{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 8px;border:1px solid transparent;border-radius:6px;cursor:pointer}.r:hover,.r.sel{border-color:var(--line);background:var(--p)}.r.sel{border-color:var(--acc)}.r small{color:var(--dim)}
+.s{font-weight:700}.s.active{color:var(--acc)}.s.overdue,.s.revoked,.bad{color:var(--bad)}.s.retiring,.w{color:var(--warn)}
+textarea,input{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}textarea{min-height:110px}
+button{background:none;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer;min-height:40px}button.o{color:var(--ink);border-color:var(--line)}.row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+.tabs{display:flex;gap:2px;margin-bottom:10px;overflow:auto}.tabs button{border:0;color:var(--dim);border-radius:0;border-bottom:2px solid transparent;padding:6px 12px}.tabs button[aria-selected=true]{color:var(--acc);border-color:var(--acc)}
+.line{padding:3px 0;border-bottom:1px dotted var(--line);overflow-wrap:anywhere}.a{padding:8px;border-left:3px solid var(--bad);background:var(--p);margin-bottom:6px}.a.w{border-color:var(--warn)}
+footer{padding:8px 14px;border-top:1px solid var(--line);color:var(--dim);font-size:12px}
+@media(max-width:760px){body{height:auto}main{grid-template-columns:1fr}section+section{border-left:0;border-top:1px solid var(--line)}}
+</style>
+<header><b>ingato</b><span id=hs></span><span class=sp></span><span id=ch></span></header>
+<main><section><div id=al></div><h3>keys</h3><div id=kl></div></section>
+<section><div class=tabs id=tabs><button data-t=detail aria-selected=true>detail</button><button data-t=decoy>decoys</button><button data-t=scan>scan</button><button data-t=imp>import</button><button data-t=log>log</button></div><div id=pane></div></section></main>
+<footer id=foot></footer>
+<script type=module>
+import{esc,api,wire,dayText,when,kindText,scanAndReport,importCsv,loadDemo,SAMPLE_CSV,FOOT}from'/demo/shared.js';
+const $=i=>document.getElementById(i);$('foot').textContent=FOOT;let tab='detail',sel=null,D=null,scanOut='',impOut='';
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));draw()};
+document.addEventListener('keydown',e=>{if(!D||/INPUT|TEXTAREA/.test(e.target.tagName))return;const ks=D.state.keys,i=ks.findIndex(k=>k.fp===sel);if(e.key==='j'||e.key==='ArrowDown'){sel=ks[Math.min(ks.length-1,i+1)]?.fp;draw();e.preventDefault()}if(e.key==='k'||e.key==='ArrowUp'){sel=ks[Math.max(0,i-1)]?.fp;draw();e.preventDefault()}});
+const refresh=wire(d=>{D=d;if(!sel||!d.state.keys.some(k=>k.fp===sel))sel=d.state.keys[0]?.fp;draw()});
+function draw(){const d=D,ks=d.state.keys;$('hs').textContent=ks.length+' keys · '+d.decoys.length+' decoys · j/k to move';$('ch').innerHTML='chain <span class="'+(d.state.chain.ok?'s active':'bad')+'">'+(d.state.chain.ok?'intact':'BROKEN')+'</span>';
+ $('al').innerHTML=d.alerts.map(a=>`<div class="a ${a.kind==='due-soon'?'w':''}"><b>${kindText(a)}</b><br>${esc(a.site)} ${esc(a.fp)}${a.owner?' ['+esc(a.owner)+']':''}</div>`).join('');
+ $('kl').innerHTML=ks.length?ks.map(k=>`<div class="r ${k.fp===sel?'sel':''}" data-fp=${k.fp}><b>${esc(k.site)}</b><span class="s ${k.status}">${k.status}</span><small>${k.fp} · ${esc(k.owner||'-')}</small><small>${dayText(k)}</small></div>`).join(''):'<p>no keys. <button id=demo>load fake demo data</button></p>';
+ if($('demo'))$('demo').onclick=async()=>{await loadDemo();refresh()};
+ $('kl').onclick=e=>{const r=e.target.closest('.r');if(r){sel=r.dataset.fp;draw()}};
+ const P=$('pane');
+ if(tab==='detail'){const k=ks.find(x=>x.fp===sel);P.innerHTML=k?`<h3>${esc(k.site)}</h3><div class=line>fingerprint  ${k.fp}</div><div class=line>status       <span class="s ${k.status}">${k.status}</span></div><div class=line>owner        ${esc(k.owner||'unassigned')}</div><div class=line>rotate by    ${new Date(k.rotate_by).toISOString().slice(0,10)} (${dayText(k)})</div><h3>set owner</h3><div class=row><input id=ow placeholder="name or team" value="${esc(k.owner||'')}"><button id=os>save</button></div><p id=om class=bad></p><h3>recent log</h3>${d.state.log.filter(l=>l.fp===k.fp).slice(0,8).map(l=>`<div class=line>${l.seq} ${esc(l.event)}</div>`).join('')||'<div class=line>none</div>'}`:'<p>select a key</p>';
+  if($('os'))$('os').onclick=async()=>{try{await api('owner',{fp:sel,owner:$('ow').value});refresh()}catch(e){$('om').textContent=e.message}}}
+ if(tab==='decoy'){P.innerHTML=`<h3>decoys</h3>${d.decoys.map(x=>`<div class=line>${x.fp}  ${esc(x.label)} @ ${esc(x.site)}  ${Number(x.trips)?'<span class=bad>USED '+x.trips+'x '+when(x.tripped_at)+'</span>':'quiet'}</div>`).join('')||'<div class=line>none</div>'}<h3>plant</h3><div class=row><input id=ds placeholder="site"><input id=df placeholder="8 hex"><button id=da>plant</button></div><p id=dm class=bad></p>`;
+  $('da').onclick=async()=>{try{await api('decoy/add',{site:$('ds').value,fp:$('df').value});refresh()}catch(e){$('dm').textContent=e.message}}}
+ if(tab==='scan'){P.innerHTML=`<h3>scan (local, nothing sent but fingerprints)</h3><textarea id=st></textarea><div class=row><button id=sb>scan</button><button class=o id=ss>fake sample</button></div><div id=so>${scanOut}</div>`;
+  $('ss').onclick=()=>{$('st').value='AWS_ID=AKIA'+'IOSFODNN7EXAMPLE\n'};
+  $('sb').onclick=async()=>{const r=await scanAndReport($('st').value,true);scanOut=r.length?r.map(x=>`<div class=line>L${x.line} ${esc(x.rule)} ${x.fp} ${x.matched?'<span class=bad>YOURS: '+esc(x.site)+'</span>':'unknown'}</div>`).join(''):'<div class=line>nothing found</div>';$('so').innerHTML=scanOut;refresh()}}
+ if(tab==='imp'){P.innerHTML=`<h3>import site,fp,owner (max 100)</h3><textarea id=ic></textarea><div class=row><button class=o id=is>sample</button><button class=o id=id>check</button><button id=ii>import</button></div><div id=io>${impOut}</div>`;
+  $('is').onclick=()=>$('ic').value=SAMPLE_CSV;
+  const run=dry=>async()=>{try{const r=await importCsv($('ic').value,dry);impOut=`<div class=line>${dry?r.valid+'/'+r.total+' ok':'imported '+r.imported+'/'+r.total}</div>`+r.results.map(x=>`<div class=line>${x.row} ${esc(x.site)} ${esc(x.fp)} ${x.ok?'ok':'<span class=bad>'+esc(x.error)+'</span>'}</div>`).join('');$('io').innerHTML=impOut;if(!dry)refresh()}catch(e){$('io').textContent=e.message}};
+  $('id').onclick=run(true);$('ii').onclick=run(false)}
+ if(tab==='log')P.innerHTML='<h3>log</h3>'+d.state.log.map(l=>`<div class=line>${l.seq}  ${esc(l.event)}  ${esc(l.fp)}  ${esc(l.site)}</div>`).join('')}
+</script></html>
