@@ -189,8 +189,9 @@ export async function ping(db, now, b) {
 /* Noise rows (rate-limited pings, pings for unknown keys) are capped at 30 per minute across the service. Past that, one 'log-throttled' row
    per minute says how many were dropped, so the log cannot be grown without limit by spamming pings. */
 const NOISE_PER_MIN = 30;
+const NOISE_EVENTS = "'ping-limited','ping-denied-unknown','decoy-tripped'";
 async function appendNoise(db, now, event, fp, site, note) {
-  const n = Number((await db.prepare("SELECT COUNT(*) c FROM pgk_log WHERE ts>? AND event IN ('ping-limited','ping-denied-unknown')").bind(now - 60000).first()).c);
+  const n = Number((await db.prepare("SELECT COUNT(*) c FROM pgk_log WHERE ts>? AND event IN (" + NOISE_EVENTS + ")").bind(now - 60000).first()).c);
   if (n < NOISE_PER_MIN) return append(db, now, event, fp, site, note);
   if (!(await db.prepare("SELECT 1 x FROM pgk_log WHERE ts>? AND event='log-throttled'").bind(now - 60000).first())) await append(db, now, 'log-throttled', '-', '-', 'more than ' + NOISE_PER_MIN + ' noise rows a minute; extra ones are not logged');
 }
@@ -200,6 +201,10 @@ async function pingNow(db, now, fp) {
   await db.prepare('INSERT INTO pgk_pings (ts,fp) VALUES (?,?)').bind(now, fp).run();
   await db.prepare('DELETE FROM pgk_pings WHERE ts<?').bind(now - 3600000).run();
   const k = await db.prepare('SELECT * FROM pgk_keys WHERE fp=?').bind(fp).first();
+  if (!k) { /* A decoy answers exactly like an unknown key, so a thief learns nothing, while the owner is told. */
+    const d = await db.prepare('SELECT * FROM pgk_decoys WHERE fp=?').bind(fp).first();
+    if (d) { await db.prepare('UPDATE pgk_decoys SET trips=trips+1, tripped_at=? WHERE fp=?').bind(now, fp).run(); await appendNoise(db, now, 'decoy-tripped', fp, d.site, 'decoy used'); return { ok: false, status: 'unknown', site: null, warning: undefined }; }
+  }
   const st = k ? status(k, now) : 'unknown', ok = st === 'active' || st === 'retiring';
   await (k ? append : appendNoise.bind(null))(db, now, k ? (ok ? 'ping-ok' : 'ping-denied') : 'ping-denied-unknown', fp, k ? k.site : '-', st);
   return { ok, status: st, site: k ? k.site : null, warning: st === 'retiring' ? 'Rotate to the new key before ' + new Date(k.retire_at).toISOString() : undefined };
@@ -227,4 +232,91 @@ export async function seed(db, now) {
   await ins('k-aabbccdd', 'demo-app.example', 'aabbccdd', now - 2 * HOUR, now + 88 * DAY); await append(db, now - 2 * HOUR, 'rotate', 'aabbccdd', 'demo-app.example', 'replaces 55667788; old key works for 8h');
   for (const [fp, o] of [['a1b2c3d4', 'Priya'], ['0f9e8d7c', 'Ops team'], ['11223344', 'Priya'], ['aabbccdd', 'Dev team']]) await db.prepare('UPDATE pgk_keys SET owner=? WHERE fp=?').bind(o, fp).run();
   await append(db, now, 'seed', '-', '-', 'fake demo data loaded');
+}
+
+/* ---- Decoy keys (honey tokens). A decoy is a fake fingerprint planted where a thief would look (an old .env, a wiki page).
+   Nobody legitimate uses it, so any ping of it means someone found the file. It is not a key and unlocks nothing. ---- */
+const LABEL = /^[A-Za-z0-9 ._@:-]{1,40}$/;
+export async function addDecoy(db, now, b) {
+  b = cleanBody(b); const fp = fpOf(b);
+  if (typeof b.site !== 'string' || !SITE.test(b.site)) throw new Err(422, 'site must be a lowercase hostname-like name');
+  const label = b.label == null || b.label === '' ? 'decoy' : b.label; if (typeof label !== 'string' || !LABEL.test(label)) throw new Err(422, 'label must be 1 to 40 letters, digits, spaces or . _ @ : -');
+  return withLock(db, 'site:' + b.site, async () => {
+    if (await db.prepare('SELECT 1 x FROM pgk_keys WHERE fp=?').bind(fp).first()) throw new Err(409, 'That fingerprint belongs to a real key');
+    if (await db.prepare('SELECT 1 x FROM pgk_decoys WHERE fp=?').bind(fp).first()) throw new Err(409, 'Decoy already planted');
+    if (Number((await db.prepare('SELECT COUNT(*) c FROM pgk_decoys').first()).c) >= 200) throw new Err(409, 'At most 200 decoys');
+    await db.prepare('INSERT INTO pgk_decoys (fp,site,label,created_at,trips) VALUES (?,?,?,?,0)').bind(fp, b.site, label, now).run();
+    await append(db, now, 'decoy-planted', fp, b.site, label); return { fp, site: b.site, label };
+  });
+}
+export async function listDecoys(db) { return { decoys: (await db.prepare('SELECT fp,site,label,created_at,trips,tripped_at FROM pgk_decoys ORDER BY created_at DESC').all()).results }; }
+export async function removeDecoy(db, now, b) {
+  b = cleanBody(b); const fp = fpOf(b); const d = await db.prepare('SELECT * FROM pgk_decoys WHERE fp=?').bind(fp).first(); if (!d) throw new Err(404, 'Unknown decoy');
+  await db.prepare('DELETE FROM pgk_decoys WHERE fp=?').bind(fp).run(); await append(db, now, 'decoy-removed', fp, d.site, 'removed'); return { fp };
+}
+/* ---- Leak report. The scanner (browser or scripts/scan.mjs) runs on the owner's machine and sends only rule name and fingerprint. ---- */
+const RULE = /^[a-z0-9-]{1,40}$/;
+export async function leakReport(db, now, b) {
+  b = cleanBody(b); const fp = fpOf(b); if (typeof b.rule !== 'string' || !RULE.test(b.rule)) throw new Err(422, 'rule must be a short lowercase name');
+  const k = await db.prepare('SELECT * FROM pgk_keys WHERE fp=?').bind(fp).first();
+  if (!k) return { matched: false };
+  await append(db, now, 'leak-found', fp, k.site, 'rule ' + b.rule); return { matched: true, site: k.site, owner: k.owner || null };
+}
+/* ---- Alerts ---- */
+const COOLDOWN = DAY;
+export async function computeAlerts(db, now) {
+  const st = await state(db, now), out = [], owners = Object.fromEntries(st.keys.map(k => [k.fp, k.owner]));
+  for (const r of st.reminders) out.push({ kind: r.kind, fp: r.fp, site: r.site, owner: owners[r.fp] || null, days_left: r.days_left, at: 0 });
+  const ev = (await db.prepare("SELECT ts,event,fp,site FROM pgk_log WHERE event IN ('leak-found','decoy-tripped') AND ts>? ORDER BY seq DESC LIMIT 50").bind(now - 7 * DAY).all()).results;
+  for (const e of ev) if (!out.some(o => o.kind === e.event && o.fp === e.fp)) out.push({ kind: e.event, fp: e.fp, site: e.site, owner: owners[e.fp] || null, days_left: null, at: e.ts });
+  const dtrip = (await db.prepare('SELECT fp,site,tripped_at FROM pgk_decoys WHERE tripped_at>?').bind(now - 7 * DAY).all()).results;
+  for (const d of dtrip) { const o = out.find(x => x.kind === 'decoy-tripped' && x.fp === d.fp); if (o) o.at = Math.max(o.at, d.tripped_at); else out.push({ kind: 'decoy-tripped', fp: d.fp, site: d.site, owner: null, days_left: null, at: d.tripped_at }); }
+  return out;
+}
+export async function pendingAlerts(db, now) {
+  const res = [];
+  for (const a of await computeAlerts(db, now)) {
+    const last = await db.prepare('SELECT MAX(sent_at) m FROM pgk_alerts WHERE fp=? AND kind=?').bind(a.fp, a.kind).first(), m = last && last.m != null ? Number(last.m) : 0;
+    const quiet = a.at ? m >= a.at : m > now - COOLDOWN; if (!quiet) res.push(a);
+  }
+  return res;
+}
+/* send is async (alert) => void and throws on failure; an alert is marked sent only after it went out, so a failure is retried next run. */
+export async function runAlerts(db, now, send, dry = false) {
+  const p = await pendingAlerts(db, now); if (dry || !send) return { pending: p.length, sent: 0, failed: 0, dry: true, alerts: p.map(({ at, ...a }) => a) };
+  let sent = 0, failed = 0;
+  for (const a of p) { try { await send(a); await db.prepare('INSERT INTO pgk_alerts (fp,kind,sent_at) VALUES (?,?,?)').bind(a.fp, a.kind, now).run(); sent++; } catch { failed++; } }
+  await db.prepare('DELETE FROM pgk_alerts WHERE sent_at<?').bind(now - 30 * DAY).run();
+  if (sent || failed) await append(db, now, 'alerts-run', '-', '-', sent + ' sent, ' + failed + ' failed');
+  return { pending: p.length, sent, failed };
+}
+/* ---- Import. Rows hold fingerprints, never key values. Each row is checked and registered on its own. ---- */
+const IMPORT_MAX = 100;
+function parseCsv(t) {
+  const rows = []; for (const line of String(t).split(/\r?\n/)) { if (!line.trim()) continue; rows.push(line.split(',').map(x => x.trim().replace(/^"|"$/g, ''))); }
+  if (!rows.length) return []; const h = rows[0].map(x => x.toLowerCase());
+  for (const x of h) if (FORBIDDEN.test(x)) throw new Err(422, 'Key values are never accepted. Use fp (8 hex) columns only.');
+  if (!h.includes('fp') || !h.includes('site')) throw new Err(422, 'CSV needs a header with at least: site,fp');
+  return rows.slice(1).map(r => Object.fromEntries(h.map((c, i) => [c, r[i] ?? ''])));
+}
+export async function importKeys(db, now, b) {
+  if (!b || typeof b !== 'object') throw new Err(400, 'JSON body required');
+  if (b.csv != null && typeof b.csv !== 'string') throw new Err(422, 'csv must be text');
+  const rows = b.csv != null ? parseCsv(b.csv) : b.rows; if (!Array.isArray(rows)) throw new Err(422, 'Send rows (a list) or csv (text)');
+  if (rows.length > IMPORT_MAX) throw new Err(422, 'At most ' + IMPORT_MAX + ' rows per import');
+  const dry = b.dry_run === true, results = [], seen = new Set(); let ok = 0;
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i], res = { row: i + 1, fp: r && typeof r.fp === 'string' ? r.fp : null, site: r && typeof r.site === 'string' ? r.site : null };
+    try {
+      if (!r || typeof r !== 'object') throw new Err(422, 'row must be an object');
+      const x = { site: r.site, fp: r.fp }; if (r.owner) x.owner = r.owner; if (r.rotate_by) x.rotate_by = r.rotate_by;
+      for (const k of Object.keys(r)) if (FORBIDDEN.test(k)) throw new Err(422, 'Key values are never accepted. Send the 8-hex fingerprint only.');
+      if (dry) { fpOf(x); if (typeof x.site !== 'string' || !SITE.test(x.site)) throw new Err(422, 'site must be a lowercase hostname-like name'); ownerOf(x); if (await db.prepare('SELECT 1 x FROM pgk_keys WHERE fp=?').bind(x.fp).first()) throw new Err(409, 'Already registered'); if (seen.has(x.fp)) throw new Err(409, 'Duplicate in this import'); seen.add(x.fp); }
+      else await register(db, now, x);
+      res.ok = true; ok++;
+    } catch (e) { res.ok = false; res.error = e.status ? e.message : 'error'; }
+    results.push(res);
+  }
+  if (!dry && rows.length) await append(db, now, 'import', '-', '-', ok + ' of ' + rows.length + ' rows imported');
+  return { dry_run: dry, total: rows.length, imported: dry ? 0 : ok, valid: ok, results };
 }
