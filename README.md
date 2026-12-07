@@ -81,3 +81,9 @@ Read from their repositories and docs, not run: TokenTimer, Keyflare, authcell, 
 GPL-3.0, see [LICENSE](LICENSE).
 
 © 2026 Lakshan I R
+
+## Alerts, decoys, scanning, import
+- Alerts: set `PGK_ALERT_WEBHOOK_URL` (https, or http to localhost) and optionally `PGK_ALERT_SECRET` (HMAC-SHA256 in `x-ingato-signature`) and `PGK_ALERT_EVERY_MIN`. `GET /api/alerts` shows what is pending, `POST /api/alerts/run` sends it. On Cloudflare Pages there is no timer: call that route from any free scheduler.
+- Decoys: `POST /api/decoy/add` with `site`, `fp`, optional `label`. Remove with `decoy/remove`.
+- Scanning: `node scripts/scan.mjs <folder>` lists rule, file, line and fingerprint. Get a key's fingerprint with `printf '%s' "$KEY" | node scripts/fingerprint.mjs`. The fingerprint is the first 8 hex characters of SHA-256 of the key text.
+- Import: `POST /api/import` with `{csv, dry_run}` or `{rows}`. Columns: site, fp, optional owner, rotate_by.

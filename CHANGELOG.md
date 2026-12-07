@@ -4,6 +4,14 @@ All notable changes are listed here. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+- Owner label per key (set at register, import or `POST /api/owner`; kept on rotate). Older databases get the column on first start.
+- Outgoing alerts by webhook (`PGK_ALERT_WEBHOOK_URL`, optional `PGK_ALERT_SECRET` HMAC, `PGK_ALERT_EVERY_MIN` timer). Messages carry site, fingerprint, owner label and days left. Never a key. One alert per key and kind a day, retried if the webhook is down.
+- Decoy keys: plant a fake fingerprint. A ping of it looks like an unknown key to the caller, is logged as `decoy-tripped` and raises an alert.
+- Leak scanning that runs on your machine (`lib/scan.js`, `scripts/scan.mjs`, `scripts/fingerprint.mjs`). Only rule, line and fingerprint are ever reported.
+- Key import (`POST /api/import`, CSV or rows, 100 max, dry run, per-row results, fingerprints only).
+- Three redesign demos under `demo/` (Ledger, Dial, Console) on the same API, fake data.
+
 ## [0.1.0] - 2026-12-06
 First source drop. Preview, fake data only.
 
