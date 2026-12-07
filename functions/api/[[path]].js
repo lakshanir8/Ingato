@@ -13,7 +13,7 @@ export async function onRequest({ request, env, params }) {
     if (m !== 'POST') return J({ error: 'not found' }, 404);
     if (request.headers.get('origin') !== u.origin) return J({ error: 'same-origin only' }, 403);
     const body = await request.json().catch(() => null);
-    const fn = { register: C.register, rotate: C.rotate, revoke: C.revoke, ping: C.ping }[path];
+    const fn = { register: C.register, rotate: C.rotate, revoke: C.revoke, ping: C.ping, owner: C.setOwner }[path];
     if (fn) return J(await fn(db, now, body));
     if (path === 'anchor/check') return J(await C.checkAnchors(db, body && body.anchors));
     if (path === 'seed') { await C.seed(db, now); return J({ ok: true, demo: true }); }

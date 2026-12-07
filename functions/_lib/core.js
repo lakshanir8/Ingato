@@ -5,24 +5,30 @@ const DAY = 864e5, HOUR = 36e5;
    UNIQUE(prev) lets the database itself refuse a forked log chain when two writers race. UNIQUE(fp) refuses a duplicate fingerprint. */
 export const SCHEMAS = {
   sqlite: [
-    'CREATE TABLE IF NOT EXISTS pgk_keys (id TEXT PRIMARY KEY, site TEXT NOT NULL, fp TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL, rotate_by INTEGER NOT NULL, revoked_at INTEGER, retire_at INTEGER, replaced_by TEXT)',
+    'CREATE TABLE IF NOT EXISTS pgk_keys (id TEXT PRIMARY KEY, site TEXT NOT NULL, fp TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL, rotate_by INTEGER NOT NULL, revoked_at INTEGER, retire_at INTEGER, replaced_by TEXT, owner TEXT)',
     'CREATE TABLE IF NOT EXISTS pgk_log (seq INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, event TEXT NOT NULL, fp TEXT NOT NULL, site TEXT NOT NULL, note TEXT NOT NULL, prev TEXT NOT NULL UNIQUE, hash TEXT NOT NULL)',
     'CREATE TABLE IF NOT EXISTS pgk_pings (ts INTEGER NOT NULL, fp TEXT NOT NULL)',
     'CREATE INDEX IF NOT EXISTS pgk_pings_fp_ts ON pgk_pings (fp, ts)',
     'CREATE TABLE IF NOT EXISTS pgk_locks (name TEXT PRIMARY KEY, holder TEXT NOT NULL, expires INTEGER NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS pgk_decoys (fp TEXT PRIMARY KEY, site TEXT NOT NULL, label TEXT NOT NULL, created_at INTEGER NOT NULL, trips INTEGER NOT NULL, tripped_at INTEGER)',
+    'CREATE TABLE IF NOT EXISTS pgk_alerts (fp TEXT NOT NULL, kind TEXT NOT NULL, sent_at INTEGER NOT NULL)',
   ],
   postgres: [
-    'CREATE TABLE IF NOT EXISTS pgk_keys (id TEXT PRIMARY KEY, site TEXT NOT NULL, fp TEXT NOT NULL UNIQUE, created_at BIGINT NOT NULL, rotate_by BIGINT NOT NULL, revoked_at BIGINT, retire_at BIGINT, replaced_by TEXT)',
+    'CREATE TABLE IF NOT EXISTS pgk_keys (id TEXT PRIMARY KEY, site TEXT NOT NULL, fp TEXT NOT NULL UNIQUE, created_at BIGINT NOT NULL, rotate_by BIGINT NOT NULL, revoked_at BIGINT, retire_at BIGINT, replaced_by TEXT, owner TEXT)',
     'CREATE TABLE IF NOT EXISTS pgk_log (seq BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, ts BIGINT NOT NULL, event TEXT NOT NULL, fp TEXT NOT NULL, site TEXT NOT NULL, note TEXT NOT NULL, prev TEXT NOT NULL UNIQUE, hash TEXT NOT NULL)',
     'CREATE TABLE IF NOT EXISTS pgk_pings (ts BIGINT NOT NULL, fp TEXT NOT NULL)',
     'CREATE INDEX IF NOT EXISTS pgk_pings_fp_ts ON pgk_pings (fp, ts)',
     'CREATE TABLE IF NOT EXISTS pgk_locks (name TEXT PRIMARY KEY, holder TEXT NOT NULL, expires BIGINT NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS pgk_decoys (fp TEXT PRIMARY KEY, site TEXT NOT NULL, label TEXT NOT NULL, created_at BIGINT NOT NULL, trips BIGINT NOT NULL, tripped_at BIGINT)',
+    'CREATE TABLE IF NOT EXISTS pgk_alerts (fp TEXT NOT NULL, kind TEXT NOT NULL, sent_at BIGINT NOT NULL)',
   ],
   mysql: [
-    'CREATE TABLE IF NOT EXISTS pgk_keys (id VARCHAR(20) PRIMARY KEY, site VARCHAR(63) NOT NULL, fp VARCHAR(8) NOT NULL UNIQUE, created_at BIGINT NOT NULL, rotate_by BIGINT NOT NULL, revoked_at BIGINT NULL, retire_at BIGINT NULL, replaced_by VARCHAR(20) NULL)',
+    'CREATE TABLE IF NOT EXISTS pgk_keys (id VARCHAR(20) PRIMARY KEY, site VARCHAR(63) NOT NULL, fp VARCHAR(8) NOT NULL UNIQUE, created_at BIGINT NOT NULL, rotate_by BIGINT NOT NULL, revoked_at BIGINT NULL, retire_at BIGINT NULL, replaced_by VARCHAR(20) NULL, owner VARCHAR(40) NULL)',
     'CREATE TABLE IF NOT EXISTS pgk_log (seq BIGINT AUTO_INCREMENT PRIMARY KEY, ts BIGINT NOT NULL, event VARCHAR(24) NOT NULL, fp VARCHAR(8) NOT NULL, site VARCHAR(63) NOT NULL, note VARCHAR(255) NOT NULL, prev CHAR(64) NOT NULL UNIQUE, hash CHAR(64) NOT NULL)',
     'CREATE TABLE IF NOT EXISTS pgk_pings (ts BIGINT NOT NULL, fp VARCHAR(8) NOT NULL, INDEX pgk_pings_fp_ts (fp, ts))',
     'CREATE TABLE IF NOT EXISTS pgk_locks (name VARCHAR(100) PRIMARY KEY, holder CHAR(32) NOT NULL, expires BIGINT NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS pgk_decoys (fp VARCHAR(8) PRIMARY KEY, site VARCHAR(63) NOT NULL, label VARCHAR(40) NOT NULL, created_at BIGINT NOT NULL, trips BIGINT NOT NULL, tripped_at BIGINT NULL)',
+    'CREATE TABLE IF NOT EXISTS pgk_alerts (fp VARCHAR(8) NOT NULL, kind VARCHAR(24) NOT NULL, sent_at BIGINT NOT NULL)',
   ],
 };
 const hex = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -36,7 +42,13 @@ export function status(k, now) {
   if (k.rotate_by <= now) return 'overdue';
   return 'active';
 }
-export async function init(db) { for (const s of SCHEMAS[db.dialect || 'sqlite']) await db.prepare(s).run(); }
+/* Databases made before owners existed get the column added once per process. A "duplicate column" error is the expected answer when it is already there. */
+const migrated = new WeakSet();
+export async function init(db) {
+  const dia = db.dialect || 'sqlite'; for (const s of SCHEMAS[dia]) await db.prepare(s).run();
+  if (migrated.has(db)) return; migrated.add(db);
+  try { await db.prepare('SELECT owner FROM pgk_keys LIMIT 1').first(); } catch { await db.prepare('ALTER TABLE pgk_keys ADD COLUMN owner ' + (dia === 'mysql' ? 'VARCHAR(40) NULL' : 'TEXT')).run(); }
+}
 const queues = new WeakMap(); /* one writer at a time inside this process */
 export function append(db, now, event, fp, site, note) {
   const run = () => appendNow(db, now, event, fp, site, note), q = (queues.get(db) || Promise.resolve()).then(run, run);
@@ -102,6 +114,9 @@ function cleanBody(b) {
   return b;
 }
 function fpOf(b) { if (typeof b.fp !== 'string' || !FP.test(b.fp)) throw new Err(422, 'fp must be exactly 8 lowercase hex characters (fingerprint, not the key)'); return b.fp; }
+/* Owner: a short label for who is responsible for a key (a name, team or email). Not a secret, not a login. */
+const OWNER = /^[A-Za-z0-9 ._@-]{1,40}$/;
+function ownerOf(b) { if (b.owner == null || b.owner === '') return null; if (typeof b.owner !== 'string' || !OWNER.test(b.owner.trim())) throw new Err(422, 'owner must be 1 to 40 letters, digits, spaces or . _ @ -'); return b.owner.trim(); }
 const note = n => String(n || '').slice(0, 120).replace(/[^\w .,:;()@#/-]/g, '');
 export async function register(db, now, b) {
   b = cleanBody(b); const fp = fpOf(b);
@@ -118,7 +133,7 @@ export async function registerNow(db, now, b, fp) {
   if (all.some(k => status(k, now) !== 'revoked')) throw new Err(409, 'One key per site: ' + b.site + ' already has a live key. Rotate it instead.');
   if ((await db.prepare('SELECT 1 x FROM pgk_keys WHERE fp=?').bind(fp).first())) throw new Err(409, 'Fingerprint already registered');
   const id = 'k-' + fp;
-  await db.prepare('INSERT INTO pgk_keys (id,site,fp,created_at,rotate_by) VALUES (?,?,?,?,?)').bind(id, b.site, fp, now, rotateBy).run();
+  await db.prepare('INSERT INTO pgk_keys (id,site,fp,created_at,rotate_by,owner) VALUES (?,?,?,?,?,?)').bind(id, b.site, fp, now, rotateBy, ownerOf(b)).run();
   /* Second check after the write, so the rule still holds if the lock lease ran out mid-request: if another live key appeared, remove ours and refuse. */
   if ((await db.prepare('SELECT * FROM pgk_keys WHERE site=?').bind(b.site).all()).results.filter(k => status(k, now) !== 'revoked').length > 1) { await db.prepare('DELETE FROM pgk_keys WHERE id=?').bind(id).run(); throw new Err(409, 'One key per site: ' + b.site + ' already has a live key. Rotate it instead.'); }
   await append(db, now, 'register', fp, b.site, note(b.note) || 'rotate-by ' + new Date(rotateBy).toISOString().slice(0, 10)); return { id, fp, rotate_by: rotateBy };
@@ -140,7 +155,7 @@ async function rotateNow(db, now, b, old) {
   const retire = now + ov * HOUR;
   await db.batch([
     db.prepare('UPDATE pgk_keys SET retire_at=?, replaced_by=? WHERE fp=?').bind(retire, nf, old),
-    db.prepare('INSERT INTO pgk_keys (id,site,fp,created_at,rotate_by) VALUES (?,?,?,?,?)').bind('k-' + nf, k.site, nf, now, rotateBy)]);
+    db.prepare('INSERT INTO pgk_keys (id,site,fp,created_at,rotate_by,owner) VALUES (?,?,?,?,?,?)').bind('k-' + nf, k.site, nf, now, rotateBy, b.owner === undefined ? (k.owner || null) : ownerOf(b))]);
   await append(db, now, 'rotate', nf, k.site, 'replaces ' + old + '; old key works for ' + ov + 'h'); return { old, new: nf, old_stops_at: retire };
 }
 const overlap = h => { h = h == null ? POLICY.defaultOverlapHours : Number(h); if (!Number.isFinite(h) || h < 0 || h > POLICY.maxOverlapHours) throw new Err(422, 'overlap_hours must be 0 to ' + POLICY.maxOverlapHours); return h; };
@@ -156,6 +171,15 @@ async function revokeNow(db, now, b, fp) {
   const at = now + ov * HOUR;
   await db.prepare('UPDATE pgk_keys SET revoked_at=?, retire_at=? WHERE fp=?').bind(at, ov && k.retire_at != null ? Math.min(k.retire_at, at) : at, fp).run(); /* stop time always shows the real stop */
   await append(db, now, 'revoke', fp, k.site, ov ? 'overlap ' + ov + 'h' : 'immediate'); return { fp, stops_at: at };
+}
+/* Set or clear the owner label of one key. Logged. */
+export async function setOwner(db, now, b) {
+  b = cleanBody(b); const fp = fpOf(b); const owner = ownerOf(b);
+  const site = await siteOfFp(db, fp); if (!site) throw new Err(404, 'Unknown fingerprint');
+  return withLock(db, 'site:' + site, async () => {
+    await db.prepare('UPDATE pgk_keys SET owner=? WHERE fp=?').bind(owner, fp).run();
+    await append(db, now, 'owner-set', fp, site, owner ? 'owner ' + owner : 'owner cleared'); return { fp, owner };
+  });
 }
 /* Ping: fingerprint in, verdict out. Rate limited per fingerprint over a sliding minute. */
 export async function ping(db, now, b) {
@@ -182,7 +206,7 @@ async function pingNow(db, now, fp) {
 }
 export async function state(db, now) {
   const ks = (await db.prepare('SELECT * FROM pgk_keys ORDER BY site, created_at DESC').all()).results;
-  const keys = ks.map(k => { const s = status(k, now); return { id: k.id, site: k.site, fp: k.fp, status: s, created_at: k.created_at, rotate_by: k.rotate_by, stops_at: k.retire_at || null, days_left: Math.ceil((k.rotate_by - now) / DAY) }; });
+  const keys = ks.map(k => { const s = status(k, now); return { id: k.id, site: k.site, fp: k.fp, owner: k.owner || null, status: s, created_at: k.created_at, rotate_by: k.rotate_by, stops_at: k.retire_at || null, days_left: Math.ceil((k.rotate_by - now) / DAY) }; });
   const reminders = keys.filter(k => k.status === 'overdue' || (k.status === 'active' && k.rotate_by - now <= POLICY.reminderDays * DAY)).map(k => ({ fp: k.fp, site: k.site, kind: k.status === 'overdue' ? 'overdue' : 'due-soon', days_left: k.days_left }));
   const log = (await db.prepare('SELECT seq,ts,event,fp,site,note,hash FROM pgk_log ORDER BY seq DESC LIMIT 50').all()).results;
   return { now, policy: POLICY, keys, reminders, log, chain: await verifyChainFast(db, now) };
@@ -201,5 +225,6 @@ export async function seed(db, now) {
   await ins('k-11223344', 'demo-docs.example', '11223344', now - 30 * DAY, now + 60 * DAY); await append(db, now - 30 * DAY, 'register', '11223344', 'demo-docs.example', 'demo');
   await ins('k-55667788', 'demo-app.example', '55667788', now - 40 * DAY, now + 50 * DAY, now + 6 * HOUR, 'aabbccdd'); await append(db, now - 40 * DAY, 'register', '55667788', 'demo-app.example', 'demo');
   await ins('k-aabbccdd', 'demo-app.example', 'aabbccdd', now - 2 * HOUR, now + 88 * DAY); await append(db, now - 2 * HOUR, 'rotate', 'aabbccdd', 'demo-app.example', 'replaces 55667788; old key works for 8h');
+  for (const [fp, o] of [['a1b2c3d4', 'Priya'], ['0f9e8d7c', 'Ops team'], ['11223344', 'Priya'], ['aabbccdd', 'Dev team']]) await db.prepare('UPDATE pgk_keys SET owner=? WHERE fp=?').bind(o, fp).run();
   await append(db, now, 'seed', '-', '-', 'fake demo data loaded');
 }

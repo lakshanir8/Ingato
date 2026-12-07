@@ -7,7 +7,7 @@ const SQLITE_FILE = join(tmpdir(), 'pgk-test-' + process.pid + '.db');
 const BACKENDS = [['sqlite', async () => sqliteAdapter(SQLITE_FILE)]];
 if (process.env.PGK_TEST_PG) BACKENDS.push(['postgres', async () => (await import('../adapters/postgres.mjs')).postgresAdapter(process.env.PGK_TEST_PG)]);
 if (process.env.PGK_TEST_MYSQL) BACKENDS.push(['mysql', async () => (await import('../adapters/mysql.mjs')).mysqlAdapter(process.env.PGK_TEST_MYSQL)]);
-const reset = async d => { for (const x of ['pgk_pings', 'pgk_log', 'pgk_keys']) await d.prepare('DROP TABLE IF EXISTS ' + x).run(); await C.init(d); return d; };
+const reset = async d => { for (const x of ['pgk_pings', 'pgk_log', 'pgk_keys', 'pgk_decoys', 'pgk_alerts']) await d.prepare('DROP TABLE IF EXISTS ' + x).run(); await C.init(d); return d; };
 for (const [BN, open] of BACKENDS) describe(BN, () => {
 let db; before(async () => { db = await reset(await open()); }); after(async () => { await db.close(); });
 test('register: fingerprint only; key-like fields and long values refused', async () => {
