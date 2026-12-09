@@ -4,7 +4,7 @@
 /* Per-site settings, all optional. Edit this block only.
    ungated: GET/HEAD paths (never under /auth/) that skip the gate. A path ending in / is a prefix, anything else is an exact match.
    look: title, eyebrow, headline, highlight, intro, welcome, subtitle, badge, accentLight, accentDark, secondaryLight, secondaryDark. */
-const SITE = {ungated: ['/robots.txt', '/favicon.ico'], look: {title: 'Ingato'}};
+const SITE = {ungated: ['/robots.txt', '/favicon.ico'], look: {title: 'Ingato', accentLight: '#2E59BF', accentDark: '#78A8F0'}};
 const b64 = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));
 const KEEP_OFF = new Set(['content-type', 'content-length', 'content-encoding', 'x-pagegate-pass', 'transfer-encoding']);
 const closed = () => new Response('Access gate unavailable. Try again shortly.', {status: 503, headers: {'cache-control': 'no-store', 'retry-after': '30'}});

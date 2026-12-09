@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "tool": "ingato-scan",
+  "generated": "2026-12-09T06:31:01.443Z",
+  "findings": [
+    {
+      "rule": "database-url-with-password",
+      "fp": "2a2fb4b7",
+      "file": ".env.example"
+    },
+    {
+      "rule": "database-url-with-password",
+      "fp": "ca7de430",
+      "file": ".env.example"
+    },
+    {
+      "rule": "database-url-with-password",
+      "fp": "e8ab2353",
+      "file": ".github/workflows/ci.yml"
+    },
+    {
+      "rule": "database-url-with-password",
+      "fp": "998df167",
+      "file": ".github/workflows/ci.yml"
+    },
+    {
+      "rule": "database-url-with-password",
+      "fp": "341bb3d1",
+      "file": "dev/servers.sh"
+    },
+    {
+      "rule": "database-url-with-password",
+      "fp": "a4cacf8c",
+      "file": "dev/servers.sh"
+    },
+    {
+      "rule": "database-url-with-password",
+      "fp": "5df48e1f",
+      "file": "docker-compose.yml"
+    },
+    {
+      "rule": "database-url-with-password",
+      "fp": "391e880f",
+      "file": "docker-compose.yml"
+    },
+    {
+      "rule": "database-url-with-password",
+      "fp": "240791e7",
+      "file": "docs/SELF-HOSTING.md"
+    },
+    {
+      "rule": "database-url-with-password",
+      "fp": "d533a64b",
+      "file": "docs/SELF-HOSTING.md"
+    },
+    {
+      "rule": "private-key-block",
+      "fp": "8bcac790",
+      "file": "test/features.test.mjs"
+    },
+    {
+      "rule": "private-key-block",
+      "fp": "8bcac790",
+      "file": "git-history"
+    },
+    {
+      "rule": "database-url-with-password",
+      "fp": "e8ab2353",
+      "file": "git-history"
+    },
+    {
+      "rule": "database-url-with-password",
+      "fp": "998df167",
+      "file": "git-history"
+    },
+    {
+      "rule": "database-url-with-password",
+      "fp": "2a2fb4b7",
+      "file": "git-history"
+    },
+    {
+      "rule": "database-url-with-password",
+      "fp": "ca7de430",
+      "file": "git-history"
+    },
+    {
+      "rule": "database-url-with-password",
+      "fp": "341bb3d1",
+      "file": "git-history"
+    },
+    {
+      "rule": "database-url-with-password",
+      "fp": "a4cacf8c",
+      "file": "git-history"
+    },
+    {
+      "rule": "database-url-with-password",
+      "fp": "5df48e1f",
+      "file": "git-history"
+    },
+    {
+      "rule": "database-url-with-password",
+      "fp": "391e880f",
+      "file": "git-history"
+    },
+    {
+      "rule": "database-url-with-password",
+      "fp": "240791e7",
+      "file": "git-history"
+    },
+    {
+      "rule": "database-url-with-password",
+      "fp": "d533a64b",
+      "file": "git-history"
+    }
+  ]
+}

@@ -4,7 +4,11 @@ All notable changes are listed here. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+- Background secret scan (GitHub Actions, free allowance): files plus full git history, 18 rules, baseline file so only new findings fail the run, job summary report.
+
 ### Changed
+- Console colours moved to DevLang palette presets (Royal Blue, Ink, Paper, Cornflower, Red, Saffron); no green.
 - New console-style interface in `index.html`: left navigation, key table with filters, key detail with history, alerts, decoys, scanner, import, audit log view with filters and paging, policy, key test.
 - Security pass: see docs/SECURITY.md (body cap and JSON-only writes on Pages, write limit on the server, leak-report flood guard, extra headers, mysql2 3.26.1).
 - `GET /api/log` with `event`, `fp`, `site`, `before` and `limit` filters.
