@@ -683,3 +683,106 @@ input.search,.search input{border:0;background:none;height:100%;padding:0 14px 0
   .logrow{grid-template-columns:minmax(0,1fr) auto}
   .logrow .ts{grid-column:1/-1;order:3}
 }
+
+/* ══ Dec 18 round: launcher, appearance icon, dialog, menu, switch ═════════ */
+
+/* One appearance control, beside the avatar. The sun and moon trade places with a
+   rotation so the change of state is legible as an animation, not a swap. */
+.theme-btn{position:relative;width:36px;height:36px;border:0;border-radius:var(--radius-sm);background:transparent;
+  color:var(--fg-muted);display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.theme-btn:hover{background:var(--fill-hover);color:var(--fg)}
+.theme-btn .ic{position:absolute;width:19px;height:19px;
+  transition:transform var(--dur-slow) var(--ease-out),opacity var(--dur-base) var(--ease-out)}
+.theme-btn[data-mode="light"] .ic-moon{opacity:0;transform:rotate(-80deg) scale(.35)}
+.theme-btn[data-mode="dark"] .ic-sun{opacity:0;transform:rotate(80deg) scale(.35)}
+.theme-btn[data-mode="system"]{color:var(--fg)}
+.theme-btn[data-mode="system"] .ic-sun{transform:scale(.62) translateX(-6px);opacity:.85}
+.theme-btn[data-mode="system"] .ic-moon{transform:scale(.62) translateX(6px);opacity:.85}
+
+/* App launcher: pinned tiles and the all-apps list. */
+.app-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.app-tile{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:14px;position:relative;
+  border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);color:var(--fg);
+  text-align:left;cursor:pointer;min-width:0;
+  transition:transform var(--dur-base) var(--ease-out),box-shadow var(--dur-base) var(--ease-out),border-color var(--dur-base)}
+.app-tile:hover{transform:translateY(-2px);border-color:var(--border-strong);box-shadow:0 12px 26px -18px rgba(0,0,0,.45)}
+.app-logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;overflow:hidden;flex:0 0 auto;
+  box-shadow:inset 0 0 0 1px var(--border)}
+.app-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.app-mono{font-family:var(--font-display);font-size:19px;line-height:1;letter-spacing:.02em}
+.app-txt{display:flex;flex-direction:column;gap:2px;min-width:0;width:100%}
+.app-txt b{font-size:var(--text-heading);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-txt span{font-size:var(--text-caption);color:var(--fg-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-pin{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:8px;background:transparent;
+  color:var(--fg-muted);display:grid;place-items:center;cursor:pointer;opacity:0;
+  transition:opacity var(--dur-fast) var(--ease-out),background var(--dur-fast)}
+.app-tile:hover .app-pin,.app-pin:focus-visible,.app-pin[aria-pressed="true"]{opacity:1}
+.app-pin:hover{background:var(--fill-hover)}
+.app-pin[aria-pressed="true"]{color:var(--fg)}
+.app-list{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--radius-xl);
+  overflow:hidden;background:var(--surface)}
+.app-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px;height:64px;
+  padding:0 16px;border:0;border-bottom:1px solid var(--border);background:none;color:var(--fg);font:inherit;
+  text-align:left;cursor:pointer}
+.app-row:last-child{border-bottom:0}
+.app-row:hover{background:var(--fill-row-hover)}
+.app-row .app-logo{width:34px;height:34px;border-radius:10px}
+.app-row .app-mono{font-size:15px}
+.section-note{font-size:var(--text-caption);color:var(--fg-muted);font-weight:400;margin-left:6px}
+
+/* Dialog and menu: the scrape's modal and dropdown, in the app's own tokens. */
+.dialog-scrim{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.42);display:grid;place-items:center;padding:24px;
+  animation:fade-in var(--dur-base) var(--ease-out)}
+.dialog{width:min(540px,100%);max-height:min(84dvh,680px);overflow:auto;padding:20px;
+  background:var(--surface-raised);border:1px solid var(--border);border-radius:var(--radius-lg);
+  box-shadow:var(--dock-shadow);animation:pop-in var(--dur-base) var(--ease-out)}
+.dialog h2{margin:0 0 4px;font-size:var(--text-title);font-weight:600}
+.dialog-body{margin:0 0 16px;color:var(--fg-muted);font-size:var(--text-control)}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+@keyframes pop-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+.menu{position:fixed;z-index:90;min-width:200px;padding:6px;background:var(--surface-raised);
+  border:1px solid var(--border);border-radius:var(--radius-sm);box-shadow:var(--dock-shadow);
+  animation:pop-in var(--dur-fast) var(--ease-out)}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;height:40px;padding:0 10px;border:0;
+  border-radius:var(--radius-xs);background:none;color:var(--fg);font:inherit;font-size:var(--text-control);
+  text-align:left;cursor:pointer}
+.menu button:hover{background:var(--fill-hover)}
+.menu button.is-on{background:var(--fill-selected)}
+.menu .menu-sep{height:1px;margin:6px 4px;background:var(--border)}
+.menu .menu-head{padding:8px 10px 6px;font-size:var(--text-micro);letter-spacing:.06em;text-transform:uppercase;color:var(--fg-muted)}
+
+/* Switch: the one policy number a person can change. */
+.switch{position:relative;width:46px;height:28px;border:0;border-radius:999px;background:var(--fill-selected);
+  cursor:pointer;flex:0 0 auto;transition:background var(--dur-base) var(--ease-out)}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
+  background:var(--surface-raised);box-shadow:0 1px 2px rgba(0,0,0,.25);
+  transition:transform var(--dur-base) var(--ease-out),background var(--dur-base)}
+.switch[aria-checked="true"]{background:var(--primary-control)}
+.switch[aria-checked="true"]::after{transform:translateX(18px);background:var(--primary-control-fg)}
+.setting-row{display:flex;align-items:center;gap:12px;padding:4px 0 0}
+.setting-row .field-help{margin:0}
+
+/* Logo picker in the app dialog. */
+.logo-drop{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+.logo-drop .app-logo{width:56px;height:56px;border-radius:14px}
+.logo-drop .logo-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Key rows carry their own actions menu now. */
+.key{position:relative}
+.key .key-acts{position:absolute;top:50%;right:10px;transform:translateY(-50%);width:34px;height:34px;
+  border:0;border-radius:var(--radius-xs);background:transparent;color:var(--fg-muted);display:grid;
+  place-items:center;cursor:pointer;opacity:0;transition:opacity var(--dur-fast)}
+.key:hover .key-acts,.key .key-acts:focus-visible{opacity:1}
+.key .key-acts:hover{background:var(--fill-hover);color:var(--fg)}
+.key{padding-right:52px}
+
+/* Collapsed rail (the sidebar collapse control, now wired). */
+body.rail .app{grid-template-columns:calc(60px + 16px) minmax(0,1fr)}
+body.rail .sidebar{width:60px;padding-left:8px;padding-right:8px}
+body.rail .brand-name,body.rail .nav-item span,body.rail .nav-item .n,body.rail .nav-group,
+body.rail .who,body.rail .account-chip,body.rail .theme-btn{display:none}
+body.rail .nav-item{justify-content:center;padding:0 0}
+body.rail .side-top,body.rail .account-row{justify-content:center;padding-left:0;padding-right:0}
+body.rail .nav{margin:0;padding:12px 4px}
+@media (max-width:899px){ .app-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }

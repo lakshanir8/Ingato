@@ -87,6 +87,40 @@ Pocket ID, BSD-2-Clause).
 | Button and input anatomy (42px, radius 12.5, 14.93/500) | The relay, the register rules and the sample data |
 | Focus ring at 3px | The bottom pill's blur and tint values |
 
+## Wiring, navigation and the token studio (Dec 18, later round)
+
+**Navigation is nine sections, and every one of them opens something real.** My account, My apps,
+Activity, Audit log, Configuration (the five the reference keeps), Register, Create, Policy, and
+Groups and APIs as honest empty states. Groups and APIs say what they will do and that they are not
+built, with no mock data and no fake table. Clients does not get its own entry: our Register is that
+page. Users folds into My account while there is one operator.
+
+**The register is wired end to end.** Add a key (site, label, rotate-by date, fingerprint or a
+minted one), edit the label and the rotate-by date under the 90-day cap, rotate through the token
+studio or rotate the fingerprint alone, revoke with a confirmation, ping, filter by status, search,
+export the whole register as JSON, and verify the hash chain. Each of those writes a log entry, and
+the audit log filters by event kind.
+
+**The token studio is its own section, on the mock path.** The module's relay
+(`functions/api/cf/[[path]].js`) and its local harness (`dev/mock-server.js`, `dev/walkthrough.js`)
+ship with the build. No live Cloudflare credential is in this build, so the page answers from the
+same fixture shapes in the tab and the section header carries a **Mock Cloudflare** badge that says
+so. The moment `/api/cf/__ping` answers as a relay, the badge reads **Live relay** and the same flow
+calls Cloudflare through it. Minting registers the fingerprint and the rotate-by date; rotating from
+the register opens the studio with the site filled in and retires the old fingerprint after the
+overlap you choose.
+
+**Appearance is one icon beside the avatar.** Tap for light or dark, hold (or right-click, or
+Shift+F10) for the System / Light / Dark menu. System stays the default and stores nothing. The
+segmented control survives on My account for anyone who prefers it, and the More sheet no longer
+carries one.
+
+**The launcher is My apps.** Greeting, search, a Pinned row of tiles and an All apps list. Every app
+has a name, a site, a pin flag and a logo. The logo picker takes an image, resizes it to 128px,
+measures its average luminance and picks the tile ground from it, so a white logo and a black logo
+both read; an app with no logo shows a monogram from its name. Logos are stored as data URLs with
+the record in this browser. Nothing is fetched from a remote host.
+
 ## Appearance: everything auto (Dec 18)
 
 System is the default and the only thing a first visit gets. Nothing is stored, the `html` tag ships

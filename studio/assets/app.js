@@ -36,7 +36,7 @@ if (_tc) _tc.addEventListener('click', () => {
 });
 
 /* ── surfaces ─────────────────────────────────────────────── */
-const TITLES = { home: 'Home', create: 'Create', registry: 'Register', log: 'Log', policy: 'Policy', settings: 'Settings' };
+const TITLES = { home: 'My apps', account: 'My account', activity: 'Activity', create: 'Create', registry: 'Register', log: 'Audit log', policy: 'Policy', settings: 'Configuration', groups: 'Groups', apis: 'APIs' };
 function show(surface) {
   $$('.surface').forEach(s => { s.hidden = s.id !== 'surface-' + surface; });
   $$('[data-surface]').forEach(b => b.classList.toggle('is-on', b.dataset.surface === surface));
@@ -44,7 +44,7 @@ function show(surface) {
   const dock = $('#dock');
   if (dock) {
     /* four slots: Home, Create, Register, More — Log, Policy and Settings live behind More */
-    const slot = { home: 0, create: 1, registry: 2, log: 3, policy: 3, settings: 3 }[surface];
+    const slot = { home: 0, create: 1, registry: 2, account: 3, activity: 3, log: 3, policy: 3, settings: 3, groups: 3, apis: 3 }[surface];
     if (slot >= 0) dock.style.setProperty('--i', slot);
     [...dock.querySelectorAll('.dock-item')].forEach((b, i) => b.classList.toggle('is-on', i === slot));
   }
@@ -269,13 +269,15 @@ async function localRegister({ fp, site, rotate_by, note, label }) {
 /* ── studio state ────────────────────────────────────────── */
 const S = { bootstrap: '', accounts: [], account: null, perms: [], need: '', token: null, relay: false };
 
+/* Names are Cloudflare's own permission-group names, because that is what the account
+   returns and what the create call has to reference. Edit and Write are the same verb there. */
 const PERMISSION_PRESETS = [
-  { id: 'deploy-pages', match: /pages|deploy|site|static/i, scope: 'account', groups: ['Cloudflare Pages:Edit'], note: 'Publishes deployments and reads build logs.' },
-  { id: 'read-analytics', match: /analytics|stats|traffic|read/i, scope: 'zone', groups: ['Zone Analytics:Read', 'Account Analytics:Read'], note: 'Reads traffic numbers only. No writes.' },
-  { id: 'r2', match: /r2|bucket|object|storage/i, scope: 'account', groups: ['Workers R2 Storage:Edit'], note: 'Reads and writes objects in the account’s buckets.' },
-  { id: 'dns', match: /dns|record|domain/i, scope: 'zone', groups: ['DNS:Edit'], note: 'Edits DNS records for the zones you pick.' },
-  { id: 'workers', match: /worker|function|script|edge/i, scope: 'account', groups: ['Workers Scripts:Edit'], note: 'Deploys and edits Worker scripts.' },
-  { id: 'kv', match: /kv|key.?value|namespace/i, scope: 'account', groups: ['Workers KV Storage:Edit'], note: 'Reads and writes KV namespaces.' },
+  { id: 'deploy-pages', match: /pages|deploy|site|static/i, scope: 'account', groups: ['Pages Read', 'Pages Write'], note: 'Publishes deployments and reads build logs.' },
+  { id: 'read-analytics', match: /analytics|stats|traffic|read/i, scope: 'zone', groups: ['Analytics Read', 'Account Analytics Read'], note: 'Reads traffic numbers only. No writes.' },
+  { id: 'r2', match: /r2|bucket|object|storage/i, scope: 'account', groups: ['Workers R2 Storage Read', 'Workers R2 Storage Write'], note: 'Reads and writes objects in the account’s buckets.' },
+  { id: 'dns', match: /dns|record|domain/i, scope: 'zone', groups: ['DNS Read', 'DNS Write'], note: 'Edits DNS records for the zones you pick.' },
+  { id: 'workers', match: /worker|function|script|edge/i, scope: 'account', groups: ['Workers Scripts Read', 'Workers Scripts Write'], note: 'Deploys and edits Worker scripts.' },
+  { id: 'kv', match: /kv|key.?value|namespace/i, scope: 'account', groups: ['Workers KV Storage Read', 'Workers KV Storage Write'], note: 'Reads and writes KV namespaces.' },
 ];
 
 function suggest(need) {
@@ -402,7 +404,7 @@ $('#btn-create').addEventListener('click', async () => {
   const site = ($('#reg-site').value.trim() || name).toLowerCase().replace(/[^a-z0-9.-]/g, '-').slice(0, 63);
   const expires_on = new Date(Date.now() + days * DAY).toISOString();
 
-  if (!S.bootstrap || !S.relay) return demoToken(name, days, site);
+  if (!S.mock && (!S.bootstrap || !S.relay)) return demoToken(name, days, site);
 
   const btn = $('#btn-create');
   btn.disabled = true; btn.textContent = 'Creating…';
@@ -433,10 +435,16 @@ async function permissionIds(names) {
   const r = await relay('user/tokens/permission_groups?per_page=200');
   const j = await r.json();
   const all = (j.result || []).flatMap(g => (g.scopes ? [g] : [g]));
-  const byName = new Map(all.map(g => [g.name, g.id]));
+  const norm = n => String(n).toLowerCase()
+    .replace(/^cloudflare\s+/, '')
+    .replace(/:\s*(edit|write)$/, ' write')
+    .replace(/:\s*read$/, ' read')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const byName = new Map(all.map(g => [norm(g.name), g.id]));
   const out = [];
   for (const n of names) {
-    const id = byName.get(n);
+    const id = byName.get(norm(n));
     if (id) out.push({ id });
   }
   if (!out.length) throw new Error('No matching permission group on that account');
@@ -489,6 +497,7 @@ $('#btn-register').addEventListener('click', async () => {
     btn.textContent = 'Registered';
     toast(res.mode === 'ingato' ? 'Registered in Ingato' : 'Registered in the local register');
     renderRegistry();
+    if (typeof afterRegister === 'function') afterRegister(t);
   } else {
     btn.disabled = false; btn.textContent = 'Try again';
     toast(res.error || 'Could not register');
@@ -585,19 +594,21 @@ function renderRegistry() {
   for (const k of shown) {
     const st = status(k, now);
     const dueSoon = st === 'active' && k.rotate_by - now <= POLICY.reminderDays * DAY;
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'key'; b.setAttribute('role', 'listitem');
+    const b = document.createElement('div');
+    b.className = 'key'; b.setAttribute('role', 'listitem'); b.tabIndex = 0;
     b.innerHTML = `
       <span class="key-top"><span class="key-site">${esc(k.site)}</span><span class="pill ${dueSoon ? 'soon' : st}">${dueSoon ? 'due soon' : st}</span></span>
-      <span class="key-meta"><span class="mono">${k.fp}</span><span>rotate by ${fmtDate(k.rotate_by)}</span>${k.label ? `<span>${esc(k.label)}</span>` : ''}</span>`;
-    b.addEventListener('click', () => openDetail(k));
+      <span class="key-meta"><span class="mono">${k.fp}</span><span>rotate by ${fmtDate(k.rotate_by)}</span>${k.label ? `<span>${esc(k.label)}</span>` : ''}</span>
+      <button class="key-acts" type="button" aria-label="Actions for ${esc(k.site)}" aria-haspopup="menu" data-key-acts="${k.fp}"><svg class="ic ic-18" aria-hidden="true"><use href="/assets/icons.svg#ic-more"/></svg></button>`;
+    b.addEventListener('click', e => { if (e.target.closest('.key-acts')) return; openDetail(k); });
+    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(k); } });
     list.append(b);
   }
   renderHome(keys, counts, now);
   renderLog();
   const sample = REG.mode === 'sample' || !REG.keys.some(k => k.source === 'studio');
   $('#registry-source').textContent = sample ? 'sample register' : 'local register (this browser)';
-  $('#rail-sample').hidden = !sample;
+  { const rs = $('#rail-sample'); if (rs) rs.hidden = !sample; }
   $('#settings-register-state').textContent = sample ? 'sample' : 'local';
   $('#settings-register-mode').textContent = sample
     ? 'Sample data in this browser. No backend is wired in this build.'
@@ -647,10 +658,11 @@ $('#btn-ping').addEventListener('click', async () => {
   const ok = s === 'active' || s === 'retiring';
   append(ok ? 'ping-ok' : 'ping-denied', fp, k.site, s);
   await chainNow();
-  $('#ping-result').textContent = ok
+  const answer = ok
     ? `Ping ok · ${s}. Fingerprint on file, value not held — the register can only answer by date.`
     : `Ping refused · ${s}. Rotate the key before it is used again.`;
   renderRegistry(); openDetail(k);
+  $('#ping-result').textContent = answer;   /* after the re-render, which clears it */
 });
 
 $('#btn-rotate').addEventListener('click', () => { $('#revoke-panel').hidden = true; $('#rotate-panel').hidden = false; });
