@@ -211,6 +211,18 @@ When the register does not answer the page says so in the register header, in a 
 the cache. With no register behind the deployment at all the line reads `sample register` or
 `local register (this browser)`, and the tooltip says the keys live in this browser only.
 
+## The log rows, exactly
+
+A log row in `state.log[]`, in `GET /api/registry/log` (`rows[]`) and in `GET /api/registry/keys/:fp`
+(`log[]`) has seven fields and no more: `seq, ts, event, fp, site, note, hash`. `ts` is epoch
+milliseconds as a number and is formatted in the browser. `prev` exists only in the export
+(`GET /api/registry/log/export?format=json`), whose rows carry eight, and whose envelope is
+`{ format, service, canonical, hash, exported_at, count, first_seq, last_seq, first_prev, head, rows }`.
+So while a register is behind the page it owns the chain: the page does not recompute hashes or
+`prev` on the register's rows, it shows the register's head, and Export asks the register for its own
+file. The fingerprint-only rotate is refused while the register is live, because a fingerprint with
+no token behind it is not something the register can accept.
+
 ## The contract this build codes against
 
 `API.md` in the backend branch is the contract; these are the parts the interface depends on.

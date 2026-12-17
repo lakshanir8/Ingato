@@ -222,6 +222,9 @@ function seed() {
   return { keys, log, seq: log.length, head: GENESIS, mode: 'sample' };
 }
 async function chainNow() {
+  /* When a register is behind this page it owns the chain: its rows carry seq, ts, event, fp, site,
+     note and hash, with no prev (prev exists only in the export), and its head is the truth. */
+  if (LIVE.on) { save(); return; }
   /* recompute the chain after every write, so head/prev stay honest */
   let prev = GENESIS;
   for (const r of REG.log) { r.prev = prev; r.hash = await rowHash(prev, r); prev = r.hash; }
@@ -308,7 +311,11 @@ function adoptState(st) {
     revoked_at: k.revoked_at ?? null, retire_at: k.retire_at ?? null, replaced_by: k.replaced_by ?? null }));
   REG.keys = keys;
   if (Array.isArray(st.log) && st.log.length) {
-    REG.log = st.log.slice().sort((a, b) => (a.seq || 0) - (b.seq || 0)).map(r => ({ ...r }));
+    /* Seven fields, exactly: seq, ts, event, fp, site, note, hash. ts is epoch milliseconds. */
+    REG.log = st.log.slice()
+      .sort((a, b) => (a.seq || 0) - (b.seq || 0))
+      .map(r => ({ seq: r.seq, ts: Number(r.ts) || 0, event: r.event, fp: r.fp, site: r.site,
+                   note: r.note || '', hash: r.hash }));
   }
   REG.mode = 'ingato';
   REG.counts = st.counts || null;
@@ -671,6 +678,7 @@ $('#btn-goto-registry').addEventListener('click', () => show('registry'));
 
 /* ── registry surface ────────────────────────────────────── */
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+const when = ts => new Date(typeof ts === 'number' ? ts : (Date.parse(ts) || 0)).toLocaleString();
 const fmtDate = ms => new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: '2-digit' });
 const daysLeft = (ms, now) => Math.ceil((ms - now) / DAY);
 
@@ -689,7 +697,7 @@ function renderLog() {
   const list = $('#log-list'); if (!list) return;
   const rows = [...REG.log].sort((a, b) => b.seq - a.seq);
   list.innerHTML = rows.map(r => `
-    <div class="logrow"><span class="ev">${esc(r.event)}</span><span class="ts">${new Date(r.ts).toLocaleString()}</span><span>${esc(r.site || '')} ${r.fp ? '· ' + esc(r.fp) : ''} ${esc(r.note || '')}</span><span class="mono hash">${esc(String(r.hash || '').slice(0, 10))}</span></div>`).join('')
+    <div class="logrow"><span class="ev">${esc(r.event)}</span><span class="ts">${when(r.ts)}</span><span>${esc(r.site || '')} ${r.fp ? '· ' + esc(r.fp) : ''} ${esc(r.note || '')}</span><span class="mono hash">${esc(String(r.hash || '').slice(0, 10))}</span></div>`).join('')
     || '<p class="hint">No entries yet. Registering a fingerprint writes the first one.</p>';
   const le = $('#lf-entries'), lh = $('#lf-head');
   if (le) le.textContent = REG.log.length;
@@ -801,7 +809,7 @@ function openDetail(k) {
     <dt>Source</dt><dd>${esc(k.label || k.source || 'studio')}</dd>`;
   const log = REG.log.filter(r => r.fp === k.fp || r.site === k.site).slice(-12).reverse();
   $('#detail-log').innerHTML = log.map(r => `
-    <div class="logrow"><span class="ev">${esc(r.event)}</span><span class="ts">${new Date(r.ts).toLocaleString()}</span><span>${esc(r.note || '')}</span></div>`).join('') || '<p class="hint">No entries.</p>';
+    <div class="logrow"><span class="ev">${esc(r.event)}</span><span class="ts">${when(r.ts)}</span><span>${esc(r.note || '')}</span></div>`).join('') || '<p class="hint">No entries.</p>';
   $('#detail').dataset.fp = k.fp;
   $('#ping-result').textContent = '';
   $('#rotate-panel').hidden = true;
@@ -859,6 +867,7 @@ $('#btn-rotate-confirm').addEventListener('click', async () => {
   const k = REG.keys.find(x => x.fp === fp); if (!k) return;
   const now = Date.now();
   if (['revoked', 'retiring'].includes(status(k, now))) return toast('Key is already ' + status(k, now));
+  if (LIVE.on) return toast('The register is live: rotate through the studio so the register sees the new key.');
   const overlapHours = Number($('#overlap').value);
   const newFp = Array.from(crypto.getRandomValues(new Uint8Array(4))).map(b => b.toString(16).padStart(2, '0')).join('');
   const retire = now + overlapHours * 36e5;
@@ -909,6 +918,7 @@ $('#btn-verify').addEventListener('click', () => verifyChain(false));
 const _ex2 = $('#btn-export-2');
 if (_ex2) _ex2.addEventListener('click', () => $('#btn-export').click());
 $('#btn-export').addEventListener('click', () => {
+  if (LIVE.on) { location.href = '/api/registry/log/export?format=json'; return; }
   const blob = new Blob([JSON.stringify({ keys: REG.keys, log: REG.log, head: REG.head }, null, 1)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'ingato-log.json'; a.click();
