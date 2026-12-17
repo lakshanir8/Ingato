@@ -786,3 +786,11 @@ body.rail .nav-item{justify-content:center;padding:0 0}
 body.rail .side-top,body.rail .account-row{justify-content:center;padding-left:0;padding-right:0}
 body.rail .nav{margin:0;padding:12px 4px}
 @media (max-width:899px){ .app-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* A source line that is reading from the cache says so, in the line itself. */
+#registry-source[data-stale="1"] {
+  border: 1px dashed var(--border-control);
+  border-radius: 999px;
+  padding: 2px 9px;
+  color: var(--fg-muted);
+}

@@ -263,6 +263,31 @@ const API = {
     if (r.status === 409 && /already (on file|registered)/i.test(msg)) return { ...j, ok: true, mode: 'ingato', already: true };
     return { ok: false, mode: 'ingato', status: r.status, error: msg };
   },
+  /* The register's own view: { now, policy, statuses, keys, counts, reminders, log, chain }.
+     Anything that is not that shape means there is no register behind this deployment. */
+  async state() {
+    let r, raw;
+    try { r = await fetch('/api/registry/state', { cache: 'no-store' }); raw = await r.text(); }
+    catch { return { ok: false, offline: true, error: 'no register connected' }; }
+    let j = null; try { j = JSON.parse(raw); } catch { j = null; }
+    if (!j || !Array.isArray(j.keys)) return { ok: false, offline: true, error: (j && j.error) || 'no register connected' };
+    if (!r.ok) return { ok: false, status: r.status, error: j.error || 'state refused' };
+    return { ok: true, state: j };
+  },
+  async ping(fp) {
+    try {
+      const r = await fetch('/api/registry/ping', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fp }) });
+      const j = await r.json().catch(() => ({}));
+      return { ...j, ok: r.ok && j.ok !== false, status: j.status, http: r.status };
+    } catch { return { ok: false, error: 'no register connected' }; }
+  },
+  async chain() {
+    try {
+      const r = await fetch('/api/registry/log/verify', { cache: 'no-store' });
+      const j = await r.json().catch(() => ({}));
+      return { ...j, http: r.status };
+    } catch { return { ok: false, error: 'no register connected' }; }
+  },
   async register(payload) {
     try {
       const r = await fetch('/api/registry/register', {
@@ -274,6 +299,56 @@ const API = {
   },
 };
 
+/* ── the register is the truth, the browser copy is its cache ── */
+const LIVE = { on: false, reason: 'reading the register', at: 0 };
+
+function adoptState(st) {
+  const keys = (st.keys || []).map(k => ({ ...k,
+    rotate_by: Number(k.rotate_by) || 0, created_at: Number(k.created_at) || 0,
+    revoked_at: k.revoked_at ?? null, retire_at: k.retire_at ?? null, replaced_by: k.replaced_by ?? null }));
+  REG.keys = keys;
+  if (Array.isArray(st.log) && st.log.length) {
+    REG.log = st.log.slice().sort((a, b) => (a.seq || 0) - (b.seq || 0)).map(r => ({ ...r }));
+  }
+  REG.mode = 'ingato';
+  REG.counts = st.counts || null;
+  REG.chain = st.chain || null;
+  REG.policy = st.policy || null;
+  REG.serverNow = Number(st.now) || Date.now();
+  if (st.chain && st.chain.head) REG.head = st.chain.head;
+  LIVE.on = true; LIVE.reason = ''; LIVE.at = Date.now();
+  save();   /* the browser copy is now a cache of what the register said */
+}
+
+function sigOf() {
+  return (REG.keys || []).map(k => [k.fp, k.revoked_at || 0, k.retire_at || 0, k.rotate_by || 0].join(':')).join('|')
+    + '#' + (REG.head || '');
+}
+
+async function refresh() {
+  const r = await API.state();
+  if (r.ok) adoptState(r.state);
+  else { LIVE.on = false; LIVE.reason = r.error || 'register unreachable'; }
+  paintSource(); renderRegistry(); renderLog();
+  return r;
+}
+
+function startReconcile() {
+  if (startReconcile.timer) clearInterval(startReconcile.timer);
+  startReconcile.timer = setInterval(async () => {
+    if (document.hidden) return;
+    const before = sigOf();
+    const r = await API.state();
+    if (r.ok) {
+      adoptState(r.state);
+      if (sigOf() !== before) { paintSource(); renderRegistry(); renderLog(); }  /* only when it changed */
+      else paintSource();
+    } else if (LIVE.on) {
+      LIVE.on = false; LIVE.reason = r.error || 'register unreachable'; paintSource();
+    }
+  }, 60000);
+}
+
 function paintSource(sample) {
   const el = $('#registry-source'); if (!el) return;
   const local = sample === undefined
@@ -283,9 +358,13 @@ function paintSource(sample) {
     /* provider is mock, live or locked: locked is the live flag set without the authorisation flag,
        so it must never read as live. */
     const p = MODE.provider === 'live' ? 'live' : MODE.provider === 'locked' ? 'locked' : 'mock';
-    el.textContent = [p, MODE.store].filter(Boolean).join(' · ');
+    el.textContent = [p, MODE.store].filter(Boolean).join(' · ') + (LIVE.on ? '' : ' · cache');
+    el.dataset.stale = LIVE.on ? '0' : '1';
+    el.title = LIVE.on ? 'Read from the register just now' : 'The register did not answer: ' + (LIVE.reason || 'unreachable') + '. This is the cached copy in this browser.';
   } else {
     el.textContent = local ? 'sample register' : 'local register (this browser)';
+    el.dataset.stale = '0';
+    el.title = 'No register behind this deployment. Keys live in this browser only.';
   }
 }
 
@@ -578,6 +657,7 @@ $('#btn-register').addEventListener('click', async () => {
       : wasRot ? 'Rotated. The old fingerprint is retiring.'
       : res.mode === 'ingato' ? 'Registered in Ingato' : 'Registered in the local register');
     renderRegistry();
+    await refresh();
     if (typeof afterRegister === 'function') afterRegister(t);
   } else {
     btn.disabled = false; btn.textContent = 'Try again';
@@ -739,6 +819,14 @@ $('#btn-ping').addEventListener('click', async () => {
   const ok = s === 'active' || s === 'retiring';
   append(ok ? 'ping-ok' : 'ping-denied', fp, k.site, s);
   await chainNow();
+  if (LIVE.on) {
+    const pr = await API.ping(k.fp);
+    renderRegistry(); openDetail(k);
+    $('#ping-result').textContent = pr.ok
+      ? `Ping ok · ${pr.status || 'active'}${pr.site ? ' · ' + pr.site : ''}. The register answered by date; it holds no value.`
+      : `Ping refused · ${pr.status || pr.error}. Rotate the key before it is used again.`;
+    return;
+  }
   const answer = ok
     ? `Ping ok · ${s}. Fingerprint on file, value not held — the register can only answer by date.`
     : `Ping refused · ${s}. Rotate the key before it is used again.`;
@@ -779,7 +867,8 @@ $('#btn-rotate-confirm').addEventListener('click', async () => {
   append('rotate', newFp, k.site, `replaces ${fp}; old key works for ${overlapHours}h`);
   await chainNow();
   toast(overlapHours ? `Rotated. Old key stops in ${overlapHours} h.` : 'Rotated. Old key stops now.');
-  renderRegistry(); openDetail(k);
+  renderRegistry();
+  await refresh(); openDetail(k);
 });
 
 $('#btn-revoke').addEventListener('click', () => { $('#rotate-panel').hidden = true; $('#revoke-panel').hidden = false; });
@@ -794,10 +883,17 @@ $('#btn-revoke-confirm').addEventListener('click', async () => {
   append('revoke', fp, k.site, 'immediate');
   await chainNow();
   toast('Revoked.');
-  renderRegistry(); openDetail(k);
+  renderRegistry();
+  await refresh(); openDetail(k);
 });
 
 async function verifyChain(quiet) {
+  if (LIVE.on) {
+    const c = await API.chain();
+    $('#stat-chain').textContent = c.ok ? 'ok' : 'broken';
+    if (!quiet) toast(c.ok ? `Chain ok · ${c.count} rows, verified by the register` : `Chain broken at row ${c.brokenAt ?? '?'}${c.reason ? ' · ' + c.reason : ''}`);
+    return;
+  }
   let prev = GENESIS, broken = null;
   for (const r of REG.log) {
     const h = await rowHash(prev, r);
@@ -823,7 +919,7 @@ $('#btn-export').addEventListener('click', () => {
 (async function demoRoute() {
   const view = new URLSearchParams(location.search).get('demo');
   if (!view) return;
-  S.account = { id: '31a915f0c89229cace77490743ba4d4', name: 'Instinct (sample)' };
+  S.account = { id: SAMPLE_ACCOUNT, name: 'Instinct (sample)' };
   $('#review-account').textContent = S.account.name;
   step(2); reveal('#card-need');
   $('#need').value = 'Deploy a Pages site from CI and read its build logs';
@@ -841,6 +937,20 @@ $('#btn-export').addEventListener('click', () => {
 })();
 
 /* ── boot ────────────────────────────────────────────────── */
-chainNow().then(() => renderRegistry());
 const hostEl = $('#foot-host'); if (hostEl) hostEl.textContent = location.host;
-API.mode().then(m => { MODE = m; paintSource(); });
+
+async function boot() {
+  /* Nothing claims to be a key until the register has answered. */
+  const src = $('#registry-source');
+  if (src) { src.textContent = 'reading the register…'; src.dataset.stale = '1'; }
+  const kl = $('#keylist');
+  if (kl) kl.innerHTML = '<p class="hint" id="keys-loading">Reading the register…</p>';
+  const [m, st] = await Promise.all([API.mode(), API.state()]);
+  MODE = m;
+  if (st.ok) adoptState(st.state);
+  else { LIVE.on = false; LIVE.reason = st.error || 'register unreachable'; }
+  await chainNow();
+  paintSource(); renderRegistry(); renderLog();
+  startReconcile();
+}
+boot();

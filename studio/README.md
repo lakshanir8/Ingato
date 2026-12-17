@@ -194,6 +194,23 @@ require. Nothing here invents a login form.
   site, hash-chained log with `prev`/`hash` and full re-verify.
 - The gate stub on every path.
 
+## Where the keys come from
+
+`GET /api/registry/state` is the truth. On boot the page paints "reading the register…" and no key
+rows until that answer lands; then every screen that shows a key — Register, the counts, the detail
+panel, the audit log, the chain badge, Activity, and the policy numbers — renders the register's own
+objects. The browser copy in `localStorage` is a cache, not a source: it is written only after the
+register has answered, so a reload with no register still has something honest to show.
+
+Every mutation writes through and then reloads the state: register, rotate, revoke, ping and the
+fingerprint-only rotate. A one-minute reconcile re-reads state and re-renders only when the keys or
+the chain head changed, so a quiet minute does not repaint anything.
+
+When the register does not answer the page says so in the register header, in a dashed pill reading
+`<provider> · studio · cache`, with the register's own sentence in the tooltip, and keeps working on
+the cache. With no register behind the deployment at all the line reads `sample register` or
+`local register (this browser)`, and the tooltip says the keys live in this browser only.
+
 ## The contract this build codes against
 
 `API.md` in the backend branch is the contract; these are the parts the interface depends on.
