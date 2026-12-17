@@ -5,8 +5,10 @@ token from a plain-words need and shows the value once; **Ingato** keeps the reg
 (fingerprint, site, rotate-by date, status from the clock, hash-chained log). The register never
 receives the token value — only `sha256(value)[0:8]` crosses over.
 
-The register has a backend: `functions/api/registry/` answers `mode` (with the store and the
-provider it runs on), takes `register` and `rotate`. The token studio has a relay:
+The register comes with the backend, not with this build: `functions/api/registry/` answers `mode`
+(with the store and the provider it runs on), and takes `register` and `rotate`. This build is the
+page and the shell; it calls those endpoints at the same origin and ships none of them. The token
+studio has a relay:
 `functions/api/cf/` forwards to Cloudflare with the bootstrap token you paste, which lives in the
 tab and is never stored. Where neither is configured the page falls back to the register in this
 browser and the studio's mock fixtures, and both say so on screen. A rotation is two calls: the
@@ -264,10 +266,13 @@ no token behind it is not something the register can accept.
 
 ## What the register needs
 
-Nothing but a database. The register runs on its own D1 database and the binding is named `DB`; the
-handler answers `{ ok:false, mode:"local", reachable:false, error:"no database bound" }` until that
-binding exists. There is no environment variable and no secret to set: no service token, no URL,
-no forwarding to another deployment.
+Nothing but a database, and the register is not part of this build. The register API ships with the
+backend (`functions/api/registry/` plus `functions/_lib/`, and a `schema.sql` for its own D1 database
+under the binding `DB`). This build contains the page and the shell; it calls the register at the same
+origin and ships no register function of its own. Taken alone, a copy of this build serves a page
+whose register calls answer `{ ok:false, mode:"local", reachable:false, error:"no database bound" }`,
+and the page says so rather than pretending. There is no environment variable and no secret to set:
+no service token, no URL, no forwarding to another deployment.
 
 Two optional variables exist, both for the token studio's Cloudflare path:
 
