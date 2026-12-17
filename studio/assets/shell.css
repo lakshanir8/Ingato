@@ -284,7 +284,17 @@ html[data-theme="dark"]{
     width:32px;height:32px;border-radius:50%;border:0;background:var(--fill-selected);color:var(--fg);
     font:inherit;font-size:var(--text-micro);font-weight:600;cursor:pointer;
   }
-  .main{padding:24px 16px 112px;max-width:none}
+  .main{padding:24px 16px 148px;max-width:none} /* 148 clears the pill (72) and the fade (124) so the last row never rests inside either */
+  /* The pill floats, so a row passing under it would still show in the 12px band
+     between the pill and the screen edge. A ground fade under the pill's footprint
+     ends that: content is solid ground by the time it reaches the pill's top edge.
+     It switches off with the pill (body.dock-away) so nothing lingers when the pill hides. */
+  body::after{
+    content:"";position:fixed;left:0;right:0;bottom:0;height:124px;z-index:57;pointer-events:none;
+    background:linear-gradient(to top,var(--page-ground) 0,var(--page-ground) 66%,rgba(0,0,0,0) 100%);
+    transition:opacity var(--dur-base) var(--ease-out);
+  }
+  body.dock-away::after,body.no-fade::after{opacity:0}
   .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
 

@@ -36,7 +36,11 @@ safe area, radius 30, `bg-surface-raised`, 1px hairline, a 34px backdrop blur an
 enough that a row passing under it cannot be read. Four slots, equal width, icon over label:
 Home, Create, Register (count on the badge), More. More opens a sheet in the app's own tokens —
 Log, Policy, Settings, plus the appearance switch — never a native dialog. Every surface clears the
-pill with 112px of bottom padding.
+pill with 148px of bottom padding, and a ground fade sits under the pill's footprint so a row
+passing beneath it dissolves into the ground before it reaches the pill's top edge — without it a
+row's bottom edge still showed in the 12px band between the pill and the screen edge. The fade is
+switched off with the pill (`body.dock-away`) and on any page short enough not to scroll
+(`body.no-fade`).
 
 **Pill behaviour.** One switch in `assets/app.js`: `const DOCK_HIDE_ON_SCROLL = true`. With it true
 the pill hides on a downward scroll past 6px and returns on any upward scroll; it never hides while
@@ -87,7 +91,8 @@ Pocket ID, BSD-2-Clause).
 
 1. **No hamburger on phone.** Navigation is the pill, so the header carries no menu button.
 2. **No sign-in screen, no logout route.** PageGate is the only door; the studio grows no auth of its own.
-3. **Bottom padding 112px on phone** instead of 80, so nothing ends under the floating pill.
+3. **Bottom padding 148px on phone** instead of 80, so nothing ends under the floating pill or
+   inside the fade that sits beneath it (the pill occupies 72px, the fade 124px).
 4. **No per-tile overflow menu.** The reference puts a `…` on each app tile; Ingato's tiles open the
    key, and an inert menu would promise actions that do not exist yet.
 5. **The More sheet is a sheet, not a drawer.** Asked for explicitly: a popup sheet in both themes.

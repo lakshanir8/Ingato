@@ -45,11 +45,20 @@ function show(surface) {
   }
   window.scrollTo({ top: 0, behavior: 'instant' });
   history.replaceState(null, '', '#' + surface);
+  if (typeof syncFade === 'function') setTimeout(syncFade, 0);
 }
 $$('[data-surface]').forEach(b => b.addEventListener('click', () => show(b.dataset.surface)));
 show((location.hash || '#home').slice(1));
 { const q = new URLSearchParams(location.search); const sc = Number(q.get('scroll') || 0);
   if (sc > 0) setTimeout(() => window.scrollTo(0, sc), 120); }
+
+/* ── the phone ground fade under the pill only exists on a page that scrolls ── */
+function syncFade() {
+  const sc = document.scrollingElement;
+  document.body.classList.toggle('no-fade', !sc || sc.scrollHeight <= innerHeight + 8);
+}
+addEventListener('resize', syncFade);
+setTimeout(syncFade, 80);
 
 /* ── dock: hide on scroll down, return on any upward scroll ──
    One switch: set DOCK_HIDE_ON_SCROLL = false and the pill simply stays put. */
@@ -62,8 +71,8 @@ const DOCK_HIDE_ON_SCROLL = true;
     const a = document.activeElement;
     return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable);
   };
-  const show = () => { if (hidden) { dock.classList.remove('is-hidden'); hidden = false; } };
-  const hide = () => { if (!hidden) { dock.classList.add('is-hidden'); hidden = true; } };
+  const show = () => { if (hidden) { dock.classList.remove('is-hidden'); document.body.classList.remove('dock-away'); hidden = false; } };
+  const hide = () => { if (!hidden) { dock.classList.add('is-hidden'); document.body.classList.add('dock-away'); hidden = true; } };
   /* Direction is taken from each scroll event's own delta, not from a value read
      inside a rAF: a jump (anchor, restored scroll, script) can fire two events
      before the frame runs, and reading scrollY there made a downward jump followed
