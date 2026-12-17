@@ -1,0 +1,564 @@
+/* Ingato Studio — one shell, two surfaces.
+   Studio: creates a Cloudflare API token through this site's relay (the value never leaves the tab).
+   Register: Ingato's rules, verbatim in spirit — POLICY, status() from the clock, one live key per site,
+   hash-chained log. In this build the register is a local store; the merged build swaps the store for
+   Ingato's functions/_lib/core.js on D1, unchanged. */
+'use strict';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+/* ── appearance ───────────────────────────────────────────── */
+const THEMES = ['system', 'light', 'dark'];
+function setTheme(t) {
+  localStorage.setItem('ingato-studio-theme', t);
+  document.documentElement.dataset.theme = t;
+  $$('[data-theme-set]').forEach(b => b.classList.toggle('is-on', b.dataset.themeSet === t));
+}
+(function initTheme() {
+  const p = new URLSearchParams(location.search).get('theme');
+  const saved = p || localStorage.getItem('ingato-studio-theme') || 'system';
+  setTheme(THEMES.includes(saved) ? saved : 'system');
+})();
+$$('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
+$('#theme-cycle').addEventListener('click', () => {
+  const cur = document.documentElement.dataset.theme || 'system';
+  setTheme(THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length]);
+});
+
+/* ── surfaces ─────────────────────────────────────────────── */
+const TITLES = { create: 'Create', registry: 'Register', policy: 'Policy', settings: 'Settings' };
+function show(surface) {
+  $$('.surface').forEach(s => { s.hidden = s.id !== 'surface-' + surface; });
+  $$('[data-surface]').forEach(b => b.classList.toggle('is-on', b.dataset.surface === surface));
+  const tb = $('#tb-title'); if (tb) tb.textContent = TITLES[surface] || 'Ingato Studio';
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  history.replaceState(null, '', '#' + surface);
+}
+$$('[data-surface]').forEach(b => b.addEventListener('click', () => show(b.dataset.surface)));
+show((location.hash || '#create').slice(1));
+
+/* ── toast ────────────────────────────────────────────────── */
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg; t.hidden = false;
+  requestAnimationFrame(() => t.classList.add('is-on'));
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.classList.remove('is-on'); setTimeout(() => (t.hidden = true), 300); }, 2600);
+}
+
+/* ── banner ───────────────────────────────────────────────── */
+function banner(msg, kind) {
+  const b = $('#banner');
+  if (!msg) { b.hidden = true; return; }
+  b.hidden = false;
+  b.className = 'banner' + (kind ? ' ' + kind : '');
+  $('#banner-text').textContent = msg;
+}
+$('#banner-x').addEventListener('click', () => banner(null));
+
+/* ── Ingato rules (mirrors functions/_lib/core.js) ─────────── */
+const POLICY = { maxAgeDays: 90, reminderDays: 14, maxOverlapHours: 72, defaultOverlapHours: 24, pingPerMinute: 5 };
+const DAY = 864e5;
+const GENESIS = '0'.repeat(64);
+const status = (k, now) => {
+  if (k.revoked_at != null && k.revoked_at <= now) return 'revoked';
+  if (k.retire_at != null) return k.retire_at <= now ? 'revoked' : 'retiring';
+  if (k.rotate_by <= now) return 'overdue';
+  return 'active';
+};
+const hex = async (s) => {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+};
+const rowHash = (prev, r) => hex([prev, r.ts, r.event, r.fp, r.site, r.note].join('|'));
+const fingerprint = async (value) => (await hex(value)).slice(0, 8);
+
+/* ── register store ──────────────────────────────────────── */
+const STORE_KEY = 'ingato-studio-register-v1';
+let REG = load();
+
+function load() {
+  try { const r = JSON.parse(localStorage.getItem(STORE_KEY)); if (r && Array.isArray(r.keys)) return r; } catch {}
+  return seed();
+}
+function save() { localStorage.setItem(STORE_KEY, JSON.stringify(REG)); }
+function seed() {
+  const now = Date.now();
+  const keys = [
+    { id: 'k-a1b2c3d4', site: 'demo-store.example', fp: 'a1b2c3d4', created_at: now - 80 * DAY, rotate_by: now + 10 * DAY, revoked_at: null, retire_at: null, label: 'storefront deploy', source: 'sample' },
+    { id: 'k-0f9e8d7c', site: 'demo-blog.example', fp: '0f9e8d7c', created_at: now - 100 * DAY, rotate_by: now - 10 * DAY, revoked_at: null, retire_at: null, label: 'blog analytics', source: 'sample' },
+    { id: 'k-11223344', site: 'demo-docs.example', fp: '11223344', created_at: now - 30 * DAY, rotate_by: now + 60 * DAY, revoked_at: null, retire_at: null, label: 'docs search', source: 'sample' },
+    { id: 'k-aabbccdd', site: 'demo-app.example', fp: 'aabbccdd', created_at: now - 2 * 36e5, rotate_by: now + 88 * DAY, revoked_at: null, retire_at: null, label: 'app API', source: 'sample' },
+  ];
+  const log = [];
+  let prev = GENESIS;
+  for (const k of keys) {
+    const row = { ts: k.created_at, event: 'register', fp: k.fp, site: k.site, note: 'sample' };
+    const hash = null; // computed on first verify
+    log.push({ seq: log.length + 1, ...row, prev, hash, label: 'sample' });
+    prev = hash;
+  }
+  return { keys, log, seq: log.length, head: GENESIS, mode: 'sample' };
+}
+async function chainNow() {
+  /* recompute the chain after every write, so head/prev stay honest */
+  let prev = GENESIS;
+  for (const r of REG.log) { r.prev = prev; r.hash = await rowHash(prev, r); prev = r.hash; }
+  REG.head = prev;
+  save();
+}
+function append(event, fp, site, note) {
+  REG.log.push({ seq: REG.log.length + 1, ts: Date.now(), event, fp, site, note: note || '', label: 'studio' });
+}
+function appendNoiseLimitOk() { return true; }
+
+/* ── register API (real Ingato when configured, local otherwise) ── */
+const API = {
+  async mode() {
+    try { const r = await fetch('/api/registry/mode', { cache: 'no-store' }); if (r.ok) return await r.json(); } catch {}
+    return { mode: 'local', reason: 'no backend' };
+  },
+  async register(payload) {
+    try {
+      const r = await fetch('/api/registry/register', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload),
+      });
+      if (r.ok) { const j = await r.json(); if (j.mode === 'ingato') return j; }
+    } catch {}
+    return localRegister(payload);
+  },
+};
+
+async function localRegister({ fp, site, rotate_by, note, label }) {
+  const now = Date.now();
+  const live = REG.keys.filter(k => k.site === site && status(k, now) !== 'revoked');
+  if (live.length) return { ok: false, mode: 'local', error: `One key per site: ${site} already has a live key. Rotate it instead.` };
+  if (REG.keys.some(k => k.fp === fp)) return { ok: false, mode: 'local', error: 'Fingerprint already registered' };
+  const rotateBy = rotate_by ? Date.parse(rotate_by) : now + POLICY.maxAgeDays * DAY;
+  if (!Number.isFinite(rotateBy)) return { ok: false, mode: 'local', error: 'rotate_by must be a date' };
+  if (rotateBy <= now) return { ok: false, mode: 'local', error: 'rotate_by must be in the future' };
+  if (rotateBy > now + POLICY.maxAgeDays * DAY) return { ok: false, mode: 'local', error: `Max key age policy: rotate_by is more than ${POLICY.maxAgeDays} days away` };
+  const key = { id: 'k-' + fp, site, fp, created_at: now, rotate_by: rotateBy, revoked_at: null, retire_at: null, label: label || '', source: 'studio' };
+  REG.keys.push(key);
+  append('register', fp, site, note || 'rotate-by ' + new Date(rotateBy).toISOString().slice(0, 10));
+  await chainNow();
+  return { ok: true, mode: 'local', key, log: REG.log.length };
+}
+
+/* ── studio state ────────────────────────────────────────── */
+const S = { bootstrap: '', accounts: [], account: null, perms: [], need: '', token: null, relay: false };
+
+const PERMISSION_PRESETS = [
+  { id: 'deploy-pages', match: /pages|deploy|site|static/i, scope: 'account', groups: ['Cloudflare Pages:Edit'], note: 'Publishes deployments and reads build logs.' },
+  { id: 'read-analytics', match: /analytics|stats|traffic|read/i, scope: 'zone', groups: ['Zone Analytics:Read', 'Account Analytics:Read'], note: 'Reads traffic numbers only. No writes.' },
+  { id: 'r2', match: /r2|bucket|object|storage/i, scope: 'account', groups: ['Workers R2 Storage:Edit'], note: 'Reads and writes objects in the account’s buckets.' },
+  { id: 'dns', match: /dns|record|domain/i, scope: 'zone', groups: ['DNS:Edit'], note: 'Edits DNS records for the zones you pick.' },
+  { id: 'workers', match: /worker|function|script|edge/i, scope: 'account', groups: ['Workers Scripts:Edit'], note: 'Deploys and edits Worker scripts.' },
+  { id: 'kv', match: /kv|key.?value|namespace/i, scope: 'account', groups: ['Workers KV Storage:Edit'], note: 'Reads and writes KV namespaces.' },
+];
+
+function suggest(need) {
+  const hits = PERMISSION_PRESETS.filter(p => p.match.test(need));
+  const list = hits.length ? hits : [PERMISSION_PRESETS[0]];
+  return list.flatMap(h => h.groups.map(g => ({ group: g, scope: h.scope, note: h.note })));
+}
+
+/* ── relay ───────────────────────────────────────────────── */
+async function relayPing() {
+  const el = $('#relay-state');
+  try {
+    const r = await fetch('/api/cf/__ping', { cache: 'no-store' });
+    if (!r.ok) throw new Error('no relay');
+    const j = await r.json();
+    S.relay = !!j.ok;
+    el.textContent = 'relay: ' + (j.relay || 'ok');
+  } catch {
+    S.relay = false;
+    el.textContent = 'relay offline — sample mode';
+  }
+}
+relayPing();
+
+function relay(path, opts = {}) {
+  return fetch('/api/cf/' + path.replace(/^\/+/, ''), {
+    ...opts,
+    headers: { ...(opts.headers || {}), authorization: 'Bearer ' + S.bootstrap, 'content-type': 'application/json' },
+    cache: 'no-store',
+  });
+}
+
+$('#bootstrap').addEventListener('input', e => { S.bootstrap = e.target.value.trim(); });
+$('#bootstrap-clear').addEventListener('click', () => { S.bootstrap = ''; $('#bootstrap').value = ''; });
+
+$('#btn-accounts').addEventListener('click', async () => {
+  if (!S.bootstrap) return toast('Paste a bootstrap token first');
+  const box = $('#accounts');
+  box.hidden = false; box.innerHTML = '<p class="hint">Looking…</p>';
+  try {
+    const r = await relay('accounts');
+    const j = await r.json();
+    if (!r.ok) throw new Error(j?.errors?.[0]?.message || 'Cloudflare refused the token');
+    S.accounts = j.result || [];
+    if (!S.accounts.length) throw new Error('That token sees no accounts');
+    box.innerHTML = '';
+    S.accounts.forEach(a => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pick';
+      b.innerHTML = `<span><strong>${esc(a.name)}</strong><small class="mono">${a.id}</small></span><span class="tag">choose</span>`;
+      b.addEventListener('click', () => {
+        S.account = a;
+        $$('.pick', box).forEach(p => p.classList.remove('is-on'));
+        b.classList.add('is-on');
+        $('#review-account').textContent = a.name;
+        step(2); reveal('#card-need');
+        toast('Account selected: ' + a.name);
+      });
+      box.append(b);
+    });
+  } catch (e) {
+    box.innerHTML = `<p class="hint">${esc(e.message)}. A token needs Account API Tokens: Edit and Account Settings: Read.</p>`;
+  }
+});
+
+$('#btn-demo').addEventListener('click', () => {
+  S.account = { id: '31a915f0c89229cace77490743ba4d4', name: 'Instinct (sample)' };
+  S.accounts = [S.account];
+  $('#review-account').textContent = S.account.name;
+  step(2); reveal('#card-need');
+  toast('Sample account. Nothing will be created on Cloudflare.');
+});
+
+/* ── steps ───────────────────────────────────────────────── */
+function step(n) {
+  const head = $('#surface-create .surface-head');
+  if (head) head.classList.toggle('is-compact', n > 1);
+  $$('#steps li').forEach(li => {
+    const i = +li.dataset.step;
+    li.classList.toggle('is-on', i === n);
+    li.classList.toggle('is-done', i < n);
+  });
+}
+function reveal(sel) { $$('#surface-create .card').forEach(c => { c.hidden = '#' + c.id !== sel; }); }
+
+$$('#need-chips .chip').forEach(c => c.addEventListener('click', () => {
+  const needs = {
+    'deploy-pages': 'Deploy a Pages site from CI and read its build logs',
+    'read-analytics': 'Read zone analytics for the last 30 days',
+    r2: 'Write uploads to an R2 bucket',
+    dns: 'Edit DNS records for one domain',
+  };
+  $('#need').value = needs[c.dataset.need] || '';
+}));
+
+$('#btn-suggest').addEventListener('click', () => {
+  S.need = $('#need').value.trim();
+  if (!S.need) return toast('Say what the token needs to do');
+  S.perms = suggest(S.need);
+  renderPerms();
+  const slug = S.need.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').split('-').slice(0, 3).join('-');
+  $('#token-name').value = slug || 'new-token';
+  $('#reg-site').value = (slug || 'new-token').slice(0, 40);
+  step(3); reveal('#card-review');
+});
+
+function renderPerms() {
+  const t = $('#perm-table');
+  t.innerHTML = '<div class="trow head"><span>Permission</span><span class="scope">Scope</span><span>Effect</span></div>';
+  for (const p of S.perms) {
+    const row = document.createElement('div');
+    row.className = 'trow';
+    row.innerHTML = `<span>${esc(p.group)}</span><span class="scope">${esc(p.scope)}</span><span class="tag">allow</span>`;
+    t.append(row);
+  }
+}
+
+$('#btn-back-need').addEventListener('click', () => { step(2); reveal('#card-need'); });
+
+/* ── create ──────────────────────────────────────────────── */
+$('#btn-create').addEventListener('click', async () => {
+  const name = $('#token-name').value.trim() || 'new-token';
+  const days = Number($('#rotate-days').value);
+  const site = ($('#reg-site').value.trim() || name).toLowerCase().replace(/[^a-z0-9.-]/g, '-').slice(0, 63);
+  const expires_on = new Date(Date.now() + days * DAY).toISOString();
+
+  if (!S.bootstrap || !S.relay) return demoToken(name, days, site);
+
+  const btn = $('#btn-create');
+  btn.disabled = true; btn.textContent = 'Creating…';
+  try {
+    const groups = await permissionIds(S.perms.map(p => p.group));
+    const resources = {};
+    const acctRes = `com.cloudflare.api.account.${S.account.id}`;
+    for (const p of S.perms) {
+      if (p.scope === 'account') resources[acctRes] = '*';
+      else resources['com.cloudflare.api.account.zone.*'] = '*';
+    }
+    const body = { name, policies: [{ effect: 'allow', resources, permission_groups: groups }], expires_on };
+    const r = await relay(`accounts/${S.account.id}/tokens`, { method: 'POST', body: JSON.stringify(body) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j?.errors?.[0]?.message || 'Cloudflare refused the create');
+    const t = j.result;
+    const fp = await fingerprint(t.value);
+    S.token = { id: t.id, value: t.value, name, site, fp, expires_on: t.expires_on || expires_on, account: S.account };
+    showToken();
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Create token';
+  }
+});
+
+async function permissionIds(names) {
+  const r = await relay('user/tokens/permission_groups?per_page=200');
+  const j = await r.json();
+  const all = (j.result || []).flatMap(g => (g.scopes ? [g] : [g]));
+  const byName = new Map(all.map(g => [g.name, g.id]));
+  const out = [];
+  for (const n of names) {
+    const id = byName.get(n);
+    if (id) out.push({ id });
+  }
+  if (!out.length) throw new Error('No matching permission group on that account');
+  return out;
+}
+
+function demoToken(name, days, site) {
+  const fake = 'demo_' + Array.from(crypto.getRandomValues(new Uint8Array(18))).map(b => b.toString(16).padStart(2, '0')).join('');
+  fingerprint(fake).then(fp => {
+    S.token = { id: 'demo-' + fp, value: fake, name, site, fp, expires_on: new Date(Date.now() + days * DAY).toISOString(), account: S.account || { id: 'sample', name: 'Sample' }, demo: true };
+    showToken();
+  });
+}
+
+async function showToken() {
+  const t = S.token;
+  $('#token-value').textContent = t.value;
+  $('#token-created-at').textContent = t.demo ? 'sample token' : 'created just now';
+  $('#token-facts').innerHTML = `
+    <dt>Fingerprint</dt><dd class="mono">${t.fp}</dd>
+    <dt>Token id</dt><dd class="mono">${esc(t.id)}</dd>
+    <dt>Account</dt><dd>${esc(t.account?.name || '—')}</dd>
+    <dt>Expires</dt><dd>${new Date(t.expires_on).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</dd>
+    <dt>Permissions</dt><dd>${S.perms.map(p => esc(p.group)).join('<br>') || '—'}</dd>`;
+  const strip = $('#register-strip'), note = $('#register-note'), btn = $('#btn-register');
+  strip.classList.remove('is-ok');
+  note.textContent = 'not registered yet';
+  btn.disabled = false; btn.textContent = 'Register in Ingato';
+  step(4); reveal('#card-token');
+  if (t.demo) note.textContent = 'sample token — registering writes to the local register only';
+}
+
+$('#btn-copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#token-value').textContent); toast('Copied. This is the only copy.'); }
+  catch { toast('Select the value and copy it manually'); }
+});
+
+$('#btn-register').addEventListener('click', async () => {
+  const t = S.token; if (!t) return;
+  const btn = $('#btn-register');
+  btn.disabled = true; btn.textContent = 'Registering…';
+  const res = await API.register({
+    fp: t.fp, site: t.site, rotate_by: t.expires_on,
+    label: t.name, token_id: t.id, account_id: t.account?.id,
+    note: `${t.name} · ${t.account?.name || ''}`.trim(),
+  });
+  if (res.ok) {
+    $('#register-strip').classList.add('is-ok');
+    $('#register-note').textContent = `registered · ${t.site} · rotate by ${new Date(t.expires_on).toLocaleDateString()}`;
+    btn.textContent = 'Registered';
+    toast(res.mode === 'ingato' ? 'Registered in Ingato' : 'Registered in the local register');
+    renderRegistry();
+  } else {
+    btn.disabled = false; btn.textContent = 'Try again';
+    toast(res.error || 'Could not register');
+    $('#register-note').textContent = res.error || 'registration failed';
+  }
+});
+
+$('#btn-again').addEventListener('click', () => { step(2); reveal('#card-need'); $('#need').value = ''; });
+$('#btn-goto-registry').addEventListener('click', () => show('registry'));
+
+/* ── registry surface ────────────────────────────────────── */
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+const fmtDate = ms => new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: '2-digit' });
+const daysLeft = (ms, now) => Math.ceil((ms - now) / DAY);
+
+let FILTER = 'all', SEARCH = '';
+
+function matches(k, now) {
+  const st = status(k, now);
+  const dueSoon = st === 'active' && k.rotate_by - now <= POLICY.reminderDays * DAY;
+  const f = FILTER === 'all' ? true : FILTER === 'soon' ? dueSoon : FILTER === 'overdue' ? st === 'overdue' : st === 'revoked' || st === 'retiring';
+  const q = SEARCH.trim().toLowerCase();
+  const s = !q || k.site.includes(q) || (k.label || '').toLowerCase().includes(q) || k.fp.includes(q);
+  return f && s;
+}
+
+function renderRegistry() {
+  const now = Date.now();
+  const keys = [...REG.keys].sort((a, b) => a.site.localeCompare(b.site));
+  const counts = { active: 0, soon: 0, overdue: 0 };
+  for (const k of keys) {
+    const s = status(k, now);
+    if (s === 'active') { counts.active++; if (k.rotate_by - now <= POLICY.reminderDays * DAY) counts.soon++; }
+    else if (s === 'overdue') counts.overdue++;
+  }
+  const nc = $('#nav-count'); if (nc) nc.textContent = keys.length;
+  $('#stat-active').textContent = counts.active;
+  $('#stat-soon').textContent = counts.soon;
+  $('#stat-overdue').textContent = counts.overdue;
+
+  const list = $('#keylist');
+  list.innerHTML = '';
+  const shown = keys.filter(k => matches(k, now));
+  $('#keys-empty').hidden = !(keys.length === 0 || shown.length === 0);
+  if (shown.length === 0) {
+    $('#keys-empty').querySelector('.empty-title').textContent = keys.length ? 'Nothing matches that filter' : 'Nothing here yet';
+  }
+  for (const k of shown) {
+    const st = status(k, now);
+    const dueSoon = st === 'active' && k.rotate_by - now <= POLICY.reminderDays * DAY;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'key'; b.setAttribute('role', 'listitem');
+    b.innerHTML = `
+      <span class="key-top"><span class="key-site">${esc(k.site)}</span><span class="pill ${dueSoon ? 'soon' : st}">${dueSoon ? 'due soon' : st}</span></span>
+      <span class="key-meta"><span class="mono">${k.fp}</span><span>rotate by ${fmtDate(k.rotate_by)}</span>${k.label ? `<span>${esc(k.label)}</span>` : ''}</span>`;
+    b.addEventListener('click', () => openDetail(k));
+    list.append(b);
+  }
+  const sample = REG.mode === 'sample' || !REG.keys.some(k => k.source === 'studio');
+  $('#registry-source').textContent = sample ? 'sample register' : 'local register (this browser)';
+  $('#rail-sample').hidden = !sample;
+  $('#settings-register-state').textContent = sample ? 'sample' : 'local';
+  $('#settings-register-mode').textContent = sample
+    ? 'Sample data in this browser. No backend is wired in this build.'
+    : 'Local register in this browser. No backend is wired in this build.';
+  verifyChain(true);
+}
+
+$$('#filter-seg button').forEach(b => b.addEventListener('click', () => {
+  FILTER = b.dataset.filter;
+  $$('#filter-seg button').forEach(x => x.classList.toggle('is-on', x === b));
+  renderRegistry();
+}));
+$('#search').addEventListener('input', e => { SEARCH = e.target.value; renderRegistry(); });
+$('#btn-empty-create').addEventListener('click', () => show('create'));
+
+function openDetail(k) {
+  const now = Date.now();
+  $('#detail').hidden = false;
+  $('#detail-title').textContent = k.site;
+  $('#detail-facts').innerHTML = `
+    <dt>Fingerprint</dt><dd class="mono">${k.fp}</dd>
+    <dt>Status</dt><dd>${status(k, now)} · ${daysLeft(k.rotate_by, now)} days to rotate-by</dd>
+    <dt>Created</dt><dd>${fmtDate(k.created_at)}</dd>
+    <dt>Rotate by</dt><dd>${fmtDate(k.rotate_by)}</dd>
+    <dt>Source</dt><dd>${esc(k.label || k.source || 'studio')}</dd>`;
+  const log = REG.log.filter(r => r.fp === k.fp || r.site === k.site).slice(-12).reverse();
+  $('#detail-log').innerHTML = log.map(r => `
+    <div class="logrow"><span class="ev">${esc(r.event)}</span><span class="ts">${new Date(r.ts).toLocaleString()}</span><span>${esc(r.note || '')}</span></div>`).join('') || '<p class="hint">No entries.</p>';
+  $('#detail').dataset.fp = k.fp;
+  $('#ping-result').textContent = '';
+  $('#rotate-panel').hidden = true;
+  $('#revoke-panel').hidden = true;
+  $('#detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+$('#detail-close').addEventListener('click', () => { $('#detail').hidden = true; });
+
+$('#btn-ping').addEventListener('click', async () => {
+  const fp = $('#detail').dataset.fp;
+  const k = REG.keys.find(x => x.fp === fp); if (!k) return;
+  const now = Date.now();
+  const s = status(k, now);
+  const ok = s === 'active' || s === 'retiring';
+  append(ok ? 'ping-ok' : 'ping-denied', fp, k.site, s);
+  await chainNow();
+  $('#ping-result').textContent = ok
+    ? `Ping ok · ${s}. Fingerprint on file, value not held — the register can only answer by date.`
+    : `Ping refused · ${s}. Rotate the key before it is used again.`;
+  renderRegistry(); openDetail(k);
+});
+
+$('#btn-rotate').addEventListener('click', () => { $('#revoke-panel').hidden = true; $('#rotate-panel').hidden = false; });
+$('#btn-rotate-cancel').addEventListener('click', () => { $('#rotate-panel').hidden = true; });
+
+$('#btn-rotate-confirm').addEventListener('click', async () => {
+  const fp = $('#detail').dataset.fp;
+  const k = REG.keys.find(x => x.fp === fp); if (!k) return;
+  const now = Date.now();
+  if (['revoked', 'retiring'].includes(status(k, now))) return toast('Key is already ' + status(k, now));
+  const overlapHours = Number($('#overlap').value);
+  const newFp = Array.from(crypto.getRandomValues(new Uint8Array(4))).map(b => b.toString(16).padStart(2, '0')).join('');
+  const retire = now + overlapHours * 36e5;
+  k.retire_at = retire; k.replaced_by = newFp;
+  REG.keys.push({ id: 'k-' + newFp, site: k.site, fp: newFp, created_at: now, rotate_by: now + POLICY.maxAgeDays * DAY, revoked_at: null, retire_at: null, label: k.label, source: 'studio' });
+  append('rotate', newFp, k.site, `replaces ${fp}; old key works for ${overlapHours}h`);
+  await chainNow();
+  toast(overlapHours ? `Rotated. Old key stops in ${overlapHours} h.` : 'Rotated. Old key stops now.');
+  renderRegistry(); openDetail(k);
+});
+
+$('#btn-revoke').addEventListener('click', () => { $('#rotate-panel').hidden = true; $('#revoke-panel').hidden = false; });
+$('#btn-revoke-cancel').addEventListener('click', () => { $('#revoke-panel').hidden = true; });
+
+$('#btn-revoke-confirm').addEventListener('click', async () => {
+  const fp = $('#detail').dataset.fp;
+  const k = REG.keys.find(x => x.fp === fp); if (!k) return;
+  const now = Date.now();
+  if (status(k, now) === 'revoked') return toast('Already revoked');
+  k.revoked_at = now; k.retire_at = now;
+  append('revoke', fp, k.site, 'immediate');
+  await chainNow();
+  toast('Revoked.');
+  renderRegistry(); openDetail(k);
+});
+
+async function verifyChain(quiet) {
+  let prev = GENESIS, broken = null;
+  for (const r of REG.log) {
+    const h = await rowHash(prev, r);
+    if (r.hash && r.hash !== h) { broken = r.seq; break; }
+    prev = h;
+  }
+  const ok = !broken;
+  $('#stat-chain').textContent = ok ? 'ok' : 'broken';
+  if (!quiet) toast(ok ? `Chain ok · ${REG.log.length} rows` : `Chain broken at row ${broken}`);
+}
+
+$('#btn-verify').addEventListener('click', () => verifyChain(false));
+$('#btn-export').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify({ keys: REG.keys, log: REG.log, head: REG.head }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'ingato-log.json'; a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+/* ── deep links used for review shots and demos ──────────── */
+(async function demoRoute() {
+  const view = new URLSearchParams(location.search).get('demo');
+  if (!view) return;
+  S.account = { id: '31a915f0c89229cace77490743ba4d4', name: 'Instinct (sample)' };
+  $('#review-account').textContent = S.account.name;
+  step(2); reveal('#card-need');
+  $('#need').value = 'Deploy a Pages site from CI and read its build logs';
+  if (view === 'need') return;
+  $('#btn-suggest').click();
+  if (view === 'review') return;
+  await demoToken('ci-deploy-pages', 90, 'ci-deploy-pages');
+  if (view === 'token') return;
+  if (view === 'registered') { await new Promise(r => setTimeout(r, 60)); $('#btn-register').click(); }
+  if (view === 'detail') { show('registry'); await new Promise(r => setTimeout(r, 80)); document.querySelector('#keylist .key')?.click(); }
+  if (view === 'rotate') { show('registry'); await new Promise(r => setTimeout(r, 80)); document.querySelector('#keylist .key')?.click(); $('#btn-rotate').click(); }
+  if (view === 'revoke') { show('registry'); await new Promise(r => setTimeout(r, 80)); document.querySelector('#keylist .key')?.click(); $('#btn-revoke').click(); }
+  if (view === 'empty') { REG = { keys: [], log: [], seq: 0, head: GENESIS, mode: 'sample' }; save(); renderRegistry(); show('registry'); }
+  if (view === 'error') { banner('Cloudflare refused the create: 9109 Unauthorized. Check that the bootstrap token still has Account API Tokens: Edit.', 'error'); }
+})();
+
+/* ── boot ────────────────────────────────────────────────── */
+chainNow().then(() => renderRegistry());
+API.mode().then(m => {
+  if (m.mode === 'ingato') $('#registry-source').textContent = 'live · ingato.pages.dev';
+});

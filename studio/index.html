@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Ingato Studio</title>
+<meta name="description" content="Create a Cloudflare API token and register its fingerprint. The value is shown once and never stored.">
+<link rel="stylesheet" href="/assets/kit.css">
+<link rel="stylesheet" href="/assets/kit-refine.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232B4BFF'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M16 4v6M16 22v6' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="app" id="app">
+
+  <aside class="rail" aria-label="Sections">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="9" fill="var(--royal)"/><circle cx="16" cy="16" r="5.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M16 4v6M16 22v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </span>
+      <span class="wordmark">Ingato <span class="wm-2">Studio</span></span>
+          </div>
+    <nav class="nav" id="rail-nav">
+      <button class="nav-item is-on" data-surface="create"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>Create</button>
+      <button class="nav-item" data-surface="registry"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="5.4" cy="5.4" r="2.4"/><path d="M7.2 7.2 12.6 12.6M10.6 10.6l1.3-1.3M12 12l1.3-1.3"/></svg>Register<span class="n" id="nav-count">0</span></button>
+      <button class="nav-item" data-surface="policy"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 2.2l4.6 1.8v3.6c0 2.7-1.9 4.8-4.6 5.6-2.7-.8-4.6-2.9-4.6-5.6V4L8 2.2z"/></svg>Policy</button>
+      <button class="nav-item" data-surface="settings"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="2.2"/><path d="M8 2.2v1.4M8 12.4v1.4M2.2 8h1.4M12.4 8h1.4M3.9 3.9l1 1M11.1 11.1l1 1M12.1 3.9l-1 1M4.9 11.1l-1 1"/></svg>Settings</button>
+    </nav>
+    <div class="rail-foot">
+      <span class="badge-sample" id="rail-sample" hidden>sample</span>
+      <span class="gate-chip"><span class="lock" aria-hidden="true"></span>Secured by PageGate</span>
+      <div class="theme-switch" role="group" aria-label="Appearance">
+        <button data-theme-set="system" class="is-on" title="Follow system">Auto</button>
+        <button data-theme-set="light" title="Light">Light</button>
+        <button data-theme-set="dark" title="Dark">Dark</button>
+      </div>
+    </div>
+  </aside>
+
+  <header class="topbar">
+    <div class="tb-left">
+      <span class="tb-brand brand">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22"><rect width="32" height="32" rx="9" fill="var(--pri)"/><circle cx="16" cy="16" r="5.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M16 4v6M16 22v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </span>
+        <span class="wordmark">Ingato <span class="wm-2">Studio</span></span>
+      </span>
+      <strong class="tb-title" id="tb-title">Create</strong>
+    </div>
+    <div class="tb-left">
+      <span class="gate-chip"><span class="lock" aria-hidden="true"></span>PageGate</span>
+      <button class="icon-btn" id="theme-cycle" aria-label="Change appearance">
+        <span class="theme-glyph" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main" id="main">
+
+    <div class="banner" id="banner" hidden>
+      <span class="banner-dot" aria-hidden="true"></span>
+      <span class="banner-text" id="banner-text"></span>
+      <button class="banner-x" id="banner-x" type="button" aria-label="Dismiss">×</button>
+    </div>
+
+    <!-- ─────────────── CREATE ─────────────── -->
+    <section class="surface" id="surface-create" aria-labelledby="create-h">
+      <div class="surface-head">
+        <p class="eyebrow">Token Studio</p>
+        <h1 id="create-h">A token, made once,<br>remembered by fingerprint.</h1>
+        <p class="lede">Say what a job needs. The studio suggests the permissions, creates the token on your Cloudflare account and shows the value once. Ingato keeps the register: label, account, scope, rotate-by date and a tamper-evident log. The value is never stored.</p>
+      </div>
+
+      <ol class="steps" id="steps">
+        <li data-step="1" class="is-on"><span>1</span>Connect</li>
+        <li data-step="2"><span>2</span>Need</li>
+        <li data-step="3"><span>3</span>Review</li>
+        <li data-step="4"><span>4</span>Token</li>
+      </ol>
+
+      <div class="card" id="card-connect">
+        <div class="card-head">
+          <h2>Connect</h2>
+          <span class="hint" id="relay-state">checking relay…</span>
+        </div>
+        <label class="field">
+          <span class="field-label">Bootstrap token</span>
+          <span class="field-row">
+            <input id="bootstrap" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a bootstrap token">
+            <button class="btn ghost" id="bootstrap-clear" type="button">Clear</button>
+          </span>
+          <span class="field-help">It stays in this tab, in memory, and travels only to your own account through this site's relay. It is not logged and not stored.</span>
+        </label>
+        <div class="row">
+          <button class="btn primary" id="btn-accounts" type="button">Find my accounts</button>
+          <button class="btn ghost" id="btn-demo" type="button">Use sample data</button>
+        </div>
+        <div class="picker" id="accounts" hidden></div>
+      </div>
+
+      <div class="card" id="card-need" hidden>
+        <div class="card-head">
+          <h2>What does it need to do?</h2>
+          <span class="hint">plain words are enough</span>
+        </div>
+        <label class="field">
+          <span class="field-label">Job</span>
+          <textarea id="need" rows="3" placeholder="Deploy a Pages site from CI and read its build logs"></textarea>
+        </label>
+        <div class="chips" id="need-chips">
+          <button class="chip" type="button" data-need="deploy-pages">Deploy a Pages site</button>
+          <button class="chip" type="button" data-need="read-analytics">Read zone analytics</button>
+          <button class="chip" type="button" data-need="r2">Write to an R2 bucket</button>
+          <button class="chip" type="button" data-need="dns">Edit DNS records</button>
+          <button class="chip" type="button" data-need="workers">Deploy a Worker</button>
+          <button class="chip" type="button" data-need="kv">Read and write KV</button>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="btn-suggest" type="button">Suggest permissions</button>
+        </div>
+      </div>
+
+      <div class="card" id="card-review" hidden>
+        <div class="card-head">
+          <h2>Review</h2>
+          <span class="hint" id="review-account"></span>
+        </div>
+        <label class="field">
+          <span class="field-label">Token name</span>
+          <input id="token-name" type="text" spellcheck="false" placeholder="ci-deploy-pages">
+          <span class="field-help">Name it after the job, not the person. The register keeps this label.</span>
+        </label>
+        <div class="table" id="perm-table" role="table" aria-label="Suggested permissions"></div>
+        <div class="grid-2">
+          <label class="field">
+            <span class="field-label">Rotate by</span>
+            <select id="rotate-days">
+              <option value="30">30 days</option>
+              <option value="60">60 days</option>
+              <option value="90" selected>90 days (policy maximum)</option>
+            </select>
+            <span class="field-help">Ingato refuses a rotate-by date beyond 90 days.</span>
+          </label>
+          <label class="field">
+            <span class="field-label">Register as site</span>
+            <input id="reg-site" type="text" spellcheck="false" placeholder="ci-deploy-pages">
+            <span class="field-help">One live key per site. Lowercase, hostname-shaped.</span>
+          </label>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="btn-create" type="button">Create token</button>
+          <button class="btn ghost" id="btn-back-need" type="button">Change the job</button>
+        </div>
+      </div>
+
+      <div class="card" id="card-token" hidden>
+        <div class="card-head">
+          <h2>Token</h2>
+          <span class="hint" id="token-created-at"></span>
+        </div>
+        <div class="secret" id="token-secret" aria-live="polite">
+          <code id="token-value">—</code>
+          <button class="btn primary" id="btn-copy" type="button">Copy</button>
+        </div>
+        <p class="warn">This is the only time the value is shown. Copy it now; after this screen it exists only where you put it.</p>
+        <dl class="facts" id="token-facts"></dl>
+        <div class="register-strip" id="register-strip">
+          <div class="rs-left">
+            <span class="rs-title">Register</span>
+            <span class="rs-note" id="register-note">not registered yet</span>
+          </div>
+          <button class="btn" id="btn-register" type="button">Register in Ingato</button>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="btn-again" type="button">Create another</button>
+          <button class="btn ghost" id="btn-goto-registry" type="button">Open the register</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────────── REGISTRY ─────────────── -->
+    <section class="surface" id="surface-registry" aria-labelledby="reg-h" hidden>
+      <div class="surface-head">
+        <p class="eyebrow">Ingato register</p>
+        <h1 id="reg-h">What exists,<br>and when it stops.</h1>
+        <p class="lede">Fingerprints only. Status is computed from the clock on every read, so an overdue key cannot be shown as active.</p>
+      </div>
+
+      <div class="stats" id="stats">
+        <div class="stat"><span class="stat-n" id="stat-active">0</span><span class="stat-l">active</span></div>
+        <div class="stat"><span class="stat-n" id="stat-soon">0</span><span class="stat-l">due soon</span></div>
+        <div class="stat"><span class="stat-n" id="stat-overdue">0</span><span class="stat-l">overdue</span></div>
+        <div class="stat"><span class="stat-n" id="stat-chain">—</span><span class="stat-l">log chain</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Keys</h2>
+          <span class="hint" id="registry-source">sample register</span>
+        </div>
+        <div class="filters">
+          <div class="seg" id="filter-seg" role="group" aria-label="Filter keys">
+            <button class="is-on" data-filter="all" type="button">All</button>
+            <button data-filter="soon" type="button">Due soon</button>
+            <button data-filter="overdue" type="button">Overdue</button>
+            <button data-filter="revoked" type="button">Revoked</button>
+          </div>
+          <input id="search" class="search" type="search" placeholder="Filter by site or label" aria-label="Filter by site or label">
+        </div>
+        <div class="keylist" id="keylist" role="list"></div>
+        <div class="empty" id="keys-empty" hidden>
+          <p class="empty-title">Nothing here yet</p>
+          <p class="empty-body">A key lands here when you create one and register its fingerprint. Only the fingerprint, the site, the rotate-by date and a log entry are kept.</p>
+          <button class="btn primary" id="btn-empty-create" type="button">Create the first token</button>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="btn-export" type="button">Export log (JSON)</button>
+          <button class="btn ghost" id="btn-verify" type="button">Verify chain</button>
+        </div>
+      </div>
+
+      <div class="card" id="detail" hidden>
+        <div class="card-head">
+          <h2 id="detail-title">Key</h2>
+          <button class="btn ghost" id="detail-close" type="button">Close</button>
+        </div>
+        <dl class="facts" id="detail-facts"></dl>
+        <div class="row" id="detail-actions">
+          <button class="btn" id="btn-ping" type="button">Ping</button>
+          <button class="btn" id="btn-rotate" type="button">Rotate</button>
+          <button class="btn danger" id="btn-revoke" type="button">Revoke</button>
+        </div>
+        <p class="note" id="ping-result"></p>
+
+        <div class="panel" id="rotate-panel" hidden>
+          <p class="panel-title">Rotate this key</p>
+          <p class="panel-body">A new fingerprint is registered and the old one keeps working for the overlap, then stops. The register never sees either value.</p>
+          <label class="field">
+            <span class="field-label">Overlap</span>
+            <select id="overlap">
+              <option value="0">None, old key stops at once</option>
+              <option value="24" selected>24 hours</option>
+              <option value="72">72 hours (policy maximum)</option>
+            </select>
+          </label>
+          <div class="row">
+            <button class="btn primary" id="btn-rotate-confirm" type="button">Rotate now</button>
+            <button class="btn ghost" id="btn-rotate-cancel" type="button">Cancel</button>
+          </div>
+        </div>
+
+        <div class="panel danger-panel" id="revoke-panel" hidden>
+          <p class="panel-title">Revoke this key?</p>
+          <p class="panel-body">It stops immediately. The register keeps the fingerprint and the log entry; nothing is deleted.</p>
+          <div class="row">
+            <button class="btn danger" id="btn-revoke-confirm" type="button">Yes, revoke</button>
+            <button class="btn ghost" id="btn-revoke-cancel" type="button">Keep it</button>
+          </div>
+        </div>
+
+        <h3 class="sub">Log</h3>
+        <div class="log" id="detail-log"></div>
+      </div>
+    </section>
+
+    <!-- ─────────────── POLICY ─────────────── -->
+    <section class="surface" id="surface-policy" aria-labelledby="pol-h" hidden>
+      <div class="surface-head">
+        <p class="eyebrow">Policy</p>
+        <h1 id="pol-h">The rules are the product.</h1>
+        <p class="lede">Ingato's policy is code, not a setting. Nothing here can be switched off from the interface.</p>
+      </div>
+      <div class="card">
+        <div class="grid-2">
+          <div class="policy"><span class="p-n">90 days</span><span class="p-l">Maximum key age. A rotate-by date further out is refused.</span></div>
+          <div class="policy"><span class="p-n">One live key</span><span class="p-l">Per site. A second one is refused, even under concurrent writers. Rotate instead.</span></div>
+          <div class="policy"><span class="p-n">0–72 h</span><span class="p-l">Overlap on rotate and revoke, then the old key stops.</span></div>
+          <div class="policy"><span class="p-n">5 / min</span><span class="p-l">Pings per key, then 429. Noise is capped in the log.</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>What is never stored</h2>
+        <p class="body">The register holds an 8-character fingerprint of each key and nothing else. Fields named key, value, secret, token or password are refused at the door. A stolen register gives an attacker nothing to use.</p>
+        <h3 class="sub">Log</h3>
+        <p class="body">Every entry hashes the one before it. Editing or deleting a row breaks the chain, and Verify chain re-hashes the whole log. Anchoring the newest hash outside the database is available on the self-hosted build.</p>
+        <h3 class="sub">Health, honestly</h3>
+        <p class="body">A fingerprint can be judged by date, not by use: the register never holds the value, so it cannot ask Cloudflare whether a token still works. The one real check happens at creation, before the value is dropped. After that, status comes from the rotate-by date.</p>
+      </div>
+    </section>
+
+    <!-- ─────────────── SETTINGS ─────────────── -->
+    <section class="surface" id="surface-settings" aria-labelledby="set-h" hidden>
+      <div class="surface-head">
+        <p class="eyebrow">Settings</p>
+        <h1 id="set-h">Small surface,<br>few decisions.</h1>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Appearance</h2><span class="hint">saved on this device</span></div>
+        <div class="seg wide" id="theme-seg" role="group" aria-label="Appearance">
+          <button data-theme-set="system" class="is-on" type="button">System</button>
+          <button data-theme-set="light" type="button">Light</button>
+          <button data-theme-set="dark" type="button">Dark</button>
+        </div>
+        <p class="field-help">System follows the device and changes live, with no flash on load.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Register</h2><span class="hint" id="settings-register-state">sample</span></div>
+        <dl class="facts">
+          <dt>Address</dt><dd class="mono" id="settings-register-url">ingato.pages.dev</dd>
+          <dt>Mode</dt><dd id="settings-register-mode">Sample data in this browser. No backend is wired in this build.</dd>
+          <dt>Wiring</dt><dd>One PageGate agent key, or one process once the two are merged.</dd>
+        </dl>
+        <p class="field-help">Read-only for now. Nothing on this page writes anywhere.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>About</h2><span class="hint">build 0.1</span></div>
+        <dl class="facts">
+          <dt>Name</dt><dd>Ingato Studio, working name, not final.</dd>
+          <dt>Contains</dt><dd>Token Studio (create) and Ingato (register).</dd>
+          <dt>Backend</dt><dd>None in this build. Every figure on these screens is sample data.</dd>
+          <dt>Gate</dt><dd>PageGate in front of every path, <span class="mono">/api/*</span> included.</dd>
+        </dl>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="dock-fade" aria-hidden="true"></div>
+  <nav class="dock" id="dock" aria-label="Sections">
+    <button class="dock-item is-on" data-surface="create"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>Create</button>
+    <button class="dock-item" data-surface="registry"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="5.4" cy="5.4" r="2.4"/><path d="M7.2 7.2 12.6 12.6M10.6 10.6l1.3-1.3M12 12l1.3-1.3"/></svg>Register</button>
+    <button class="dock-item" data-surface="policy"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 2.2l4.6 1.8v3.6c0 2.7-1.9 4.8-4.6 5.6-2.7-.8-4.6-2.9-4.6-5.6V4L8 2.2z"/></svg>Policy</button>
+    <button class="dock-item" data-surface="settings"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="2.2"/><path d="M8 2.2v1.4M8 12.4v1.4M2.2 8h1.4M12.4 8h1.4M3.9 3.9l1 1M11.1 11.1l1 1M12.1 3.9l-1 1M4.9 11.1l-1 1"/></svg>Settings</button>
+  </nav>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="/assets/app.js"></script>
+</body>
+</html>

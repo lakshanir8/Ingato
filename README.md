@@ -15,6 +15,17 @@ An owner-only tracker for the *fingerprints* of the keys your sites use. It neve
 
 > Status: preview, fake data only, version 0.1.0. Screenshots are not included yet; add real ones under `docs/img/` when taken on a device.
 
+## Ingato Studio (UI preview)
+
+`studio/` holds the combined surface: Token Studio creates a Cloudflare API token from a
+plain-words need and shows the value once, and the Ingato register keeps only the fingerprint,
+the site and the rotate-by date. The register never receives the value; `sha256(value)[0:8]`
+crosses over.
+
+This is a UI build: the register runs on sample data in the browser, nothing is wired to the
+engine, and it is not deployed to production. See `studio/README.md` and
+`studio/REQUIREMENTS.md`.
+
 ## Why
 Leaked and forgotten keys cause most key incidents. Most tools that fix this also hold your keys, which makes them a target. Ingato holds only an 8-character fingerprint per key, so a stolen database gives an attacker nothing to use.
 
