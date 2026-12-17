@@ -17,45 +17,34 @@
 
   <aside class="rail" aria-label="Sections">
     <div class="brand">
-      <span class="mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="9" fill="var(--royal)"/><circle cx="16" cy="16" r="5.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M16 4v6M16 22v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
-      </span>
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="20" height="20"><rect width="32" height="32" rx="9" fill="var(--pri)"/><circle cx="16" cy="16" r="5.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M16 4v6M16 22v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span>
       <span class="wordmark">Ingato <span class="wm-2">Studio</span></span>
-          </div>
-    <nav class="nav" id="rail-nav">
-      <button class="nav-item is-on" data-surface="create"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>Create</button>
+      <button class="rail-search" type="button" aria-label="Search keys" data-goto="registry">
+        <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 13.6 13.6"/></svg>
+      </button>
+    </div>
+    <nav class="rail-nav" id="rail-nav" aria-label="Sections">
+      <p class="rail-group">Account</p>
+      <button class="nav-item is-on" data-surface="home"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.6 7.2 8 2.6l5.4 4.6v6.2H9.8V9.6H6.2v3.8H2.6V7.2z"/></svg>Home</button>
+      <button class="nav-item" data-surface="create"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>Create</button>
+      <p class="rail-group">Keys</p>
       <button class="nav-item" data-surface="registry"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="5.4" cy="5.4" r="2.4"/><path d="M7.2 7.2 12.6 12.6M10.6 10.6l1.3-1.3M12 12l1.3-1.3"/></svg>Register<span class="n" id="nav-count">0</span></button>
+      <button class="nav-item" data-surface="log"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3.4 4.2h9.2M3.4 8h9.2M3.4 11.8h6"/></svg>Log</button>
+      <p class="rail-group">Administration</p>
       <button class="nav-item" data-surface="policy"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 2.2l4.6 1.8v3.6c0 2.7-1.9 4.8-4.6 5.6-2.7-.8-4.6-2.9-4.6-5.6V4L8 2.2z"/></svg>Policy</button>
       <button class="nav-item" data-surface="settings"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="2.2"/><path d="M8 2.2v1.4M8 12.4v1.4M2.2 8h1.4M12.4 8h1.4M3.9 3.9l1 1M11.1 11.1l1 1M12.1 3.9l-1 1M4.9 11.1l-1 1"/></svg>Settings</button>
     </nav>
-    <div class="rail-foot">
+    <div class="rail-theme" role="group" aria-label="Appearance">
+      <button type="button" data-theme-set="system">System</button>
+      <button type="button" data-theme-set="light">Light</button>
+      <button type="button" data-theme-set="dark">Dark</button>
+    </div>
+    <div class="rail-user" title="Signed in through PageGate">
+      <span class="avatar" aria-hidden="true">L</span>
+      <span class="who"><b>Lakshan</b><span>PageGate · owner</span></span>
       <span class="badge-sample" id="rail-sample" hidden>sample</span>
-      <span class="gate-chip"><span class="lock" aria-hidden="true"></span>Secured by PageGate</span>
-      <div class="theme-switch" role="group" aria-label="Appearance">
-        <button data-theme-set="system" class="is-on" title="Follow system">Auto</button>
-        <button data-theme-set="light" title="Light">Light</button>
-        <button data-theme-set="dark" title="Dark">Dark</button>
-      </div>
     </div>
   </aside>
-
-  <header class="topbar">
-    <div class="tb-left">
-      <span class="tb-brand brand">
-        <span class="mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="22" height="22"><rect width="32" height="32" rx="9" fill="var(--pri)"/><circle cx="16" cy="16" r="5.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M16 4v6M16 22v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
-        </span>
-        <span class="wordmark">Ingato <span class="wm-2">Studio</span></span>
-      </span>
-      <strong class="tb-title" id="tb-title">Create</strong>
-    </div>
-    <div class="tb-left">
-      <span class="gate-chip"><span class="lock" aria-hidden="true"></span>PageGate</span>
-      <button class="icon-btn" id="theme-cycle" aria-label="Change appearance">
-        <span class="theme-glyph" aria-hidden="true"></span>
-      </button>
-    </div>
-  </header>
 
   <main class="main" id="main">
 
@@ -65,12 +54,35 @@
       <button class="banner-x" id="banner-x" type="button" aria-label="Dismiss">×</button>
     </div>
 
+    <!-- ─────────────── HOME ─────────────── -->
+    <section class="surface" id="surface-home" aria-labelledby="home-h">
+      <div class="greet">
+        <div>
+          <h1 id="home-h">Good evening, <span id="home-name">Lakshan</span></h1>
+          <p class="lede" id="home-lede">Where do you want to go? Fingerprints only, status computed from the clock.</p>
+        </div>
+        <div class="greet-tools">
+          <input class="input search" id="home-search" type="search" placeholder="Search keys…" aria-label="Search keys">
+          <button class="btn primary" type="button" data-goto="create">Create token</button>
+        </div>
+      </div>
+
+      <h2 class="section-title">Pinned</h2>
+      <div class="pinned" id="home-pinned"></div>
+
+      <h2 class="section-title">All keys</h2>
+      <div class="allkeys" id="home-all"></div>
+    </section>
+
     <!-- ─────────────── CREATE ─────────────── -->
     <section class="surface" id="surface-create" aria-labelledby="create-h">
       <div class="surface-head">
+        <div class="head-main">
         <p class="eyebrow">Token Studio</p>
         <h1 id="create-h">A token, made once,<br>remembered by fingerprint.</h1>
         <p class="lede">Say what a job needs. The studio suggests the permissions, creates the token on your Cloudflare account and shows the value once. Ingato keeps the register: label, account, scope, rotate-by date and a tamper-evident log. The value is never stored.</p>
+        </div>
+        
       </div>
 
       <ol class="steps" id="steps">
@@ -150,7 +162,7 @@
           </label>
         </div>
         <div class="row">
-          <button class="btn primary" id="btn-create" type="button">Create token</button>
+          <button class="btn primary" id="btn-create" type="button" data-lock="editor">Create token</button>
           <button class="btn ghost" id="btn-back-need" type="button">Change the job</button>
         </div>
       </div>
@@ -183,11 +195,19 @@
     <!-- ─────────────── REGISTRY ─────────────── -->
     <section class="surface" id="surface-registry" aria-labelledby="reg-h" hidden>
       <div class="surface-head">
-        <p class="eyebrow">Ingato register</p>
-        <h1 id="reg-h">What exists,<br>and when it stops.</h1>
-        <p class="lede">Fingerprints only. Status is computed from the clock on every read, so an overdue key cannot be shown as active.</p>
+        <div class="head-main">
+          <p class="eyebrow">Ingato register</p>
+          <h1 id="reg-h">What exists, and when it stops.</h1>
+          <p class="lede">Fingerprints only. Status is computed from the clock on every read, so an overdue key cannot be shown as active.</p>
+        </div>
+        <div class="head-facts">
+          <div class="head-fact"><b id="hf-keys">—</b><span>keys</span></div>
+          <div class="head-fact"><b id="hf-soon">—</b><span>due soon</span></div>
+        </div>
       </div>
 
+      <div class="reg-split">
+      <div class="reg-list">
       <div class="stats" id="stats">
         <div class="stat"><span class="stat-n" id="stat-active">0</span><span class="stat-l">active</span></div>
         <div class="stat"><span class="stat-n" id="stat-soon">0</span><span class="stat-l">due soon</span></div>
@@ -221,6 +241,7 @@
         </div>
       </div>
 
+      </div>
       <div class="card" id="detail" hidden>
         <div class="card-head">
           <h2 id="detail-title">Key</h2>
@@ -229,8 +250,8 @@
         <dl class="facts" id="detail-facts"></dl>
         <div class="row" id="detail-actions">
           <button class="btn" id="btn-ping" type="button">Ping</button>
-          <button class="btn" id="btn-rotate" type="button">Rotate</button>
-          <button class="btn danger" id="btn-revoke" type="button">Revoke</button>
+          <button class="btn" id="btn-rotate" type="button" data-lock="owner">Rotate</button>
+          <button class="btn danger" id="btn-revoke" type="button" data-lock="owner">Revoke</button>
         </div>
         <p class="note" id="ping-result"></p>
 
@@ -263,14 +284,18 @@
         <h3 class="sub">Log</h3>
         <div class="log" id="detail-log"></div>
       </div>
+      </div>
     </section>
 
     <!-- ─────────────── POLICY ─────────────── -->
     <section class="surface" id="surface-policy" aria-labelledby="pol-h" hidden>
       <div class="surface-head">
+        <div class="head-main">
         <p class="eyebrow">Policy</p>
         <h1 id="pol-h">The rules are the product.</h1>
         <p class="lede">Ingato's policy is code, not a setting. Nothing here can be switched off from the interface.</p>
+        </div>
+        
       </div>
       <div class="card">
         <div class="grid-2">
@@ -293,8 +318,23 @@
     <!-- ─────────────── SETTINGS ─────────────── -->
     <section class="surface" id="surface-settings" aria-labelledby="set-h" hidden>
       <div class="surface-head">
+        <div class="head-main">
         <p class="eyebrow">Settings</p>
         <h1 id="set-h">Small surface,<br>few decisions.</h1>
+        </div>
+        
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>PageGate</h2><span class="hint">identity and locks</span></div>
+        <dl class="facts">
+          <dt>Sign-in</dt><dd>The gate in front of this site. Same code you already use; no second login and no new code.</dd>
+          <dt>You</dt><dd>owner · can create, rotate and revoke</dd>
+          <dt>Editor</dt><dd>can create and register, cannot revoke</dd>
+          <dt>Viewer</dt><dd>read-only: the register, the log and the policy</dd>
+          <dt>Rotation token</dt><dd>one site, rotate only, no create and no revoke</dd>
+        </dl>
+        <p class="field-help">Roles come from PageGate's own session, not from this page. The four locks are shown on the actions they guard. Not wired in this build.</p>
       </div>
 
       <div class="card">
@@ -310,7 +350,7 @@
       <div class="card">
         <div class="card-head"><h2>Register</h2><span class="hint" id="settings-register-state">sample</span></div>
         <dl class="facts">
-          <dt>Address</dt><dd class="mono" id="settings-register-url">ingato.pages.dev</dd>
+          <dt>Address</dt><dd class="mono" id="settings-register-url">test-ingato.pages.dev</dd>
           <dt>Mode</dt><dd id="settings-register-mode">Sample data in this browser. No backend is wired in this build.</dd>
           <dt>Wiring</dt><dd>One PageGate agent key, or one process once the two are merged.</dd>
         </dl>
@@ -330,13 +370,6 @@
 
   </main>
 
-  <div class="dock-fade" aria-hidden="true"></div>
-  <nav class="dock" id="dock" aria-label="Sections">
-    <button class="dock-item is-on" data-surface="create"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>Create</button>
-    <button class="dock-item" data-surface="registry"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="5.4" cy="5.4" r="2.4"/><path d="M7.2 7.2 12.6 12.6M10.6 10.6l1.3-1.3M12 12l1.3-1.3"/></svg>Register</button>
-    <button class="dock-item" data-surface="policy"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 2.2l4.6 1.8v3.6c0 2.7-1.9 4.8-4.6 5.6-2.7-.8-4.6-2.9-4.6-5.6V4L8 2.2z"/></svg>Policy</button>
-    <button class="dock-item" data-surface="settings"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="2.2"/><path d="M8 2.2v1.4M8 12.4v1.4M2.2 8h1.4M12.4 8h1.4M3.9 3.9l1 1M11.1 11.1l1 1M12.1 3.9l-1 1M4.9 11.1l-1 1"/></svg>Settings</button>
-  </nav>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

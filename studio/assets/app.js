@@ -20,23 +20,28 @@ function setTheme(t) {
   const saved = p || localStorage.getItem('ingato-studio-theme') || 'system';
   setTheme(THEMES.includes(saved) ? saved : 'system');
 })();
-$$('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
-$('#theme-cycle').addEventListener('click', () => {
+$$('[data-theme-set]').forEach(b => b.addEventListener('click', () => { setTheme(b.dataset.themeSet); markTheme(); }));
+function markTheme(){ const cur = document.documentElement.dataset.theme || 'system';
+  $$('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === cur))); }
+markTheme();
+const _tc = $('#theme-cycle');
+if (_tc) _tc.addEventListener('click', () => {
   const cur = document.documentElement.dataset.theme || 'system';
   setTheme(THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length]);
 });
 
 /* ── surfaces ─────────────────────────────────────────────── */
-const TITLES = { create: 'Create', registry: 'Register', policy: 'Policy', settings: 'Settings' };
+const TITLES = { home: 'Home', create: 'Create', registry: 'Register', log: 'Log', policy: 'Policy', settings: 'Settings' };
 function show(surface) {
-  $$('.surface').forEach(s => { s.hidden = s.id !== 'surface-' + surface; });
+  const target = surface === 'log' ? 'registry' : surface;
+  $$('.surface').forEach(s => { s.hidden = s.id !== 'surface-' + target; });
   $$('[data-surface]').forEach(b => b.classList.toggle('is-on', b.dataset.surface === surface));
   const tb = $('#tb-title'); if (tb) tb.textContent = TITLES[surface] || 'Ingato Studio';
   window.scrollTo({ top: 0, behavior: 'instant' });
   history.replaceState(null, '', '#' + surface);
 }
 $$('[data-surface]').forEach(b => b.addEventListener('click', () => show(b.dataset.surface)));
-show((location.hash || '#create').slice(1));
+show((location.hash || '#home').slice(1));
 
 /* ── toast ────────────────────────────────────────────────── */
 let toastTimer;
@@ -396,6 +401,35 @@ function matches(k, now) {
   return f && s;
 }
 
+const KEY_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="5.4" cy="5.4" r="2.4"/><path d="M7.2 7.2 12.6 12.6M10.6 10.6l1.3-1.3M12 12l1.3-1.3"/></svg>';
+function renderHome(keys, counts, now) {
+  const pin = $('#home-pinned'), all = $('#home-all');
+  if (!pin || !all) return;
+  const recent = [...keys].sort((a, b) => b.created_at - a.created_at).slice(0, 3);
+  pin.innerHTML = '';
+  if (recent.length === 0) {
+    pin.innerHTML = '<p class="lede">No keys yet. Create one to see it pinned here.</p>';
+  }
+  for (const k of recent) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'pin';
+    const st = status(k, now);
+    b.innerHTML = `<span class="tile">${KEY_ICON}</span><b>${esc(k.site)}</b><span>${st === 'active' ? 'active · rotate by ' + fmtDate(k.rotate_by) : st + ' · was due ' + fmtDate(k.rotate_by)}</span>`;
+    b.addEventListener('click', () => { show('registry'); openDetail(k); });
+    pin.append(b);
+  }
+  all.innerHTML = '';
+  for (const k of keys) {
+    const st = status(k, now);
+    const soon = st === 'active' && k.rotate_by - now <= POLICY.reminderDays * DAY;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'allkey';
+    b.innerHTML = `<span class="tile">${KEY_ICON}</span><span>${esc(k.site)}</span><span class="st ${soon ? 'soon' : st}"></span>`;
+    b.addEventListener('click', () => { show('registry'); openDetail(k); });
+    all.append(b);
+  }
+}
+
 function renderRegistry() {
   const now = Date.now();
   const keys = [...REG.keys].sort((a, b) => a.site.localeCompare(b.site));
@@ -406,6 +440,9 @@ function renderRegistry() {
     else if (s === 'overdue') counts.overdue++;
   }
   const nc = $('#nav-count'); if (nc) nc.textContent = keys.length;
+  const hk = $('#hf-keys'), hs = $('#hf-soon');
+  if (hk) hk.textContent = keys.length;
+  if (hs) hs.textContent = counts.soon + counts.overdue;
   $('#stat-active').textContent = counts.active;
   $('#stat-soon').textContent = counts.soon;
   $('#stat-overdue').textContent = counts.overdue;
@@ -428,6 +465,7 @@ function renderRegistry() {
     b.addEventListener('click', () => openDetail(k));
     list.append(b);
   }
+  renderHome(keys, counts, now);
   const sample = REG.mode === 'sample' || !REG.keys.some(k => k.source === 'studio');
   $('#registry-source').textContent = sample ? 'sample register' : 'local register (this browser)';
   $('#rail-sample').hidden = !sample;
@@ -443,7 +481,11 @@ $$('#filter-seg button').forEach(b => b.addEventListener('click', () => {
   $$('#filter-seg button').forEach(x => x.classList.toggle('is-on', x === b));
   renderRegistry();
 }));
+const _hs = $('#home-search');
+if (_hs) _hs.addEventListener('keydown', e => { if (e.key === 'Enter') { SEARCH = _hs.value; const rs = $('#search'); if (rs) rs.value = _hs.value; show('registry'); renderRegistry(); } });
 $('#search').addEventListener('input', e => { SEARCH = e.target.value; renderRegistry(); });
+$$('[data-goto]').forEach(b => b.addEventListener('click', () => show(b.dataset.goto)));
+$$('.rail-search').forEach(b => b.addEventListener('click', () => { show('registry'); setTimeout(() => $('#search')?.focus(), 60); }));
 $('#btn-empty-create').addEventListener('click', () => show('create'));
 
 function openDetail(k) {

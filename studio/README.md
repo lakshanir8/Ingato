@@ -1,4 +1,10 @@
-# Ingato Studio — combined shell (test build)
+# Ingato Studio
+
+## Shell (17 Dec, latest)
+
+The shell is its own thing now, built to the home-page reference Lakshan sent at 23:47 and corrected at 23:48: a 248px left rail with the mark and a search glyph, nav grouped under Account / Keys / Administration, the active row filled, and the PageGate identity chip pinned at the bottom with the appearance switch. Home is the register: a serif greeting, a one-line question, search plus Create token in the same band, Pinned (three most recent keys) and All keys as a grid. Register, Create, Policy and Settings keep the ledger layout.
+
+Identity is PageGate only. There is no sign-in screen in the studio; the middleware gate is the door, and the role shown in the rail comes from the session. Create, rotate and revoke carry `data-lock` badges (`owner` / `editor`) that name the role the gate requires. — combined shell (test build)
 
 One visual system for the two surfaces Lakshan asked to wire together:
 
@@ -10,26 +16,14 @@ The register never receives the token value. Only `sha256(value)[0:8]` crosses o
 ## Files
 
 ```
-index.html                     one page, four surfaces (Create, Register, Policy, Settings)
-assets/kit.css                 base design system
-assets/kit-refine.css          refinement layer: the system the live workboard uses (see Design)
+index.html                     one page, three surfaces (Create, Register, Policy)
+assets/kit.css                 the design system: iOS 27 / macOS 27 conventions
 assets/app.js                  flows + the register rules
 functions/_middleware.js       PageGate stub (same stub Ingato uses), fails closed
 functions/api/cf/[[path]].js   same-origin relay to api.cloudflare.com, allowlisted paths
 functions/api/registry/[[path]].js   handoff: Studio -> Ingato (or explicit "not wired")
 _headers                       CSP, no-store, frame-deny
 ```
-
-## Design
-
-The visual system is taken from the live `lakshanworkboard.pages.dev` build (17 Dec 2026), read
-from its own CSS rather than imitated: SF Pro on a 13px base, 17px section titles and 26px page
-titles, 52px glass toolbar (saturate 1.8 / blur 20), 232px translucent rail (blur 30), panels at
-10px radius on a 1px hairline with no drop shadow, 28px pill controls and 7px inputs, 10px
-uppercase eyebrows in amber, 11px tinted status badges, 10px uppercase table heads, and the 62px
-liquid-glass dock below 900px. `assets/kit-refine.css` holds that layer on top of `kit.css`.
-
-Colour stays Ingato's own: Paper + Royal Blue in light, Canvas + Cornflower in dark, no green.
 
 ## What is real in this build
 
