@@ -38,10 +38,10 @@ function show(surface) {
   const tb = $('#tb-title'); if (tb) tb.textContent = TITLES[surface] || 'Ingato Studio';
   const dock = $('#dock');
   if (dock) {
-    const items = [...dock.querySelectorAll('.dock-item')];
-    const i = items.findIndex(b => b.dataset.surface === surface);
-    if (i >= 0) dock.style.setProperty('--i', i);
-    items.forEach(b => b.classList.toggle('is-on', b.dataset.surface === surface));
+    /* four slots: Home, Create, Register, More — Log, Policy and Settings live behind More */
+    const slot = { home: 0, create: 1, registry: 2, log: 3, policy: 3, settings: 3 }[surface];
+    if (slot >= 0) dock.style.setProperty('--i', slot);
+    [...dock.querySelectorAll('.dock-item')].forEach((b, i) => b.classList.toggle('is-on', i === slot));
   }
   window.scrollTo({ top: 0, behavior: 'instant' });
   history.replaceState(null, '', '#' + surface);
@@ -73,6 +73,34 @@ const DOCK_HIDE_ON_SCROLL = true;
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(apply); } }, { passive: true });
   addEventListener('focusin', () => { if (hidden) { dock.classList.remove('is-hidden'); hidden = false; } });
   addEventListener('resize', () => { if (hidden && window.innerHeight < 480) { dock.classList.remove('is-hidden'); hidden = false; } });
+})();
+
+/* ── More sheet: Log, Policy, Settings behind the pill's fourth slot ── */
+(() => {
+  const dock = $('#dock'), more = $('#dock-more'), sheet = $('#dock-sheet'), scrim = $('#dock-scrim');
+  if (!dock || !more || !sheet || !scrim) return;
+  const rows = [...sheet.querySelectorAll('.dock-row')];
+  const isOpen = () => !sheet.hidden;
+  function open() {
+    sheet.hidden = false; scrim.hidden = false;
+    requestAnimationFrame(() => { sheet.classList.add('is-open'); scrim.classList.add('is-open'); });
+    more.setAttribute('aria-expanded', 'true');
+    dock.classList.remove('is-hidden');
+    const panel = sheet.querySelector('.dock-sheet-panel');
+    if (panel) panel.focus({ preventScroll: true });
+  }
+  function close(refocus) {
+    sheet.classList.remove('is-open'); scrim.classList.remove('is-open');
+    more.setAttribute('aria-expanded', 'false');
+    setTimeout(() => { sheet.hidden = true; scrim.hidden = true; }, 180);
+    if (refocus) more.focus({ preventScroll: true });
+  }
+  more.addEventListener('click', () => { isOpen() ? close(true) : open(); });
+  scrim.addEventListener('click', () => close(true));
+  rows.forEach(r => r.addEventListener('click', () => { show(r.dataset.surface); close(false); }));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) { e.preventDefault(); close(true); } });
+  /* a tap outside the sheet panel, inside the sheet box, closes it too */
+  sheet.addEventListener('click', e => { if (e.target === sheet) close(true); });
 })();
 
 /* ── toast ────────────────────────────────────────────────── */

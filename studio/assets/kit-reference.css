@@ -234,7 +234,7 @@ body{background:var(--ground); background-image:none; font-size:15px; color:var(
   }
   body > .dock.is-hidden{transform:translateY(120%); opacity:0; pointer-events:none}
   .dock-tint{
-    position:absolute; top:4px; bottom:4px; left:4px; width:calc((100% - 8px) / 6);
+    position:absolute; top:4px; bottom:4px; left:4px; width:calc((100% - 8px) / 4);
     border-radius:999px; background:var(--dock-tint); border:0;
     transform:translateX(calc(var(--i, 0) * 100%));
     transition:transform .3s cubic-bezier(.22,1,.36,1);
@@ -247,6 +247,7 @@ body{background:var(--ground); background-image:none; font-size:15px; color:var(
   .dock-item svg{width:18px; height:18px}
   .dock-l{font-size:9.5px; letter-spacing:.01em; line-height:1}
   .dock-item.is-on{color:var(--ink)}
+  .dock-item[aria-expanded="true"]{box-shadow:inset 0 0 0 1px var(--dock-line)}
   .dock-item.is-on .dock-l{font-weight:600}
   .dock-n{
     position:absolute; top:3px; right:calc(50% - 19px); min-width:15px; height:15px; padding:0 4px;
@@ -257,6 +258,33 @@ body{background:var(--ground); background-image:none; font-size:15px; color:var(
 }
 
 /* dock tokens, declared last so they always resolve */
-:root{--dock-bg:rgba(252,252,252,.985); --dock-line:rgba(0,0,0,.10); --dock-tint:rgba(0,0,0,.07); --dock-shadow:0 8px 26px rgba(0,0,0,.12)}
-html[data-theme="dark"]{--dock-bg:rgba(22,22,22,.985); --dock-line:rgba(255,255,255,.13); --dock-tint:rgba(255,255,255,.13); --dock-shadow:0 10px 30px rgba(0,0,0,.45)}
-@media (prefers-color-scheme: dark){html[data-theme="system"]{--dock-bg:rgba(22,22,22,.985); --dock-line:rgba(255,255,255,.13); --dock-tint:rgba(255,255,255,.13); --dock-shadow:0 10px 30px rgba(0,0,0,.45)}}
+:root{--dock-bg:rgba(252,252,252,.985); --dock-line:rgba(0,0,0,.10); --dock-tint:rgba(0,0,0,.07); --dock-shadow:0 8px 26px rgba(0,0,0,.12); --dock-scrim:rgba(20,18,16,.26)}
+html[data-theme="dark"]{--dock-bg:rgba(22,22,22,.985); --dock-line:rgba(255,255,255,.13); --dock-tint:rgba(255,255,255,.13); --dock-shadow:0 10px 30px rgba(0,0,0,.45); --dock-scrim:rgba(0,0,0,.55)}
+@media (prefers-color-scheme: dark){html[data-theme="system"]{--dock-bg:rgba(22,22,22,.985); --dock-line:rgba(255,255,255,.13); --dock-tint:rgba(255,255,255,.13); --dock-shadow:0 10px 30px rgba(0,0,0,.45); --dock-scrim:rgba(0,0,0,.55)}}
+
+/* ── phone: the More sheet behind the pill's fourth slot ── */
+.dock-sheet,.dock-scrim{display:none}
+@media (max-width:899px){
+  .dock-scrim{display:block; position:fixed; inset:0; z-index:58; background:var(--dock-scrim);
+    opacity:0; transition:opacity .18s ease}
+  .dock-scrim[hidden]{display:none}
+  .dock-scrim.is-open{opacity:1}
+  .dock-sheet{display:block; position:fixed; left:14px; right:14px;
+    bottom:calc(88px + env(safe-area-inset-bottom, 0px)); z-index:61;
+    transform:translateY(10px) scale(.985); opacity:0; pointer-events:none;
+    transition:transform .24s cubic-bezier(.22,1,.36,1), opacity .18s ease}
+  .dock-sheet[hidden]{display:none}
+  .dock-sheet.is-open{transform:none; opacity:1; pointer-events:auto}
+  .dock-sheet-panel{background:var(--panel-bg); border:1px solid var(--hair); border-radius:16px;
+    padding:6px; box-shadow:var(--dock-shadow); outline:none}
+  .dock-sheet-h{margin:9px 12px 5px; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3)}
+  .dock-row{display:flex; align-items:center; gap:12px; width:100%; height:46px; padding:0 12px;
+    border:0; background:none; color:var(--ink); font:inherit; font-size:14px; text-align:left; border-radius:11px;
+    -webkit-tap-highlight-color:transparent}
+  .dock-row svg{width:18px; height:18px; color:var(--ink-2); flex:0 0 auto}
+  .dock-row-l{flex:1 1 auto}
+  .dock-row-d{font-size:12px; color:var(--ink-3)}
+  .dock-row.is-on,.dock-row:hover{background:var(--active-bg)}
+  .dock-row:focus-visible{outline:2px solid var(--ink); outline-offset:-2px}
+  .dock-row.is-on svg{color:var(--ink)}
+}
