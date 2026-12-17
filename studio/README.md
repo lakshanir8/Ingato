@@ -260,19 +260,25 @@ no token behind it is not something the register can accept.
 - The Cloudflare relay is the only path to a real token. With no relay the studio answers from its
   fixtures and the section header carries a **Mock Cloudflare** badge; when `/api/cf/__ping` answers
   the badge reads **Live relay**. Nothing is labelled live that is not.
-- The register keeps its own D1 database under the binding `DB`, and needs no secret. Without that
-  binding it answers `{mode:"local", reachable:false}` and the page says "not registered", never
-  "registered".
+- The register itself is not in this build. When its calls fail the page keeps working on its own
+  copy and says so: "sample register" or "local register (this browser)", and "not registered",
+  never "registered".
 
 ## What the register needs
 
-Nothing but a database, and the register is not part of this build. The register API ships with the
-backend (`functions/api/registry/` plus `functions/_lib/`, and a `schema.sql` for its own D1 database
-under the binding `DB`). This build contains the page and the shell; it calls the register at the same
-origin and ships no register function of its own. Taken alone, a copy of this build serves a page
-whose register calls answer `{ ok:false, mode:"local", reachable:false, error:"no database bound" }`,
-and the page says so rather than pretending. There is no environment variable and no secret to set:
-no service token, no URL, no forwarding to another deployment.
+Nothing but a database, and the register is not part of this build.
+
+This build ships no register function. A request to `/api/registry/mode`, `/api/registry/state` or any
+of the other register paths has no handler here and gets a **404**, not a JSON body. What the page
+does with that is the page's own behaviour: it treats it as no register, keeps working on the copy in
+this browser, and labels that copy as this browser only.
+
+When the backend's register is deployed beside this build it runs on its own D1 database under the
+binding `DB` and needs no secret. If that binding is missing, that handler, not this build, answers
+`{ ok:false, mode:"local", reachable:false, error:"no database bound" }`.
+
+There is no environment variable and no secret to set: no service token, no URL, no forwarding to
+another deployment.
 
 Two optional variables exist, both for the token studio's Cloudflare path:
 
