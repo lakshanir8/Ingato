@@ -228,8 +228,8 @@ body{background:var(--ground); background-image:none; font-size:15px; color:var(
     transform:none; min-width:0; gap:0;
     z-index:60; height:62px; padding:4px; border-radius:999px;
     background:var(--dock-bg);
-    -webkit-backdrop-filter:saturate(180%) blur(24px); backdrop-filter:saturate(180%) blur(24px);
-    border:1px solid var(--dock-line); box-shadow:0 10px 34px rgba(0,0,0,.30);
+    -webkit-backdrop-filter:saturate(180%) blur(30px); backdrop-filter:saturate(180%) blur(30px);
+    border:1px solid var(--dock-line); box-shadow:var(--dock-shadow);
     transition:transform .3s cubic-bezier(.22,1,.36,1), opacity .22s ease;
   }
   body > .dock.is-hidden{transform:translateY(120%); opacity:0; pointer-events:none}
@@ -257,6 +257,6 @@ body{background:var(--ground); background-image:none; font-size:15px; color:var(
 }
 
 /* dock tokens, declared last so they always resolve */
-:root{--dock-bg:rgba(255,255,255,.86); --dock-line:rgba(0,0,0,.10); --dock-tint:rgba(0,0,0,.07)}
-html[data-theme="dark"]{--dock-bg:rgba(36,36,36,.88); --dock-line:rgba(255,255,255,.13); --dock-tint:rgba(255,255,255,.12)}
-@media (prefers-color-scheme: dark){html[data-theme="system"]{--dock-bg:rgba(36,36,36,.88); --dock-line:rgba(255,255,255,.13); --dock-tint:rgba(255,255,255,.12)}}
+:root{--dock-bg:rgba(252,252,252,.985); --dock-line:rgba(0,0,0,.10); --dock-tint:rgba(0,0,0,.07); --dock-shadow:0 8px 26px rgba(0,0,0,.12)}
+html[data-theme="dark"]{--dock-bg:rgba(22,22,22,.985); --dock-line:rgba(255,255,255,.13); --dock-tint:rgba(255,255,255,.13); --dock-shadow:0 10px 30px rgba(0,0,0,.45)}
+@media (prefers-color-scheme: dark){html[data-theme="system"]{--dock-bg:rgba(22,22,22,.985); --dock-line:rgba(255,255,255,.13); --dock-tint:rgba(255,255,255,.13); --dock-shadow:0 10px 30px rgba(0,0,0,.45)}}

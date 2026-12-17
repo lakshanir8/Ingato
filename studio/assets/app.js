@@ -51,10 +51,12 @@ show((location.hash || '#home').slice(1));
 { const q = new URLSearchParams(location.search); const sc = Number(q.get('scroll') || 0);
   if (sc > 0) setTimeout(() => window.scrollTo(0, sc), 120); }
 
-/* ── dock: hide on scroll down, return on any upward scroll ── */
+/* ── dock: hide on scroll down, return on any upward scroll ──
+   One switch: set DOCK_HIDE_ON_SCROLL = false and the pill simply stays put. */
+const DOCK_HIDE_ON_SCROLL = true;
 (() => {
   const dock = $('#dock');
-  if (!dock) return;
+  if (!dock || !DOCK_HIDE_ON_SCROLL) return;
   let last = window.scrollY, ticking = false, hidden = false;
   const typing = () => {
     const a = document.activeElement;
