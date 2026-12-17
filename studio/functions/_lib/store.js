@@ -18,26 +18,34 @@ export class Err extends Error {
    the way OpenSSH stores a full digest and prints a short form of it. */
 export const SCHEMAS = {
   sqlite: [
-    'CREATE TABLE IF NOT EXISTS pgk_keys (id TEXT PRIMARY KEY, site TEXT NOT NULL, fp TEXT NOT NULL UNIQUE, fp_full TEXT, label TEXT, account_id TEXT, token_id TEXT, scope TEXT, source TEXT, created_at INTEGER NOT NULL, rotate_by INTEGER NOT NULL, revoked_at INTEGER, retire_at INTEGER, replaced_by TEXT)',
+    'CREATE TABLE IF NOT EXISTS pgk_keys (id TEXT PRIMARY KEY, site TEXT NOT NULL, fp TEXT NOT NULL UNIQUE, fp_full TEXT UNIQUE, label TEXT, account_id TEXT, token_id TEXT, scope TEXT, source TEXT, created_at INTEGER NOT NULL, rotate_by INTEGER NOT NULL, revoked_at INTEGER, retire_at INTEGER, replaced_by TEXT)',
     'CREATE TABLE IF NOT EXISTS pgk_log (seq INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, event TEXT NOT NULL, fp TEXT NOT NULL, site TEXT NOT NULL, note TEXT NOT NULL, prev TEXT NOT NULL UNIQUE, hash TEXT NOT NULL)',
     'CREATE TABLE IF NOT EXISTS pgk_pings (ts INTEGER NOT NULL, fp TEXT NOT NULL)',
     'CREATE INDEX IF NOT EXISTS pgk_pings_fp_ts ON pgk_pings (fp, ts)',
     'CREATE TABLE IF NOT EXISTS pgk_locks (name TEXT PRIMARY KEY, holder TEXT NOT NULL, expires INTEGER NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS pgk_meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)',
   ],
   postgres: [
-    'CREATE TABLE IF NOT EXISTS pgk_keys (id TEXT PRIMARY KEY, site TEXT NOT NULL, fp TEXT NOT NULL UNIQUE, fp_full TEXT, label TEXT, account_id TEXT, token_id TEXT, scope TEXT, source TEXT, created_at BIGINT NOT NULL, rotate_by BIGINT NOT NULL, revoked_at BIGINT, retire_at BIGINT, replaced_by TEXT)',
+    'CREATE TABLE IF NOT EXISTS pgk_keys (id TEXT PRIMARY KEY, site TEXT NOT NULL, fp TEXT NOT NULL UNIQUE, fp_full TEXT UNIQUE, label TEXT, account_id TEXT, token_id TEXT, scope TEXT, source TEXT, created_at BIGINT NOT NULL, rotate_by BIGINT NOT NULL, revoked_at BIGINT, retire_at BIGINT, replaced_by TEXT)',
     'CREATE TABLE IF NOT EXISTS pgk_log (seq BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, ts BIGINT NOT NULL, event TEXT NOT NULL, fp TEXT NOT NULL, site TEXT NOT NULL, note TEXT NOT NULL, prev TEXT NOT NULL UNIQUE, hash TEXT NOT NULL)',
     'CREATE TABLE IF NOT EXISTS pgk_pings (ts BIGINT NOT NULL, fp TEXT NOT NULL)',
     'CREATE INDEX IF NOT EXISTS pgk_pings_fp_ts ON pgk_pings (fp, ts)',
     'CREATE TABLE IF NOT EXISTS pgk_locks (name TEXT PRIMARY KEY, holder TEXT NOT NULL, expires BIGINT NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS pgk_meta (k VARCHAR(32) PRIMARY KEY, v VARCHAR(32) NOT NULL)',
   ],
   mysql: [
-    'CREATE TABLE IF NOT EXISTS pgk_keys (id VARCHAR(20) PRIMARY KEY, site VARCHAR(63) NOT NULL, fp VARCHAR(8) NOT NULL UNIQUE, fp_full CHAR(64) NULL, label VARCHAR(120) NULL, account_id VARCHAR(64) NULL, token_id VARCHAR(64) NULL, scope VARCHAR(255) NULL, source VARCHAR(16) NULL, created_at BIGINT NOT NULL, rotate_by BIGINT NOT NULL, revoked_at BIGINT NULL, retire_at BIGINT NULL, replaced_by VARCHAR(20) NULL)',
+    'CREATE TABLE IF NOT EXISTS pgk_keys (id VARCHAR(20) PRIMARY KEY, site VARCHAR(63) NOT NULL, fp VARCHAR(8) NOT NULL UNIQUE, fp_full CHAR(64) NULL UNIQUE, label VARCHAR(120) NULL, account_id VARCHAR(64) NULL, token_id VARCHAR(64) NULL, scope VARCHAR(255) NULL, source VARCHAR(16) NULL, created_at BIGINT NOT NULL, rotate_by BIGINT NOT NULL, revoked_at BIGINT NULL, retire_at BIGINT NULL, replaced_by VARCHAR(20) NULL)',
     'CREATE TABLE IF NOT EXISTS pgk_log (seq BIGINT AUTO_INCREMENT PRIMARY KEY, ts BIGINT NOT NULL, event VARCHAR(24) NOT NULL, fp VARCHAR(8) NOT NULL, site VARCHAR(63) NOT NULL, note VARCHAR(255) NOT NULL, prev CHAR(64) NOT NULL UNIQUE, hash CHAR(64) NOT NULL)',
     'CREATE TABLE IF NOT EXISTS pgk_pings (ts BIGINT NOT NULL, fp VARCHAR(8) NOT NULL, INDEX pgk_pings_fp_ts (fp, ts))',
     'CREATE TABLE IF NOT EXISTS pgk_locks (name VARCHAR(100) PRIMARY KEY, holder CHAR(32) NOT NULL, expires BIGINT NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS pgk_meta (k VARCHAR(32) PRIMARY KEY, v VARCHAR(32) NOT NULL)',
   ],
 };
+
+/* Bumped whenever the shape changes. The row is what keeps init() to one statement per request:
+   D1 allows a limited number of queries per invocation, so re-running twelve CREATE/ALTER statements
+   every time would eat the budget for nothing. */
+export const SCHEMA_VERSION = '2';
 
 /* Columns the Studio added to Ingato's table. A database created by the older module is upgraded in
    place; every statement is attempted and a "already exists" error is ignored, which is the portable
@@ -50,9 +58,19 @@ const EXTRA = {
 
 export async function init(db) {
   const d = db.dialect || 'sqlite';
+  /* One statement on the hot path. A database that has never been through init() has no pgk_meta,
+     so the probe fails and the full path runs once. */
+  /* One statement that both reads the version and proves the register table is still there, so a
+     dropped table is rebuilt rather than met with "no such table" later. */
+  try {
+    const row = await db.prepare("SELECT (SELECT v FROM pgk_meta WHERE k='schema') AS v, (SELECT 1 FROM pgk_keys LIMIT 1) AS k").first();
+    if (row && row.v === SCHEMA_VERSION) return;
+  } catch { /* not migrated yet */ }
   for (const s of SCHEMAS[d]) await db.prepare(s).run();
   for (const col of EXTRA[d]) { try { await db.prepare('ALTER TABLE pgk_keys ADD COLUMN ' + col).run(); } catch { /* already there */ } }
   try { await db.prepare('CREATE UNIQUE INDEX pgk_keys_fp_full ON pgk_keys (fp_full)').run(); } catch { /* already there */ }
+  try { await db.prepare("INSERT INTO pgk_meta (k,v) VALUES ('schema',?)").bind(SCHEMA_VERSION).run(); }
+  catch { await db.prepare("UPDATE pgk_meta SET v=? WHERE k='schema'").bind(SCHEMA_VERSION).run(); }
 }
 
 /* One writer at a time inside this process; the lock table serialises across processes. */

@@ -19,7 +19,7 @@ for (const [BN, open] of BACKENDS) describe('studio register on ' + BN, () => {
   before(async () => { db = await open(); });
   after(async () => { await db.close(); });
   const fresh = async () => {
-    for (const t of ['pgk_pings', 'pgk_log', 'pgk_keys', 'pgk_locks']) await db.prepare('DROP TABLE IF EXISTS ' + t).run();
+    for (const t of ['pgk_pings', 'pgk_log', 'pgk_keys', 'pgk_locks', 'pgk_meta']) await db.prepare('DROP TABLE IF EXISTS ' + t).run();
     await S.init(db); return db;
   };
   const row = async (sql, ...a) => db.prepare(sql).bind(...a).first();

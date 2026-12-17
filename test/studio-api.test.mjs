@@ -18,7 +18,7 @@ const sha = s => createHash('sha256').update(s).digest('hex');
 let db, clock = T0, env;
 before(async () => { db = sqliteAdapter(':memory:'); env = { DB: db, CF_PROVIDER: 'mock', STUDIO_CLOCK: () => clock }; });
 after(async () => { await db.close(); });
-beforeEach(async () => { mock.reset(); clock = T0; for (const t of ['pgk_pings', 'pgk_log', 'pgk_keys', 'pgk_locks']) await db.prepare('DROP TABLE IF EXISTS ' + t).run(); await S.init(db); });
+beforeEach(async () => { mock.reset(); clock = T0; for (const t of ['pgk_pings', 'pgk_log', 'pgk_keys', 'pgk_locks', 'pgk_meta']) await db.prepare('DROP TABLE IF EXISTS ' + t).run(); await S.init(db); });
 
 const BEARER = 'mock-bootstrap-token-0123456789';
 async function hit(fn, prefix, path, { method = 'GET', body, origin = BASE, e = env, auth = BEARER } = {}) {
