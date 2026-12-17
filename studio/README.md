@@ -258,18 +258,22 @@ no token behind it is not something the register can accept.
 - The Cloudflare relay is the only path to a real token. With no relay the studio answers from its
   fixtures and the section header carries a **Mock Cloudflare** badge; when `/api/cf/__ping` answers
   the badge reads **Live relay**. Nothing is labelled live that is not.
-- The register forwards to Ingato's `/api/register` only when `INGATO_URL` and
-  `INGATO_SERVICE_TOKEN` are set as Pages secrets; otherwise it answers `{mode:"local",
-  reachable:false}` and the page says "not registered", never "registered".
+- The register keeps its own D1 database under the binding `DB`, and needs no secret. Without that
+  binding it answers `{mode:"local", reachable:false}` and the page says "not registered", never
+  "registered".
 
-## Wiring Ingato (no new secret for the owner)
+## What the register needs
 
-1. Create one PageGate **agent key** scoped to Ingato on the shared gate service. The gate already
-   accepts `Authorization: Bearer <agent key>` and skips the login form.
-2. Store it as `INGATO_SERVICE_TOKEN` on this deployment, plus `INGATO_URL=https://ingato.pages.dev`.
-3. This function posts to `/api/register` with `origin: https://ingato.pages.dev` (Ingato's
-   same-origin guard) and the agent key. Ingato needs no code change.
-4. When the two become one app, delete the proxy and call `register()` in-process. No key at all.
+Nothing but a database. The register runs on its own D1 database and the binding is named `DB`; the
+handler answers `{ ok:false, mode:"local", reachable:false, error:"no database bound" }` until that
+binding exists. There is no environment variable and no secret to set: no service token, no URL,
+no forwarding to another deployment.
+
+Two optional variables exist, both for the token studio's Cloudflare path:
+
+- `CF_PROVIDER` is `mock` when unset, or `live`.
+- `CF_LIVE_AUTHORISED=1` is what makes `live` actually call Cloudflare. With `live` set and this
+  missing the provider reports `locked` and the answer is a 403, never a guess.
 
 ## Deploy
 
