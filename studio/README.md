@@ -87,6 +87,18 @@ Pocket ID, BSD-2-Clause).
 | Button and input anatomy (42px, radius 12.5, 14.93/500) | The relay, the register rules and the sample data |
 | Focus ring at 3px | The bottom pill's blur and tint values |
 
+## Appearance: everything auto (Dec 18)
+
+System is the default and the only thing a first visit gets. Nothing is stored, the `html` tag ships
+with `data-theme="system"`, and `assets/tokens.css` plus `assets/shell.css` both carry a
+`prefers-color-scheme: dark` block for that value, so the first paint already follows the device and
+a live OS change re-themes the open page with no reload.
+
+Light and Dark are overrides. Choosing one writes `ingato-studio-theme` to storage, and a small
+inline script in the document head applies it before the stylesheets paint, so a returning visitor
+never sees the wrong theme first. Choosing System again clears the stored value back to nothing.
+`?theme=light|dark` still works for screenshots and does not persist.
+
 ## Audited against HIG and Material 3 (Dec 18)
 
 Rules applied, with the page each came from, and what changed:

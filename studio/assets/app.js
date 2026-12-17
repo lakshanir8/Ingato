@@ -10,15 +10,20 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 /* ── appearance ───────────────────────────────────────────── */
 const THEMES = ['system', 'light', 'dark'];
-function setTheme(t) {
-  localStorage.setItem('ingato-studio-theme', t);
+/* System is the default and stores nothing: a first visit takes the device's own appearance, and
+   the CSS follows a live OS change because data-theme="system" resolves through
+   prefers-color-scheme. Only an explicit Light or Dark choice is written to storage. */
+function setTheme(t, persist = true) {
+  if (persist) localStorage.setItem('ingato-studio-theme', t);
   document.documentElement.dataset.theme = t;
+  document.documentElement.style.colorScheme = t === 'system' ? 'light dark' : t;
   $$('[data-theme-set]').forEach(b => b.classList.toggle('is-on', b.dataset.themeSet === t));
 }
 (function initTheme() {
   const p = new URLSearchParams(location.search).get('theme');
-  const saved = p || localStorage.getItem('ingato-studio-theme') || 'system';
-  setTheme(THEMES.includes(saved) ? saved : 'system');
+  const stored = localStorage.getItem('ingato-studio-theme');
+  const t = p || stored || 'system';
+  setTheme(THEMES.includes(t) ? t : 'system', false);
 })();
 $$('[data-theme-set]').forEach(b => b.addEventListener('click', () => { setTheme(b.dataset.themeSet); markTheme(); }));
 function markTheme(){ const cur = document.documentElement.dataset.theme || 'system';
