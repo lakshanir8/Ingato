@@ -5,7 +5,11 @@ token from a plain-words need and shows the value once; **Ingato** keeps the reg
 (fingerprint, site, rotate-by date, status from the clock, hash-chained log). The register never
 receives the token value — only `sha256(value)[0:8]` crosses over.
 
-This build is sample-data only. No backend, no token values, nothing that claims to be live.
+The page still runs on the register in this browser. The backend behind it is built on this branch:
+the register store, status computed from the clock, rotation and revoke, the hash chain with export
+and verify, policy, and the token mint and rotate flow against a mock. `API.md` is the contract it
+serves, `BACKEND.md` is the reasoning and the sources. Nothing here claims to be live unless the
+register answers, and no token value is ever stored.
 
 ## What this build is
 
@@ -189,10 +193,15 @@ require. Nothing here invents a login form.
 
 ## What is stubbed
 
-- The register store is the browser (`localStorage`), labelled "sample register" / "local register".
-- Ingato is not called from here yet. `/api/registry/register` forwards only when `INGATO_URL` and
-  `INGATO_SERVICE_TOKEN` are set as Pages secrets; otherwise it answers `{mode:"local",
-  reachable:false}` and the page says "not registered", never "registered".
+- The page reads the register from the browser (`localStorage`), labelled "sample register" /
+  "local register". The backend behind it is built and tested and answers on `/api/registry/*`; the
+  page has not been switched onto it yet. That switch is the next step, not a missing piece.
+- The Cloudflare path answers from the mock. `CF_PROVIDER=live` with `CF_LIVE_AUTHORISED=1` turns the
+  live relay on; without both, it refuses rather than calling Cloudflare with a real credential.
+- The separate-service handoff to `ingato.pages.dev` still needs `INGATO_URL` and
+  `INGATO_SERVICE_TOKEN` as Pages secrets, and answers `{mode:"local", reachable:false}` without them.
+  The in-process path needs no key at all: the register writes the same `pgk_*` tables Ingato's core
+  already uses, so it is one register and one chain (`BACKEND.md`).
 
 ## Wiring Ingato (no new secret for the owner)
 
@@ -224,9 +233,17 @@ assets/icons/NOTICE.md              licences, per-symbol provenance, unlabelled 
 assets/fonts/                       DM Sans, Young Serif, JetBrains Mono (woff2, latin + latin-ext)
 assets/app.js                       flows, register rules, pill behaviour, theme, More sheet
 functions/_middleware.js            PageGate stub, fails closed
-functions/api/cf/[[path]].js        same-origin relay to api.cloudflare.com, allowlisted
-functions/api/registry/[[path]].js  handoff: Studio -> Ingato, or an explicit "not wired"
+functions/api/cf/[[path]].js        Cloudflare relay: the mock, or api.cloudflare.com when authorised
+functions/api/registry/[[path]].js  the register API the page calls (state, keys, log, policy, writes)
+functions/_lib/policy.js            the rules and the clock: status, counts, reminders
+functions/_lib/chain.js             the hash chain: row hash, verify, verify across rotated parts
+functions/_lib/store.js             the register: register, rotate, revoke, ping, state, log, export
+functions/_lib/cf-mock.js           Cloudflare's token API in its own shapes, fake secrets only
+functions/_lib/tokens.js            the provider: mock, or live behind an explicit flag
+functions/_lib/http.js              JSON responses, body parsing, origin checks, the clock seam
 _headers                            CSP, no-store, frame-deny
+API.md                              the API contract
+BACKEND.md                          what is behind the page, and why
 REQUIREMENTS.md                     the brief this build answers, and the open decisions
 ```
 

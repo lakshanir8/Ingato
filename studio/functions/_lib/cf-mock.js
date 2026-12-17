@@ -14,15 +14,24 @@
 /* A 32-hex account id, which is what Cloudflare uses, and deliberately synthetic ids for everything
    else so nothing here can be mistaken for a real account or a real permission group. */
 const ACCOUNT = { id: '031a915f0c89229cace77490743ba4d4', name: 'Instinct (sample)' };
+/* The permission groups the interface's six presets name, with the same ids the local harness in
+   dev/mock-server.js uses, so a run against this mock and a run against that harness agree. Names are
+   Cloudflare's own: "Pages Read", "Pages Write", and so on. */
+const A = 'com.cloudflare.api.account', Z = 'com.cloudflare.api.account.zone';
 const GROUPS = [
-  ['Cloudflare Pages:Edit', 'developer_platform'],
-  ['Zone Analytics:Read', 'analytics'],
-  ['Account Analytics:Read', 'analytics'],
-  ['Workers R2 Storage:Edit', 'developer_platform'],
-  ['DNS:Edit', 'dns'],
-  ['Workers Scripts:Edit', 'developer_platform'],
-  ['Workers KV Storage:Edit', 'developer_platform'],
-].map(([name, category], i) => ({ id: 'cf00000000000000000000000000' + String(i + 1).padStart(2, '0'), name, scopes: ['com.cloudflare.api.account'], is_selectable: true, category }));
+  ['a1f0c2e4b3d54a1e9c7f0b2d4e6a8c0b', 'Pages Read', A],
+  ['a1f0c2e4b3d54a1e9c7f0b2d4e6a8c0c', 'Pages Write', A],
+  ['a1f0c2e4b3d54a1e9c7f0b2d4e6a8c07', 'Account Analytics Read', A],
+  ['a1f0c2e4b3d54a1e9c7f0b2d4e6a8c29', 'Analytics Read', Z],
+  ['a1f0c2e4b3d54a1e9c7f0b2d4e6a8c11', 'Workers R2 Storage Read', A],
+  ['a1f0c2e4b3d54a1e9c7f0b2d4e6a8c12', 'Workers R2 Storage Write', A],
+  ['a1f0c2e4b3d54a1e9c7f0b2d4e6a8c26', 'DNS Read', Z],
+  ['a1f0c2e4b3d54a1e9c7f0b2d4e6a8c27', 'DNS Write', Z],
+  ['a1f0c2e4b3d54a1e9c7f0b2d4e6a8c0d', 'Workers Scripts Read', A],
+  ['a1f0c2e4b3d54a1e9c7f0b2d4e6a8c0e', 'Workers Scripts Write', A],
+  ['a1f0c2e4b3d54a1e9c7f0b2d4e6a8c0f', 'Workers KV Storage Read', A],
+  ['a1f0c2e4b3d54a1e9c7f0b2d4e6a8c10', 'Workers KV Storage Write', A],
+].map(([id, name, scope]) => ({ id, name, scopes: [scope], is_selectable: true }));
 
 const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const rand = (n) => b64u(crypto.getRandomValues(new Uint8Array(n)));

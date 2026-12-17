@@ -139,8 +139,11 @@ describe('token flow against the mock', () => {
     assert.equal(accts.json.result[0].id, ACCOUNT);
 
     const groups = await cf('user/tokens/permission_groups?per_page=200');
-    const pages = groups.json.result.find(g => g.name === 'Cloudflare Pages:Edit');
-    assert.ok(pages.id, 'the permission group the interface presets name exists');
+    /* the names the interface's six presets ask for, in Cloudflare's own spelling */
+    const wanted = ['Pages Read', 'Pages Write', 'Analytics Read', 'Account Analytics Read', 'Workers R2 Storage Read', 'Workers R2 Storage Write', 'DNS Read', 'DNS Write', 'Workers Scripts Read', 'Workers Scripts Write', 'Workers KV Storage Read', 'Workers KV Storage Write'];
+    const have = new Map(groups.json.result.map(g => [g.name, g.id]));
+    for (const n of wanted) assert.match(String(have.get(n)), /^[0-9a-f]{32}$/, 'the mock carries ' + n);
+    const pages = { id: have.get('Pages Write') };
 
     const created = await cf('accounts/' + ACCOUNT + '/tokens', {
       method: 'POST',
@@ -156,7 +159,7 @@ describe('token flow against the mock', () => {
     const fp_full = sha(t.value);
     const regd = await reg('register', {
       method: 'POST',
-      body: { fp_full, site: 'ci-deploy-pages', label: 'CI deploy', account_id: ACCOUNT, token_id: t.id, scope: ['Cloudflare Pages:Edit'], rotate_by: t.expires_on },
+      body: { fp_full, site: 'ci-deploy-pages', label: 'CI deploy', account_id: ACCOUNT, token_id: t.id, scope: ['Pages Read', 'Pages Write'], rotate_by: t.expires_on },
     });
     assert.equal(regd.status, 200);
     assert.equal(regd.json.key.fp, fp_full.slice(0, 8));
@@ -213,7 +216,7 @@ describe('token flow against the mock', () => {
     const group = (await cf('user/tokens/permission_groups')).json.result[0].id;
     const first = (await cf('accounts/' + ACCOUNT + '/tokens', { method: 'POST', body: { name: 'app', policies: policy(group) } })).json.result;
     const f1 = sha(first.value);
-    await reg('register', { method: 'POST', body: { fp_full: f1, site: 'app.example', label: 'app', account_id: ACCOUNT, token_id: first.id, scope: ['Cloudflare Pages:Edit'] } });
+    await reg('register', { method: 'POST', body: { fp_full: f1, site: 'app.example', label: 'app', account_id: ACCOUNT, token_id: first.id, scope: ['Pages Read', 'Pages Write'] } });
 
     clock = T0 + DAY;
     const second = (await cf('accounts/' + ACCOUNT + '/tokens', { method: 'POST', body: { name: 'app-2', policies: policy(group) } })).json.result;
