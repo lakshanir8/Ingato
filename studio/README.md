@@ -4,7 +4,16 @@
 
 The shell is its own thing now, built to the home-page reference Lakshan sent at 23:47 and corrected at 23:48: a 248px left rail with the mark and a search glyph, nav grouped under Account / Keys / Administration, the active row filled, and the PageGate identity chip pinned at the bottom with the appearance switch. Home is the register: a serif greeting, a one-line question, search plus Create token in the same band, Pinned (three most recent keys) and All keys as a grid. Register, Create, Policy and Settings keep the ledger layout.
 
-Identity is PageGate only. There is no sign-in screen in the studio; the middleware gate is the door, and the role shown in the rail comes from the session. Create, rotate and revoke carry `data-lock` badges (`owner` / `editor`) that name the role the gate requires. — combined shell (test build)
+Identity is PageGate only. There is no sign-in screen in the studio; the middleware gate is the door, and the role shown in the rail comes from the session. Create, rotate and revoke carry `data-lock` badges (`owner` / `editor`) that name the role the gate requires.
+
+## Design
+
+- **Rail, 900px and up.** 248px wide: the mark and wordmark with a search glyph, then six nav rows in three groups, Account (Home, Create), Keys (Register, with a live count, and Log), Administration (Policy, Settings). The active row is filled, not tinted.
+- **Under 900px.** The rail becomes a top bar and the same six items turn into a horizontal row that scrolls sideways. No dock.
+- **Home.** A serif greeting (`ui-serif`, New York, Georgia) over a one-line question, search and Create token in the same band, then Pinned (the three most recent keys) and All keys as a grid.
+- **Type and surfaces.** SF Pro on a 13px base, panels on hairlines, pill controls, amber eyebrows, tinted status badges. `assets/kit.css` is the base system; `assets/kit-refine.css` is the shell layer on top of it.
+- **Identity.** PageGate is the only door. The rail carries the PageGate identity chip (name, `PageGate · owner`) and the System / Light / Dark switch. The gate stub answers 503 when the binding is missing, so no page renders ungated.
+- **Words.** Sample, local and live stay separate; a key is never shown as registered unless Ingato said so.
 
 One visual system for the two surfaces Lakshan asked to wire together:
 
@@ -16,8 +25,9 @@ The register never receives the token value. Only `sha256(value)[0:8]` crosses o
 ## Files
 
 ```
-index.html                     one page, three surfaces (Create, Register, Policy)
-assets/kit.css                 the design system: iOS 27 / macOS 27 conventions
+index.html                     one page, six surfaces (Home, Create, Register, Log, Policy, Settings)
+assets/kit.css                 base design system: type, colour, controls
+assets/kit-refine.css          shell layer: rail, greeting band, pinned and all-keys grid, phone nav
 assets/app.js                  flows + the register rules
 functions/_middleware.js       PageGate stub (same stub Ingato uses), fails closed
 functions/api/cf/[[path]].js   same-origin relay to api.cloudflare.com, allowlisted paths
