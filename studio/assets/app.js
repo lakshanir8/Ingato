@@ -36,11 +36,42 @@ function show(surface) {
   $$('.surface').forEach(s => { s.hidden = s.id !== 'surface-' + surface; });
   $$('[data-surface]').forEach(b => b.classList.toggle('is-on', b.dataset.surface === surface));
   const tb = $('#tb-title'); if (tb) tb.textContent = TITLES[surface] || 'Ingato Studio';
+  const dock = $('#dock');
+  if (dock) {
+    const items = [...dock.querySelectorAll('.dock-item')];
+    const i = items.findIndex(b => b.dataset.surface === surface);
+    if (i >= 0) dock.style.setProperty('--i', i);
+    items.forEach(b => b.classList.toggle('is-on', b.dataset.surface === surface));
+  }
   window.scrollTo({ top: 0, behavior: 'instant' });
   history.replaceState(null, '', '#' + surface);
 }
 $$('[data-surface]').forEach(b => b.addEventListener('click', () => show(b.dataset.surface)));
 show((location.hash || '#home').slice(1));
+{ const q = new URLSearchParams(location.search); const sc = Number(q.get('scroll') || 0);
+  if (sc > 0) setTimeout(() => window.scrollTo(0, sc), 120); }
+
+/* ── dock: hide on scroll down, return on any upward scroll ── */
+(() => {
+  const dock = $('#dock');
+  if (!dock) return;
+  let last = window.scrollY, ticking = false, hidden = false;
+  const typing = () => {
+    const a = document.activeElement;
+    return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable);
+  };
+  const apply = () => {
+    ticking = false;
+    const y = window.scrollY;
+    if (typing() || y < 40) { if (hidden) { dock.classList.remove('is-hidden'); hidden = false; } last = y; return; }
+    if (y > last + 6 && !hidden) { dock.classList.add('is-hidden'); hidden = true; }
+    else if (y < last - 6 && hidden) { dock.classList.remove('is-hidden'); hidden = false; }
+    last = y;
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(apply); } }, { passive: true });
+  addEventListener('focusin', () => { if (hidden) { dock.classList.remove('is-hidden'); hidden = false; } });
+  addEventListener('resize', () => { if (hidden && window.innerHeight < 480) { dock.classList.remove('is-hidden'); hidden = false; } });
+})();
 
 /* ── toast ────────────────────────────────────────────────── */
 let toastTimer;
@@ -452,6 +483,7 @@ function renderRegistry() {
     else if (s === 'overdue') counts.overdue++;
   }
   const nc = $('#nav-count'); if (nc) nc.textContent = keys.length;
+  const dc = $('#dock-count'); if (dc) dc.textContent = keys.length;
   const hk = $('#hf-keys'), hs = $('#hf-soon');
   if (hk) hk.textContent = keys.length;
   if (hs) hs.textContent = counts.soon + counts.overdue;
