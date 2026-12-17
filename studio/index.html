@@ -6,9 +6,13 @@
 <meta name="color-scheme" content="light dark">
 <title>Ingato Studio</title>
 <meta name="description" content="Create a Cloudflare API token and register its fingerprint. The value is shown once and never stored.">
-<link rel="stylesheet" href="/assets/kit.css">
-<link rel="stylesheet" href="/assets/kit-refine.css">
-<link rel="stylesheet" href="/assets/kit-reference.css">
+  <!-- Icon artwork: assets/icons.svg is the Pocket ID icon library copied byte-for-byte
+       (Solar icon set by 480 Design, CC BY 4.0). Every symbol carries its library name,
+       Solar name, evidence class and observed labels above it; assets/icons/NOTICE.md lists
+       the licences and the eleven glyphs with no observed product label. No glyph here is
+       hand-drawn and no Pocket ID or vendor mark is used: the Ingato mark is Ingato's own. -->
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="/assets/shell.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232B4BFF'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M16 4v6M16 22v6' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -16,35 +20,47 @@
 
 <div class="app" id="app">
 
-  <aside class="rail" aria-label="Sections">
-    <div class="brand">
-      <span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="20" height="20"><rect width="32" height="32" rx="9" fill="var(--pri)"/><circle cx="16" cy="16" r="5.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M16 4v6M16 22v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span>
-      <span class="wordmark">Ingato <span class="wm-2">Studio</span></span>
-      <button class="rail-search" type="button" aria-label="Search keys" data-goto="registry">
-        <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 13.6 13.6"/></svg>
-      </button>
+  <header class="phone-bar">
+    <a class="brand" href="#home" data-surface="home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="15" height="15" aria-hidden="true"><circle cx="16" cy="16" r="5.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M16 3.5v7M16 21.5v7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+      <span class="brand-name">Ingato <span>Studio</span></span>
+    </a>
+    <button class="avatar-btn" type="button" aria-label="Account menu">L</button>
+  </header>
+
+  <aside class="sidebar" aria-label="Sections">
+    <div class="side-top">
+      <a class="brand" href="#home" data-surface="home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="15" height="15" aria-hidden="true"><circle cx="16" cy="16" r="5.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M16 3.5v7M16 21.5v7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+        <span class="brand-name">Ingato <span>Studio</span></span>
+      </a>
+      <button class="icon-btn nav-search" type="button" aria-label="Search keys" data-goto="registry"><svg class="ic ic-18" aria-hidden="true"><use href="/assets/icons.svg#ic-search"/></svg></button>
     </div>
-    <nav class="rail-nav" id="rail-nav" aria-label="Sections">
-      <p class="rail-group">Account</p>
-      <button class="nav-item is-on" data-surface="home"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.6 7.2 8 2.6l5.4 4.6v6.2H9.8V9.6H6.2v3.8H2.6V7.2z"/></svg>Home</button>
-      <button class="nav-item" data-surface="create"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>Create</button>
-      <p class="rail-group">Keys</p>
-      <button class="nav-item" data-surface="registry"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="5.4" cy="5.4" r="2.4"/><path d="M7.2 7.2 12.6 12.6M10.6 10.6l1.3-1.3M12 12l1.3-1.3"/></svg>Register<span class="n" id="nav-count">0</span></button>
-      <button class="nav-item" data-surface="log"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3.4 4.2h9.2M3.4 8h9.2M3.4 11.8h6"/></svg>Log</button>
-      <p class="rail-group">Administration</p>
-      <button class="nav-item" data-surface="policy"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 2.2l4.6 1.8v3.6c0 2.7-1.9 4.8-4.6 5.6-2.7-.8-4.6-2.9-4.6-5.6V4L8 2.2z"/></svg>Policy</button>
-      <button class="nav-item" data-surface="settings"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="2.2"/><path d="M8 2.2v1.4M8 12.4v1.4M2.2 8h1.4M12.4 8h1.4M3.9 3.9l1 1M11.1 11.1l1 1M12.1 3.9l-1 1M4.9 11.1l-1 1"/></svg>Settings</button>
+    <nav class="nav" id="rail-nav" aria-label="Sections">
+      <p class="nav-group">Account</p>
+      <button class="nav-item is-on" data-surface="home"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-home"/></svg><span>Home</span></button>
+      <button class="nav-item" data-surface="create"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-create"/></svg><span>Create</span></button>
+      <p class="nav-group">Keys</p>
+      <button class="nav-item" data-surface="registry"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-key"/></svg><span>Register</span><b class="n" id="nav-count">0</b></button>
+      <button class="nav-item" data-surface="log"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-log"/></svg><span>Log</span></button>
+      <p class="nav-group">Administration</p>
+      <button class="nav-item" data-surface="policy"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-policy"/></svg><span>Policy</span></button>
+      <button class="nav-item" data-surface="settings"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-settings"/></svg><span>Settings</span></button>
     </nav>
-    <div class="rail-theme" role="group" aria-label="Appearance">
-      <button type="button" data-theme-set="system">System</button>
-      <button type="button" data-theme-set="light">Light</button>
-      <button type="button" data-theme-set="dark">Dark</button>
-    </div>
-    <div class="rail-user" title="Signed in through PageGate">
-      <span class="avatar" aria-hidden="true">L</span>
-      <span class="who"><b>Lakshan</b><span>PageGate · owner</span></span>
-      <span class="badge-sample" id="rail-sample" hidden>sample</span>
-      <button class="out" type="button" aria-label="Sign out through PageGate" title="Sign out through PageGate"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.2 2.6H3.4v10.8h2.8"/><path d="M9.6 5.2 12.4 8l-2.8 2.8M12.2 8H6.6"/></svg></button>
+    <div class="side-foot">
+      <div class="theme-seg" role="group" aria-label="Appearance">
+        <button type="button" data-theme-set="system">System</button>
+        <button type="button" data-theme-set="light">Light</button>
+        <button type="button" data-theme-set="dark">Dark</button>
+      </div>
+      <div class="account-row" title="Signed in through PageGate">
+        <button class="icon-btn" type="button" aria-label="Account menu"><svg class="ic ic-18" aria-hidden="true"><use href="/assets/icons.svg#ic-user"/></svg></button>
+        <button class="account-chip" type="button">
+          <span class="avatar" aria-hidden="true">L</span>
+          <span class="who"><b>Lakshan</b><span>PageGate · owner</span></span>
+        </button>
+        <button class="icon-btn" id="btn-collapse" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-pressed="false"><svg class="ic ic-18" aria-hidden="true"><use href="/assets/icons.svg#ic-collapse"/></svg></button>
+      </div>
     </div>
   </aside>
 
@@ -60,12 +76,12 @@
     <section class="surface" id="surface-home" aria-labelledby="home-h">
       <div class="greet">
         <div>
-          <h1 id="home-h">Good evening, <span id="home-name">Lakshan</span></h1>
+          <h1 id="home-h" class="t-display-l">Good evening, <span id="home-name">Lakshan</span></h1>
           <p class="lede" id="home-lede">Where do you want to go? Fingerprints only, status computed from the clock.</p>
         </div>
         <div class="greet-tools">
-          <input class="input search" id="home-search" type="search" placeholder="Search keys…" aria-label="Search keys">
-          <button class="btn sq" type="button" data-goto="create" aria-label="Create token" title="Create token"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3.4v9.2M3.4 8h9.2"/></svg></button>
+          <label class="search"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-search"/></svg><input id="home-search" type="search" placeholder="Search keys…" aria-label="Search keys"></label>
+          <button class="btn sq" type="button" data-goto="create" aria-label="Create token" title="Create token"><svg class="ic ic-18" aria-hidden="true"><use href="/assets/icons.svg#ic-create"/></svg></button>
         </div>
       </div>
 
@@ -81,7 +97,7 @@
       <div class="surface-head">
         <div class="head-main">
         <p class="eyebrow">Token Studio</p>
-        <h1 id="create-h">A token, made once,<br>remembered by fingerprint.</h1>
+        <h1 id="create-h" class="t-display-m">A token, made once,<br>remembered by fingerprint.</h1>
         <p class="lede">Say what a job needs. The studio suggests the permissions, creates the token on your Cloudflare account and shows the value once. Ingato keeps the register: label, account, scope, rotate-by date and a tamper-evident log. The value is never stored.</p>
         </div>
         
@@ -199,7 +215,7 @@
       <div class="surface-head">
         <div class="head-main">
           <p class="eyebrow">Ingato register</p>
-          <h1 id="reg-h">What exists, and when it stops.</h1>
+          <h1 id="reg-h" class="t-display-m">What exists, and when it stops.</h1>
           <p class="lede">Fingerprints only. Status is computed from the clock on every read, so an overdue key cannot be shown as active.</p>
         </div>
         <div class="head-facts">
@@ -229,7 +245,7 @@
             <button data-filter="overdue" type="button">Overdue</button>
             <button data-filter="revoked" type="button">Revoked</button>
           </div>
-          <input id="search" class="search" type="search" placeholder="Filter by site or label" aria-label="Filter by site or label">
+          <label class="search"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-search"/></svg><input id="search" type="search" placeholder="Filter by site or label" aria-label="Filter by site or label"></label>
         </div>
         <div class="keylist" id="keylist" role="list"></div>
         <div class="empty" id="keys-empty" hidden>
@@ -294,7 +310,7 @@
       <div class="surface-head">
         <div class="head-main">
           <p class="eyebrow">Ingato log</p>
-          <h1 id="log-h">Every change, in order.</h1>
+          <h1 id="log-h" class="t-display-m">Every change, in order.</h1>
           <p class="lede">Each entry hashes the one before it. The register is append-only here: nothing is edited or deleted, so a broken chain means the file was touched outside this page.</p>
         </div>
         <div class="head-facts">
@@ -314,7 +330,7 @@
       <div class="surface-head">
         <div class="head-main">
         <p class="eyebrow">Policy</p>
-        <h1 id="pol-h">The rules are the product.</h1>
+        <h1 id="pol-h" class="t-display-m">The rules are the product.</h1>
         <p class="lede">Ingato's policy is code, not a setting. Nothing here can be switched off from the interface.</p>
         </div>
         
@@ -342,7 +358,7 @@
       <div class="surface-head">
         <div class="head-main">
         <p class="eyebrow">Settings</p>
-        <h1 id="set-h">Small surface,<br>few decisions.</h1>
+        <h1 id="set-h" class="t-display-m">Small surface,<br>few decisions.</h1>
         </div>
         
       </div>
@@ -361,7 +377,7 @@
 
       <div class="card">
         <div class="card-head"><h2>Appearance</h2><span class="hint">saved on this device</span></div>
-        <div class="seg wide" id="theme-seg" role="group" aria-label="Appearance">
+        <div class="theme-seg wide" id="theme-seg" role="group" aria-label="Appearance">
           <button data-theme-set="system" class="is-on" type="button">System</button>
           <button data-theme-set="light" type="button">Light</button>
           <button data-theme-set="dark" type="button">Dark</button>
@@ -394,7 +410,29 @@
 
 </div>
 
-<nav class="dock" id="dock" aria-label="Sections"><span class="dock-tint" id="dock-tint" aria-hidden="true"></span><button class="dock-item is-on" data-surface="home"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.6 7.2 8 2.6l5.4 4.6v6.2H9.8V9.6H6.2v3.8H2.6V7.2z"/></svg><span class="dock-l">Home</span></button><button class="dock-item" data-surface="create"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg><span class="dock-l">Create</span></button><button class="dock-item" data-surface="registry"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="5.4" cy="5.4" r="2.4"/><path d="M7.2 7.2 12.6 12.6M10.6 10.6l1.3-1.3M12 12l1.3-1.3"/></svg><span class="dock-l">Register</span><span class="dock-n" id="dock-count">0</span></button><button class="dock-item" id="dock-more" data-more="1" aria-haspopup="dialog" aria-expanded="false" aria-controls="dock-sheet"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="12.5" cy="8" r="1.3"/></svg><span class="dock-l">More</span></button></nav><div class="dock-scrim" id="dock-scrim" hidden></div><div class="dock-sheet" id="dock-sheet" role="dialog" aria-modal="true" aria-label="More sections" hidden><div class="dock-sheet-panel" tabindex="-1"><button class="dock-row" data-surface="log"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3.4 4.2h9.2M3.4 8h9.2M3.4 11.8h6"/></svg><span class="dock-row-l">Log</span><span class="dock-row-d">hash chain</span></button><button class="dock-row" data-surface="policy"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 2.2l4.6 1.8v3.6c0 2.7-1.9 4.8-4.6 5.6-2.7-.8-4.6-2.9-4.6-5.6V4L8 2.2z"/></svg><span class="dock-row-l">Policy</span><span class="dock-row-d">rules</span></button><button class="dock-row" data-surface="settings"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="2.2"/><path d="M8 2.2v1.4M8 12.4v1.4M2.2 8h1.4M12.4 8h1.4M3.9 3.9l1 1M11.1 11.1l1 1M12.1 3.9l-1 1M4.9 11.1l-1 1"/></svg><span class="dock-row-l">Settings</span><span class="dock-row-d">appearance</span></button></div></div>
+<nav class="dock" id="dock" aria-label="Sections">
+  <span class="dock-tint" id="dock-tint" aria-hidden="true"></span>
+  <button class="dock-item is-on" data-surface="home"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-home"/></svg><span class="dock-l">Home</span></button>
+  <button class="dock-item" data-surface="create"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-create"/></svg><span class="dock-l">Create</span></button>
+  <button class="dock-item" data-surface="registry"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-key"/></svg><span class="dock-l">Register</span><span class="dock-n" id="dock-count">0</span></button>
+  <button class="dock-item" id="dock-more" data-more="1" aria-haspopup="dialog" aria-expanded="false" aria-controls="dock-sheet"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-more"/></svg><span class="dock-l">More</span></button>
+</nav>
+<div class="dock-scrim" id="dock-scrim" hidden></div>
+<div class="dock-sheet" id="dock-sheet" role="dialog" aria-modal="true" aria-label="More sections" hidden>
+  <div class="dock-sheet-panel" tabindex="-1">
+    <button class="dock-row" data-surface="log"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-log"/></svg><span class="dock-row-l">Log</span><span class="dock-row-d">hash chain</span></button>
+    <button class="dock-row" data-surface="policy"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-policy"/></svg><span class="dock-row-l">Policy</span><span class="dock-row-d">rules</span></button>
+    <button class="dock-row" data-surface="settings"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-settings"/></svg><span class="dock-row-l">Settings</span><span class="dock-row-d">appearance</span></button>
+    <div class="dock-sheet-seg">
+      <span class="dock-row-d">Appearance</span>
+      <div class="theme-seg" role="group" aria-label="Theme">
+        <button data-theme-set="system" type="button">System</button>
+        <button data-theme-set="light" type="button">Light</button>
+        <button data-theme-set="dark" type="button">Dark</button>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="/assets/app.js"></script>

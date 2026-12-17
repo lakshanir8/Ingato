@@ -57,22 +57,26 @@ const DOCK_HIDE_ON_SCROLL = true;
 (() => {
   const dock = $('#dock');
   if (!dock || !DOCK_HIDE_ON_SCROLL) return;
-  let last = window.scrollY, ticking = false, hidden = false;
+  let last = window.scrollY, hidden = false;
   const typing = () => {
     const a = document.activeElement;
     return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable);
   };
-  const apply = () => {
-    ticking = false;
-    const y = window.scrollY;
-    if (typing() || y < 40) { if (hidden) { dock.classList.remove('is-hidden'); hidden = false; } last = y; return; }
-    if (y > last + 6 && !hidden) { dock.classList.add('is-hidden'); hidden = true; }
-    else if (y < last - 6 && hidden) { dock.classList.remove('is-hidden'); hidden = false; }
+  const show = () => { if (hidden) { dock.classList.remove('is-hidden'); hidden = false; } };
+  const hide = () => { if (!hidden) { dock.classList.add('is-hidden'); hidden = true; } };
+  /* Direction is taken from each scroll event's own delta, not from a value read
+     inside a rAF: a jump (anchor, restored scroll, script) can fire two events
+     before the frame runs, and reading scrollY there made a downward jump followed
+     by an upward one stay hidden. */
+  addEventListener('scroll', () => {
+    const y = window.scrollY, d = y - last;
     last = y;
-  };
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(apply); } }, { passive: true });
-  addEventListener('focusin', () => { if (hidden) { dock.classList.remove('is-hidden'); hidden = false; } });
-  addEventListener('resize', () => { if (hidden && window.innerHeight < 480) { dock.classList.remove('is-hidden'); hidden = false; } });
+    if (Math.abs(d) < 6) return;
+    if (typing() || y < 40) { show(); return; }
+    if (d > 0) hide(); else show();
+  }, { passive: true });
+  addEventListener('focusin', show);
+  addEventListener('resize', () => { if (window.innerHeight < 480) show(); });
 })();
 
 /* ── More sheet: Log, Policy, Settings behind the pill's fourth slot ── */
@@ -474,7 +478,7 @@ function renderLog() {
   if (ls) ls.textContent = (REG.mode === 'sample' || !REG.keys.some(k => k.source === 'studio')) ? 'sample log' : 'local log (this browser)';
 }
 
-const KEY_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="5.4" cy="5.4" r="2.4"/><path d="M7.2 7.2 12.6 12.6M10.6 10.6l1.3-1.3M12 12l1.3-1.3"/></svg>';
+const KEY_ICON = '<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-key"/></svg>';
 function renderHome(keys, counts, now) {
   const pin = $('#home-pinned'), all = $('#home-all');
   if (!pin || !all) return;

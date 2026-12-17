@@ -1,73 +1,135 @@
 # Ingato Studio
 
-## Shell (17 Dec, latest)
+Working name, not final. Two products in one shell: **Token Studio** creates a Cloudflare API
+token from a plain-words need and shows the value once; **Ingato** keeps the register
+(fingerprint, site, rotate-by date, status from the clock, hash-chained log). The register never
+receives the token value — only `sha256(value)[0:8]` crosses over.
 
-The shell replicates the home-page reference Lakshan sent at 23:47, with the 23:48 correction: PageGate is the only door and the studio has no sign-in screen of its own. A rail at 22.5% of the width (297px of 1320) with its own lighter ground holds the mark and a search glyph, six nav rows in three groups, the active row filled, and the PageGate identity chip pinned at the bottom with the appearance switch. The main panel sits one step above the ground on a hairline, with a serif greeting, one muted question line, a search field and a square create button in the same band, then Pinned (three keys) and All keys as a three-column grid. Register, Create, Log, Policy and Settings keep the ledger layout inside the same panel.
+This build is sample-data only. No backend, no token values, nothing that claims to be live.
 
-The palette is a neutral system: near-black ground, rail and panel one step apart, hairlines at 8% white, no gradients and no shadows. Light is that system inverted. Royal Blue and Cornflower are not used in the UI.
+## What this build is
 
-Identity is PageGate only. There is no sign-in screen in the studio; the middleware gate is the door, and the role shown in the rail comes from the session. Create, rotate and revoke carry `data-lock` badges (`owner` / `editor`) that name the role the gate requires.
+A parity rebuild against the measured Pocket ID capture, not against an impression of it. Three
+files drove every value:
 
-## Design
+| file | what it gave |
+|---|---|
+| `TOKENS.json` | 122 semantic variables per theme (light, dark, system) |
+| `icons/INDEX.json` + the icon files | the icon library, 162 entries, 107 observed live and 55 source-only |
+| `SCREEN-SPECS.json` / `COMPONENTS.md` | measured boxes and computed styles per screen, the component and state inventory |
 
-- **Rail, 900px and up.** 22.5% of the width (297px of 1320), its own lighter ground: the mark and wordmark with a search glyph on one row, then six nav rows in three groups, Account (Home, Create), Keys (Register, with a live count, and Log), Administration (Policy, Settings), 34px above each group label. The active row is a filled rounded rectangle. The identity chip sits at the bottom with a round avatar, the name, the muted role line and a sign-out glyph.
-- **Under 900px.** The two-row phone bar is gone. One sticky row holds the brand and the search glyph; navigation is a floating bottom pill: inset 14px from the sides and 12px from the bottom plus the safe area, full pill radius, translucent with a backdrop blur, one hairline border, near-opaque (98.5%) so key rows passing under it cannot be read. Four slots only, equal width, icon over a small label, with a filled tint that slides to the active slot: Home, Create, Register (its count rides the badge) and More. Log, Policy and Settings live behind More, which opens a bottom sheet in the app's own surface tokens, not a browser dialog: same panel ground, hairline, 16px radius, 46px rows with the glyph, the label and a muted descriptor, and a scrim that closes on tap or Escape. The More slot reads as pressed while its sheet is open, and a surface opened from the sheet keeps More tinted. Every surface clears the pill with 100px of bottom padding plus the safe area, so nothing ends underneath it.
-- **Pill scroll behaviour.** One switch in `assets/app.js`: `const DOCK_HIDE_ON_SCROLL = true`. With it true the pill hides on a downward scroll past 6px and returns on any upward scroll. It never hides while a field has focus or the keyboard is up (a focused input, textarea, select or contenteditable keeps it visible), it returns on `focusin`, and it stays visible while the page is within 40px of the top.
-- **Home.** A serif greeting (`ui-serif`, New York, Georgia) at 44px on a 1320 viewport, one muted question line, search and the square create button in the same band, then Pinned (three keys, 210x128, 44px tile) and All keys as three columns of 26px tile plus name with a status dot.
-- **Type and surfaces.** Serif only for the greeting and surface headings; everything else sans at 13 to 15px, bold only on names and section labels. Panels on hairlines, 12 to 14px radii, no shadows. `assets/kit.css` is the base system, `assets/kit-refine.css` is the shell layer, and `assets/kit-reference.css` carries the neutral token set and the exact reference shell, loaded last.
-- **Identity.** PageGate is the only door. The rail carries the PageGate identity chip (name, `PageGate · owner`) and the System / Light / Dark switch. The gate stub answers 503 when the binding is missing, so no page renders ungated.
-- **Words.** Sample, local and live stay separate; a key is never shown as registered unless Ingato said so.
+Ingato's own values were replaced with these rather than mapped onto them. Ingato keeps its own
+content, its six surfaces and its rules.
 
-One visual system for the two surfaces Lakshan asked to wire together:
+## Layout: two real layouts, not one squeezed
 
-- **Token Studio** — creates a Cloudflare API token from a plain-words need, shows the value once.
-- **Ingato** — the register: fingerprint, site, rotate-by date, status from the clock, hash-chained log.
+**Desktop, 900px and up.** A flex row inset 8px with an 8px gutter. Sidebar 256 × `calc(100dvh - 16px)`,
+sticky at top 8, radius 30, `bg-sidebar/60` behind a 34px blur, 1px inset hairline, padding
+16/12/12. Brand row, three nav groups (Account, Keys, Administration) with 13px/600 labels at
+`0 16px 8px`, nav rows 36px tall with radius 12.5 and a 20px icon, the active row filled. Bottom
+cluster: appearance switch, identity chip 36px tall, collapse button. Main starts at x272, padding
+48/40/80, content column 1120, so the first heading sits at exactly [312, 48].
 
-The register never receives the token value. Only `sha256(value)[0:8]` crosses over.
+**Phone, under 900px.** A 52px sticky header (`bg-sidebar`) with the mark, the wordmark and the
+identity avatar. Main at 24/16/80. Navigation is a floating bottom pill: inset 14px, 12px above the
+safe area, radius 30, `bg-surface-raised`, 1px hairline, a 34px backdrop blur and a tint strong
+enough that a row passing under it cannot be read. Four slots, equal width, icon over label:
+Home, Create, Register (count on the badge), More. More opens a sheet in the app's own tokens —
+Log, Policy, Settings, plus the appearance switch — never a native dialog. Every surface clears the
+pill with 112px of bottom padding.
 
-## Files
+**Pill behaviour.** One switch in `assets/app.js`: `const DOCK_HIDE_ON_SCROLL = true`. With it true
+the pill hides on a downward scroll past 6px and returns on any upward scroll; it never hides while
+a field has focus, on `focusin`, within 40px of the top, or in a viewport under 480px tall. Set it to
+`false` and the pill simply stays put.
 
-```
-index.html                     one page, six surfaces (Home, Create, Register, Log, Policy, Settings)
-assets/kit.css                 base design system: type, colour, controls
-assets/kit-refine.css          shell layer: rail, greeting band, pinned and all-keys grid, phone nav
-assets/kit-reference.css       neutral token set and the exact reference shell, loaded last
-assets/app.js                  flows + the register rules
-functions/_middleware.js       PageGate stub (same stub Ingato uses), fails closed
-functions/api/cf/[[path]].js   same-origin relay to api.cloudflare.com, allowlisted paths
-functions/api/registry/[[path]].js   handoff: Studio -> Ingato (or explicit "not wired")
-_headers                       CSP, no-store, frame-deny
-```
+## Tokens: copied, not remapped
+
+`assets/tokens.css` carries all 122 semantic variables verbatim for light, dark and system, plus the
+font files. Three things are not in the token file and are named in the stylesheet where they are
+declared:
+
+- **Page ground** `rgb(240,240,240)` / `rgb(26,26,26)`. The token file has no page-background token —
+  `--canvas` is the surface colour (white / #111111), and using it as the body ground flattened the
+  sidebar in light mode. These are the measured `BODY` background colours from `SCREEN-SPECS`, so the
+  archive supplies a value the token file does not contain. No token value is overridden.
+- **Fill steps** `--fill-hover` (6%), `--fill-selected` (12%), `--fill-muted` (6%), `--fill-row-hover`
+  (4%). The token file expresses these as Tailwind utilities over a colour-mix, not as variables.
+- **Dock and sidebar shadows** are the measured `box-shadow` strings from the `ASIDE` and phone
+  header boxes.
+
+Nothing else is invented. Type, radii, spacing, colours and control heights all come from the token
+file or a measured box, and each non-obvious rule in `shell.css` names the screen it came from.
+
+## Icons
+
+`assets/icons.svg` is a sprite of 32 symbols, each copied byte-for-byte from the icon library apart
+from the outer `<svg>` wrapper. No glyph is hand-drawn. Every symbol carries a comment with its
+library name, Solar name, evidence class and the product labels the capture attached to it. Eleven
+have no observed product label — they are used for the meaning their Solar name states, and
+`assets/icons/NOTICE.md` lists them along with the licences (Solar icon set by 480 Design, CC BY 4.0;
+Pocket ID, BSD-2-Clause).
+
+## What came straight from the files, and what was constructed
+
+| straight from the files | constructed for Ingato |
+|---|---|
+| All 122 colour/type/space tokens | The Ingato wordmark and mark |
+| Sidebar geometry, radius, blur, hairline, shadows | The four-slot pill and its More sheet (reference uses a drawer) |
+| Nav row height, icon size, group label type | The theme switch placement (reference keeps it in Configuration) |
+| Display and UI type steps, control heights, radii | The register row layout (reference's API-keys table is 2 columns; Ingato needs fingerprint, rotate-by and scope) |
+| Card anatomy (radius 15, `bg-surface`, 1px inset hairline) | The stat strip and the policy blocks |
+| Table header 40px on `surface-sunken`, body rows 52px | The log's chain view |
+| Button and input anatomy (42px, radius 12.5, 14.93/500) | The relay, the register rules and the sample data |
+| Focus ring at 3px | The bottom pill's blur and tint values |
+
+## Departures from the reference, named
+
+1. **No hamburger on phone.** Navigation is the pill, so the header carries no menu button.
+2. **No sign-in screen, no logout route.** PageGate is the only door; the studio grows no auth of its own.
+3. **Bottom padding 112px on phone** instead of 80, so nothing ends under the floating pill.
+4. **No per-tile overflow menu.** The reference puts a `…` on each app tile; Ingato's tiles open the
+   key, and an inert menu would promise actions that do not exist yet.
+5. **The More sheet is a sheet, not a drawer.** Asked for explicitly: a popup sheet in both themes.
+6. **Eyebrow labels instead of a breadcrumb** on inner surfaces. The reference shows
+   `My account › API keys`; Ingato has one level, so a breadcrumb would be decorative.
+
+## Surfaces
+
+Home, Create, Register, Log, Policy, Settings. Register's status is computed from the clock on every
+read; the log is hash-chained and re-verified in the browser; Policy states the rules as code.
+
+## PageGate
+
+`functions/_middleware.js` is the same stub Ingato ships, and it covers `/api/*` as well as HTML, so
+the relay cannot be reached without passing the gate. The role shown in the sidebar (`owner`) comes
+from the gate session. Create, rotate and revoke carry `data-lock` badges naming the role they
+require. Nothing here invents a login form.
 
 ## What is real in this build
 
 - The relay contract and its guards (origin, path allowlist, bearer shape).
 - Account listing, permission suggestion, token create payload, one-time reveal, fingerprint.
-- Ingato's rules, re-implemented in `assets/app.js` from `functions/_lib/core.js`: `POLICY`
-  (90-day max age, 14-day reminder, 72-hour overlap), `status()` computed from the clock,
-  one live key per site, hash-chained log with `prev`/`hash` and a full re-verify.
-- The gate stub covers every path, `/api/*` included, so the relay cannot be reached without
-  passing PageGate. That is the same stub Ingato ships.
+- Ingato's rules re-implemented in `assets/app.js` from `functions/_lib/core.js`: `POLICY`
+  (90-day max age, 14-day reminder, 72-hour overlap), `status()` from the clock, one live key per
+  site, hash-chained log with `prev`/`hash` and full re-verify.
+- The gate stub on every path.
 
 ## What is stubbed
 
-- The register store is the browser (`localStorage`), clearly labelled "sample register" /
-  "local register". The merged build swaps that store for Ingato's own `core.js` on D1.
-- Ingato is not called from here yet. `/api/registry/register` forwards only when
-  `INGATO_URL` and `INGATO_SERVICE_TOKEN` are set as Pages secrets; otherwise it answers
-  `{mode:"local", reachable:false}` and the page says "not registered", never "registered".
+- The register store is the browser (`localStorage`), labelled "sample register" / "local register".
+- Ingato is not called from here yet. `/api/registry/register` forwards only when `INGATO_URL` and
+  `INGATO_SERVICE_TOKEN` are set as Pages secrets; otherwise it answers `{mode:"local",
+  reachable:false}` and the page says "not registered", never "registered".
 
 ## Wiring Ingato (no new secret for the owner)
 
-1. Create one PageGate **agent key** scoped to Ingato on the shared gate service.
-   The gate already accepts `Authorization: Bearer <agent key>` and skips the login form.
+1. Create one PageGate **agent key** scoped to Ingato on the shared gate service. The gate already
+   accepts `Authorization: Bearer <agent key>` and skips the login form.
 2. Store it as `INGATO_SERVICE_TOKEN` on this deployment, plus `INGATO_URL=https://ingato.pages.dev`.
 3. This function posts to `/api/register` with `origin: https://ingato.pages.dev` (Ingato's
    same-origin guard) and the agent key. Ingato needs no code change.
 4. When the two become one app, delete the proxy and call `register()` in-process. No key at all.
-
-If Ingato does not answer, the answer is `{ok:false, reachable:false}` and the strip reads
-"not registered". Nothing is ever shown as registered unless Ingato said so.
 
 ## Deploy
 
@@ -75,11 +137,30 @@ If Ingato does not answer, the answer is `{ok:false, reachable:false}` and the s
 npm i -g wrangler
 wrangler pages deploy . --project-name <project> --branch <branch>
 ```
-A branch deploy gives `<branch>.<project>.pages.dev` and leaves the project's production
-deployment alone. The project needs the `PAGEGATE` service binding for the gate stub to work;
-without it the stub answers 503 by design.
 
-## Screenshots
+A branch deploy gives `<branch>.<project>.pages.dev` and leaves production alone. The project needs
+the `PAGEGATE` service binding; without it the stub answers 503 by design.
 
-`/downloads/shots/` — create, review, token, register, registry, key detail and policy, at
-390 and 1440, light and dark, taken from a local server with headless Chrome.
+## Files
+
+```
+index.html                          one page, six surfaces
+assets/tokens.css                   122 semantic vars, light / dark / system, @font-face
+assets/shell.css                    component layer, every value traced to a measured box
+assets/icons.svg                    32-symbol sprite, byte-for-byte from the library
+assets/icons/NOTICE.md              licences, per-symbol provenance, unlabelled glyphs
+assets/fonts/                       DM Sans, Young Serif, JetBrains Mono (woff2, latin + latin-ext)
+assets/app.js                       flows, register rules, pill behaviour, theme, More sheet
+functions/_middleware.js            PageGate stub, fails closed
+functions/api/cf/[[path]].js        same-origin relay to api.cloudflare.com, allowlisted
+functions/api/registry/[[path]].js  handoff: Studio -> Ingato, or an explicit "not wired"
+_headers                            CSP, no-store, frame-deny
+REQUIREMENTS.md                     the brief this build answers, and the open decisions
+```
+
+## Reproducing the screenshots
+
+Serve the folder (`python3 -m http.server 8899`) and drive headless Chrome over CDP at
+1440×960 and 390×844 with `?theme=light|dark` and `#home|create|registry|log|policy|settings`.
+The pill's mid-scroll proof needs a real scroll: step down past the fold, then step back up, so the
+hide-on-scroll listener sees both directions.
