@@ -194,6 +194,33 @@ require. Nothing here invents a login form.
   site, hash-chained log with `prev`/`hash` and full re-verify.
 - The gate stub on every path.
 
+## The contract this build codes against
+
+`API.md` in the backend branch is the contract; these are the parts the interface depends on.
+
+- `GET /api/registry/mode` answers `{ mode:"ingato", store:"studio", reachable:true, provider, now }`.
+  `provider` is `mock`, `live` or `locked`, and `locked` means the live flag is set without the
+  authorisation flag, so it never reads as live. The sidebar line is painted from this answer, never
+  from a hardcoded hostname.
+- A fingerprint is 8 lowercase hex characters, `sha256(value)[0:8]`, and it is all the register keeps.
+  `fp_full` (64) is accepted on the way in and never handed back. No endpoint returns a digest.
+- A key carries `status` (`active`, `due_soon`, `overdue`, `retiring`, `revoked`) and `lifecycle`
+  (`active`, `retiring`, `overdue`, `revoked`), both computed from the clock on every read.
+- A rotation is two calls: mint at `/api/cf`, then `POST /api/registry/rotate` with `fp` (the old
+  8-character fingerprint) and `new_fp` (8) or `new_fp_full` (64, preferred), plus
+  `overlap_hours` 0 to 72. The answer is `{ ok, mode, old, new, old_stops_at, key }`; `old_stops_at`
+  is epoch milliseconds and `key` is the new key. `label`, `scope`, `token_id` and `account_id` are
+  optional and inherit from the old key.
+- Errors are `{ ok:false, error, code }` with `code` always null, so the page branches on the HTTP
+  status and the sentence: 404 unknown fingerprint, 409 already revoked or already on file, 422 a
+  field is wrong, 403 a missing or cross-origin `Origin`, 503 the log row failed and the rotation was
+  undone. A 409 "already on file" after a retry counts as done; a 503 changes nothing and is safe to
+  retry with the value still on screen.
+- Every write needs an `Origin` header equal to the site's own origin. A browser sends it; a script
+  has to set it.
+- A Cloudflare account id is 32 hex characters. The sample id here is the one `GET /api/cf/accounts`
+  returns (`031a915f0c89229cace77490743ba4d4`).
+
 ## What is stubbed
 
 - The register store is the browser (`localStorage`) until `functions/api/registry/` answers. The

@@ -243,17 +243,25 @@ const API = {
      If this call fails the value is still on screen and the same button retries it; a retry after
      a success answers 409 already registered, which is the safe outcome and is treated as done. */
   async rotate(p) {
-    let r;
+    /* Body: fp is the 8-character display fingerprint of the OLD key; the new side is new_fp (8) or
+       new_fp_full (64, preferred). label, scope, token_id and account_id are optional and inherit.
+       Answer: { ok, mode, old, new, old_stops_at, key }. code is always null, so branch on status
+       and on the text: 404 unknown fingerprint, 409 already revoked or already on file, 422 a field
+       is wrong, 403 origin, 503 the log row failed and the rotation was undone. */
+    let r, raw;
     try {
       r = await fetch('/api/registry/rotate', {
         method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(p),
       });
+      raw = await r.text();
     } catch { return { ok: false, offline: true, mode: 'local', error: 'no backend' }; }
-    if (r.status === 404) return { ok: false, offline: true, mode: 'local', error: 'no backend' };
-    const j = await r.json().catch(() => ({}));
-    if (r.status === 409) return { ok: true, mode: 'ingato', already: true };
-    if (!r.ok) return { ok: false, mode: 'ingato', status: r.status, error: j.error || `rotate refused (${r.status})` };
-    return { ok: true, mode: 'ingato', result: j };
+    let j = null; try { j = JSON.parse(raw); } catch { j = null; }
+    if (!j) return { ok: false, offline: true, mode: 'local', error: 'no backend' };
+    if (r.ok) return { ok: true, mode: 'ingato', ...j };
+    const msg = j.error || `rotate refused (${r.status})`;
+    if (r.status === 404 && /not found/i.test(msg)) return { ok: false, offline: true, mode: 'local', error: 'no backend' };
+    if (r.status === 409 && /already (on file|registered)/i.test(msg)) return { ...j, ok: true, mode: 'ingato', already: true };
+    return { ok: false, mode: 'ingato', status: r.status, error: msg };
   },
   async register(payload) {
     try {
@@ -271,9 +279,14 @@ function paintSource(sample) {
   const local = sample === undefined
     ? (REG.mode === 'sample' || !REG.keys.some(k => k.source === 'studio'))
     : sample;
-  el.textContent = MODE && MODE.mode === 'ingato'
-    ? ['live', MODE.store, MODE.provider].filter(Boolean).join(' · ')
-    : (local ? 'sample register' : 'local register (this browser)');
+  if (MODE && MODE.mode === 'ingato' && MODE.reachable !== false) {
+    /* provider is mock, live or locked: locked is the live flag set without the authorisation flag,
+       so it must never read as live. */
+    const p = MODE.provider === 'live' ? 'live' : MODE.provider === 'locked' ? 'locked' : 'mock';
+    el.textContent = [p, MODE.store].filter(Boolean).join(' · ');
+  } else {
+    el.textContent = local ? 'sample register' : 'local register (this browser)';
+  }
 }
 
 async function localRegister({ fp, site, rotate_by, note, label }) {
@@ -294,14 +307,20 @@ async function localRegister({ fp, site, rotate_by, note, label }) {
 
 async function applyRotate(rot, t, res) {
   const now = Date.now();
+  const newFp = res.new || t.fp;
   const old = REG.keys.find(x => x.fp === rot.old);
-  if (old) { old.retire_at = now + (rot.overlapHours || 0) * 36e5; old.replaced_by = t.fp; }
-  if (!REG.keys.some(x => x.fp === t.fp)) {
-    REG.keys.push({ id: 'k-' + t.fp, site: t.site, fp: t.fp, created_at: now,
+  /* old_stops_at is the register's own answer in epoch ms; the local estimate only stands in when
+     there was no register to ask. */
+  const stops = Number.isFinite(res.old_stops_at) ? res.old_stops_at : now + (rot.overlapHours || 0) * 36e5;
+  if (old) { old.retire_at = stops; old.replaced_by = newFp; }
+  if (res.key && res.key.fp) {
+    if (!REG.keys.some(x => x.fp === res.key.fp)) REG.keys.push({ ...res.key, source: res.key.source || 'studio' });
+  } else if (!REG.keys.some(x => x.fp === newFp)) {
+    REG.keys.push({ id: 'k-' + newFp, site: t.site, fp: newFp, created_at: now,
       rotate_by: Date.parse(t.expires_on) || now + POLICY.maxAgeDays * DAY,
       revoked_at: null, retire_at: null, label: t.name || (old && old.label) || '', source: 'studio' });
   }
-  append('rotate', t.fp, t.site, `replaces ${rot.old}; old key works for ${rot.overlapHours || 0}h`);
+  append('rotate', newFp, t.site, `replaces ${rot.old}; old key works for ${rot.overlapHours || 0}h`);
   await chainNow();
 }
 
@@ -536,12 +555,16 @@ $('#btn-register').addEventListener('click', async () => {
   const payload = {
     fp: t.fp, site: t.site, rotate_by: t.expires_on,
     label: t.name, token_id: t.id, account_id: t.account?.id,
+    scope: S.perms.map(p => p.group).join(', ').slice(0, 120),
     note: `${t.name} · ${t.account?.name || ''}`.trim(),
   };
+  const full = await hex(t.value);
   const res = wasRot
-    ? await API.rotate({ fp: wasRot.old, new_fp: t.fp, site: t.site, rotate_by: t.expires_on,
-        overlap_hours: wasRot.overlapHours, note: `replaces ${wasRot.old}` })
-    : await API.register(payload);
+    ? await API.rotate({ fp: wasRot.old, new_fp: t.fp, new_fp_full: full,
+        overlap_hours: wasRot.overlapHours, rotate_by: t.expires_on,
+        label: t.name, scope: S.perms.map(p => p.group).join(', ').slice(0, 120),
+        token_id: t.id, account_id: t.account?.id })
+    : await API.register({ ...payload, fp_full: full });
   const local = wasRot && !res.ok && res.offline;
   if ((res.ok || local) && wasRot) { await applyRotate(wasRot, t, res); ROT = null; $('#rotate-banner').hidden = true; }
   if (res.ok || local) {
