@@ -5,6 +5,17 @@
    (6% and 12% of the foreground, light and dark) and marked as derived. */
 
 *,*::before,*::after{box-sizing:border-box}
+
+/* Hit regions. HIG buttons: "a button needs a hit region of at least 44x44 pt … to ensure that
+   people can select it easily, whether they use a fingertip, a pointer, their eyes, or a remote."
+   The measured anatomy keeps its visual size; the region is extended with an overlay so a 36px
+   chip or a 34px icon button is still a 44pt target. */
+.seg button,.theme-seg button,.icon-btn,.avatar-btn,.btn-icon,.brand,.nav-item,.btn{position:relative}
+.seg button::after,.theme-seg button::after,.icon-btn::after,.avatar-btn::after,.btn-icon::after,
+.brand::after,.nav-item::after,.btn::after{
+  content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:max(100%,44px);height:max(100%,44px);
+}
 [hidden]{display:none !important}
 html{-webkit-text-size-adjust:100%;background:var(--page-ground)}
 body{
@@ -16,13 +27,24 @@ body{
 }
 
 /* Page ground. The token file has no page-background token (--canvas is the surface colour),
-   so this value is the measured BODY colour from SCREEN-SPECS (my-apps, both themes):
-   rgb(240,240,240) light, rgb(26,26,26) dark. Everything else below comes from the token file. */
+   so the starting value was the measured BODY colour from SCREEN-SPECS (my-apps, both themes):
+   rgb(240,240,240) light, rgb(26,26,26) dark.
+   His design language overrides the light half of that: "light-mode background is warm white or
+   cream", never plain white and not a neutral grey. The measured neutral is therefore warmed here,
+   and the four surfaces that sit on it with it, so the light theme reads as one warm set. Dark
+   keeps the measured values, which are already black rather than deep green. Tokens.css is left
+   verbatim; this block is the named departure. */
 /* Display type: Young Serif's default figures are old-style, so 90 reads as "9o".
    Lining figures keep numbers unambiguous at display sizes. */
 html{font-variant-numeric:lining-nums}
 :root{
-  --page-ground:rgb(240,240,240);
+  --page-ground:#F2EDE5;      /* warm cream, his rule (measured was rgb(240,240,240)) */
+  --surface:#FDFBF7;          /* warm white card, not pure white */
+  --surface-raised:#FFFEFB;   /* pill, sheet, popovers */
+  --surface-sunken:#E9E3D8;
+  --sidebar:#F8F4EC;
+  --border:#E4DCCE;
+  --fg-muted:#5C564C;         /* 5.3:1 on the cream ground, 6.0:1 on a card */
   --fill-hover:rgba(0,0,0,.06);
   --fill-selected:rgba(0,0,0,.12);
   --fill-muted:rgba(0,0,0,.06);
@@ -111,7 +133,7 @@ html[data-theme="dark"]{
 .nav-item .n{margin-left:auto;font-size:var(--text-caption);color:var(--fg-muted);font-variant-numeric:tabular-nums}
 
 .side-foot{display:flex;flex-direction:column;gap:8px;padding-top:8px}
-.theme-seg.wide{width:240px;margin:2px 0 12px}
+.theme-seg.wide{width:100%;max-width:240px;margin:2px 0 12px} /* was a fixed 240px and overflowed the 232px sidebar footer */
 .theme-seg.wide button{height:32px;font-size:var(--text-control)}
 .dock-sheet-panel:focus{outline:none}
 .theme-seg{display:flex;gap:2px;padding:3px;border:1px solid var(--border);border-radius:var(--radius-sm)}
@@ -121,15 +143,12 @@ html[data-theme="dark"]{
 }
 .theme-seg button[aria-pressed="true"]{background:var(--fill-selected);color:var(--fg)}
 .account-row{display:flex;align-items:center;gap:8px}
-.account-chip{
-  display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border:0;border-radius:var(--radius-sm);
-  background:transparent;color:var(--fg);cursor:pointer;min-width:0;flex:1;
-}
+.account-chip{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 6px;border:0;border-radius:var(--radius-xs);background:none;color:var(--fg);font:inherit;cursor:pointer}
 .account-chip:hover{background:var(--fill-hover)}
 .avatar{width:22px;height:22px;border-radius:50%;background:var(--fill-selected);display:grid;place-items:center;font-size:var(--text-micro);font-weight:600;flex:0 0 auto}
-.who{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.who{min-width:0;display:flex;flex-direction:column}
 .who b{font-size:var(--text-control);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.who span{font-size:var(--text-micro);color:var(--fg-muted);white-space:nowrap}
+.who span{font-size:var(--text-micro);color:var(--fg-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 
 /* ── main column: padding 40/40/80, gap 16 (my-apps, 1440) ──── */
 .main{
@@ -272,7 +291,7 @@ html[data-theme="dark"]{
 .phone-bar{display:none}
 .dock,.dock-scrim,.dock-sheet{display:none}
 
-@media (max-width:1023px){
+@media (max-width:899px){
   .app{display:block}
   .sidebar{display:none}
   .phone-bar{
@@ -284,17 +303,27 @@ html[data-theme="dark"]{
     width:32px;height:32px;border-radius:50%;border:0;background:var(--fill-selected);color:var(--fg);
     font:inherit;font-size:var(--text-micro);font-weight:600;cursor:pointer;
   }
-  .main{padding:24px 16px 148px;max-width:none} /* 148 clears the pill (72) and the fade (124) so the last row never rests inside either */
+  /* 148 clears the pill (72) and the fade (124); the safe-area inset is added on top so the
+     last row also clears the home indicator on a device that has one. */
+  .main{padding:24px 16px calc(148px + env(safe-area-inset-bottom,0px));max-width:none}
+  /* M3 layout: 16dp margins on compact, 24dp from medium (600dp) up. */
+  @media (min-width:600px){
+    .main{padding-left:24px;padding-right:24px}
+    .phone-bar{padding:0 24px 0 12px}
+  }
+  /* HIG typography hierarchy: the stat number sits below the page title, not equal to it. */
+  .stat b{font-size:24px;line-height:1.1}
   /* The pill floats, so a row passing under it would still show in the 12px band
      between the pill and the screen edge. A ground fade under the pill's footprint
      ends that: content is solid ground by the time it reaches the pill's top edge.
      It switches off with the pill (body.dock-away) so nothing lingers when the pill hides. */
   body::after{
-    content:"";position:fixed;left:0;right:0;bottom:0;height:124px;z-index:57;pointer-events:none;
+    content:"";position:fixed;left:0;right:0;bottom:0;height:calc(124px + env(safe-area-inset-bottom,0px));z-index:57;pointer-events:none;
     background:linear-gradient(to top,var(--page-ground) 0,var(--page-ground) 66%,rgba(0,0,0,0) 100%);
     transition:opacity var(--dur-base) var(--ease-out);
   }
   body.dock-away::after,body.no-fade::after{opacity:0}
+  input,.search input,.field input,.field select{min-height:44px}
   .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
 
@@ -325,7 +354,7 @@ html[data-theme="dark"]{
   .dock-n{
     position:absolute;top:4px;right:calc(50% - 22px);min-width:16px;height:16px;padding:0 4px;
     border-radius:999px;background:var(--primary-control);color:var(--primary-control-fg);
-    font-size:10px;font-weight:600;display:grid;place-items:center;line-height:1;
+    font-size:11px;font-weight:600;display:grid;place-items:center;line-height:1;
   }
   .dock-n:empty{display:none}
 
@@ -407,12 +436,12 @@ html[data-theme="dark"]{
 /* ── sample-data label: sample, local and live stay distinct ─ */
 .badge-sample{
   display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:var(--radius-xs);
-  background:var(--fill-selected);color:var(--fg-muted);font-size:10.5px;font-weight:600;
+  background:var(--fill-selected);color:var(--fg-muted);font-size:11px;font-weight:600;
   letter-spacing:.08em;text-transform:uppercase;
 }
 .lock-badge{
   display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:var(--radius-xs);
-  border:1px solid var(--border);color:var(--fg-muted);font-size:10.5px;font-weight:500;
+  border:1px solid var(--border);color:var(--fg-muted);font-size:11px;font-weight:500;
 }
 .lock-badge .ic{width:12px;height:12px}
 
@@ -607,7 +636,7 @@ input.search,.search input{border:0;background:none;height:100%;padding:0 14px 0
 .steps{display:flex;gap:8px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
 .steps li{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid var(--border);
   border-radius:var(--radius-xs);font-size:var(--text-caption);color:var(--fg-muted)}
-.steps li span{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:var(--fill-selected);font-size:10px;font-weight:600}
+.steps li span{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:var(--fill-selected);font-size:11px;font-weight:600}
 .steps li.is-on{color:var(--fg);border-color:var(--border-strong)}
 .steps li.is-on span{background:var(--primary-control);color:var(--primary-control-fg)}
 
@@ -633,7 +662,7 @@ input.search,.search input{border:0;background:none;height:100%;padding:0 14px 0
 .p-l{font-size:var(--text-control);color:var(--fg-muted)}
 
 /* phone: two-up tiles, stacked stats, tighter cards */
-@media (max-width:1023px){
+@media (max-width:899px){
   .pinned{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .reg-split.has-detail{grid-template-columns:minmax(0,1fr)}

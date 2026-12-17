@@ -87,6 +87,27 @@ Pocket ID, BSD-2-Clause).
 | Button and input anatomy (42px, radius 12.5, 14.93/500) | The relay, the register rules and the sample data |
 | Focus ring at 3px | The bottom pill's blur and tint values |
 
+## Audited against HIG and Material 3 (Dec 18)
+
+Rules applied, with the page each came from, and what changed:
+
+| Element | Rule | Was | Now |
+|---|---|---|---|
+| Light page ground and its four surfaces | His design language: light ground is warm white or cream, never plain white; dark is black, not deep green | measured neutral `rgb(240,240,240)`, white cards | cream `#F2EDE5`, warm-white cards `#FDFBF7`, warm sidebar, border and muted ink; dark untouched |
+| Filter chips, appearance segments, icon buttons, sidebar rows, ghost buttons, account chip | HIG Buttons: "a button needs a hit region of at least 44x44 pt" | 36-42px boxes | visual size unchanged; a 44x44 hit region added as an overlay |
+| Search and filter inputs | HIG Buttons, same 44pt region | 38px tall | 44px from 899px down; desktop keeps the measured 38-40 |
+| Dock slots / sheet rows | HIG Buttons | 52px / 46px | already over 44, unchanged |
+| Dock badge, step chips, small labels | HIG Typography: iOS minimum text size 11 pt | 10 / 10.5px | 11px |
+| Stat numbers on phone | HIG Layout: visual hierarchy, most important first | equal to the page title (29.87px) | 24px, so title > stat > body holds |
+| Bottom of the scroll area | HIG Layout: respect system-defined safe areas | flat 148px padding, flat fade | `calc(148px + env(safe-area-inset-bottom))`, fade likewise |
+| Horizontal margins at tablet widths | M3 layout: 16dp margins compact, 24dp from medium | 16px at 768 | 24px from 600px up |
+| Phone shell breakpoint | M3 breakpoints (compact/medium/expanded) and his "pill under 900px" | pill up to 1023px | pill to 899px, sidebar from 900px |
+| More sheet | HIG Sheets: "Support swiping to dismiss a sheet" | scrim tap and Escape only | drag down to dismiss (72px, or a fast flick), verified closing |
+| Dock visibility | HIG Tab bars: "Make sure the tab bar is visible when people navigate" | hid on downward scroll | stays visible by default; `DOCK_HIDE_ON_SCROLL` in `assets/app.js` turns the old behaviour back on |
+| Sidebar footer identity | HIG Layout: alignment and hierarchy, one mark per thing | a user icon and an avatar next to the same name | one avatar, and the name and role now fit instead of truncating |
+
+What the rules do not settle, left alone: the cream's exact value (any warm white satisfies the rule; this one is `#F2EDE5`); 768px is neither an Apple size class nor an M3 breakpoint, so the 24px margin there follows M3's medium tier; Apple's 49pt tab bar height has no meaning for a floating pill, so the pill keeps its measured 60px; M3's 8dp grid is not imposed on the measured anatomy, which has 36px rows and 13.67px tile gaps; and whether a rail or the pill is right between 900 and 1023px is a product choice, set to his "under 900" line.
+
 ## Departures from the reference, named
 
 1. **No hamburger on phone.** Navigation is the pill, so the header carries no menu button.

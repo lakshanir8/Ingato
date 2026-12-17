@@ -61,8 +61,11 @@ addEventListener('resize', syncFade);
 setTimeout(syncFade, 80);
 
 /* ── dock: hide on scroll down, return on any upward scroll ──
-   One switch: set DOCK_HIDE_ON_SCROLL = false and the pill simply stays put. */
-const DOCK_HIDE_ON_SCROLL = true;
+   One switch. It now defaults to false because HIG tab bars say "Make sure the tab bar is
+   visible when people navigate to different sections of your app. If you hide the tab bar,
+   people can forget which area of the app they're in." Set it to true to get the
+   hide-on-scroll behaviour back; nothing else changes. */
+const DOCK_HIDE_ON_SCROLL = false;
 (() => {
   const dock = $('#dock');
   if (!dock || !DOCK_HIDE_ON_SCROLL) return;
@@ -114,6 +117,39 @@ const DOCK_HIDE_ON_SCROLL = true;
   addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) { e.preventDefault(); close(true); } });
   /* a tap outside the sheet panel, inside the sheet box, closes it too */
   sheet.addEventListener('click', e => { if (e.target === sheet) close(true); });
+
+  /* HIG sheets: "Support swiping to dismiss a sheet. People expect to swipe vertically to
+     dismiss a sheet instead of tapping a dismiss button." A downward drag on the panel follows
+     the finger and closes past 72px, or on a short fast flick; anything less springs back. */
+  const panel = sheet.querySelector('.dock-sheet-panel');
+  if (panel) {
+    let y0 = null, dy = 0, t0 = 0, dragged = false;
+    const setY = v => { sheet.style.transition = 'none'; sheet.style.transform = `translateY(${Math.max(0, v)}px)`; };
+    const reset = () => { sheet.style.transition = ''; sheet.style.transform = ''; };
+    panel.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse') return;      /* a mouse drags selections, not sheets */
+      y0 = e.clientY; dy = 0; dragged = false; t0 = Date.now();
+    });
+    addEventListener('pointermove', e => {
+      if (y0 === null) return;
+      dy = e.clientY - y0;
+      if (dy > 8) dragged = true;
+      if (dragged) setY(dy);
+    }, { passive: true });
+    const endDrag = () => {
+      if (y0 === null) return;
+      const fast = dy > 24 && Date.now() - t0 < 260;
+      y0 = null;
+      if (dy > 72 || fast) { reset(); close(true); }
+      else reset();
+      if (dragged) {           /* a drag must not also activate the row under the finger */
+        panel.addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true });
+      }
+      dy = 0; dragged = false;
+    };
+    addEventListener('pointerup', endDrag);
+    addEventListener('pointercancel', endDrag);
+  }
 })();
 
 /* ── toast ────────────────────────────────────────────────── */
