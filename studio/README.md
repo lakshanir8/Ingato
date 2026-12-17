@@ -5,7 +5,14 @@ token from a plain-words need and shows the value once; **Ingato** keeps the reg
 (fingerprint, site, rotate-by date, status from the clock, hash-chained log). The register never
 receives the token value — only `sha256(value)[0:8]` crosses over.
 
-This build is sample-data only. No backend, no token values, nothing that claims to be live.
+The register has a backend: `functions/api/registry/` answers `mode` (with the store and the
+provider it runs on), takes `register` and `rotate`. The token studio has a relay:
+`functions/api/cf/` forwards to Cloudflare with the bootstrap token you paste, which lives in the
+tab and is never stored. Where neither is configured the page falls back to the register in this
+browser and the studio's mock fixtures, and both say so on screen. A rotation is two calls: the
+studio mints the replacement, then `/api/registry/rotate` records the new digest; a failed second
+call keeps the value on screen and the same button retries it, and a retry after a success answers
+`409 already registered`, which counts as done.
 
 ## What this build is
 
@@ -189,8 +196,13 @@ require. Nothing here invents a login form.
 
 ## What is stubbed
 
-- The register store is the browser (`localStorage`), labelled "sample register" / "local register".
-- Ingato is not called from here yet. `/api/registry/register` forwards only when `INGATO_URL` and
+- The register store is the browser (`localStorage`) until `functions/api/registry/` answers. The
+  page reads that answer for its own label, so the sidebar line comes from the register, never from
+  a hardcoded hostname.
+- The Cloudflare relay is the only path to a real token. With no relay the studio answers from its
+  fixtures and the section header carries a **Mock Cloudflare** badge; when `/api/cf/__ping` answers
+  the badge reads **Live relay**. Nothing is labelled live that is not.
+- The register forwards to Ingato's `/api/register` only when `INGATO_URL` and
   `INGATO_SERVICE_TOKEN` are set as Pages secrets; otherwise it answers `{mode:"local",
   reachable:false}` and the page says "not registered", never "registered".
 

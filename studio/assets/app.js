@@ -239,6 +239,22 @@ const API = {
     try { const r = await fetch('/api/registry/mode', { cache: 'no-store' }); if (r.ok) return await r.json(); } catch {}
     return { mode: 'local', reason: 'no backend' };
   },
+  /* A rotation is two calls: the studio mints the replacement, then this posts the new digest.
+     If this call fails the value is still on screen and the same button retries it; a retry after
+     a success answers 409 already registered, which is the safe outcome and is treated as done. */
+  async rotate(p) {
+    let r;
+    try {
+      r = await fetch('/api/registry/rotate', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(p),
+      });
+    } catch { return { ok: false, offline: true, mode: 'local', error: 'no backend' }; }
+    if (r.status === 404) return { ok: false, offline: true, mode: 'local', error: 'no backend' };
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 409) return { ok: true, mode: 'ingato', already: true };
+    if (!r.ok) return { ok: false, mode: 'ingato', status: r.status, error: j.error || `rotate refused (${r.status})` };
+    return { ok: true, mode: 'ingato', result: j };
+  },
   async register(payload) {
     try {
       const r = await fetch('/api/registry/register', {
@@ -249,6 +265,16 @@ const API = {
     return localRegister(payload);
   },
 };
+
+function paintSource(sample) {
+  const el = $('#registry-source'); if (!el) return;
+  const local = sample === undefined
+    ? (REG.mode === 'sample' || !REG.keys.some(k => k.source === 'studio'))
+    : sample;
+  el.textContent = MODE && MODE.mode === 'ingato'
+    ? ['live', MODE.store, MODE.provider].filter(Boolean).join(' · ')
+    : (local ? 'sample register' : 'local register (this browser)');
+}
 
 async function localRegister({ fp, site, rotate_by, note, label }) {
   const now = Date.now();
@@ -266,8 +292,26 @@ async function localRegister({ fp, site, rotate_by, note, label }) {
   return { ok: true, mode: 'local', key, log: REG.log.length };
 }
 
+async function applyRotate(rot, t, res) {
+  const now = Date.now();
+  const old = REG.keys.find(x => x.fp === rot.old);
+  if (old) { old.retire_at = now + (rot.overlapHours || 0) * 36e5; old.replaced_by = t.fp; }
+  if (!REG.keys.some(x => x.fp === t.fp)) {
+    REG.keys.push({ id: 'k-' + t.fp, site: t.site, fp: t.fp, created_at: now,
+      rotate_by: Date.parse(t.expires_on) || now + POLICY.maxAgeDays * DAY,
+      revoked_at: null, retire_at: null, label: t.name || (old && old.label) || '', source: 'studio' });
+  }
+  append('rotate', t.fp, t.site, `replaces ${rot.old}; old key works for ${rot.overlapHours || 0}h`);
+  await chainNow();
+}
+
 /* ── studio state ────────────────────────────────────────── */
 const S = { bootstrap: '', accounts: [], account: null, perms: [], need: '', token: null, relay: false };
+/* Cloudflare account ids are 32 hex characters and the relay refuses anything else. This is the
+   sample account the mock's GET /api/cf/accounts returns; a real one replaces it on connect. */
+const SAMPLE_ACCOUNT = '031a915f0c89229cace77490743ba4d4';
+let ROT = null;
+let MODE = null;   /* the register's own answer: mode, store, provider */   /* set while a rotation is in flight: the key being replaced and its overlap */
 
 /* Names are Cloudflare's own permission-group names, because that is what the account
    returns and what the create call has to reference. Edit and Write are the same verb there. */
@@ -344,7 +388,7 @@ $('#btn-accounts').addEventListener('click', async () => {
 });
 
 $('#btn-demo').addEventListener('click', () => {
-  S.account = { id: '31a915f0c89229cace77490743ba4d4', name: 'Instinct (sample)' };
+  S.account = { id: SAMPLE_ACCOUNT, name: 'Instinct (sample)' };
   S.accounts = [S.account];
   $('#review-account').textContent = S.account.name;
   step(2); reveal('#card-need');
@@ -454,7 +498,7 @@ async function permissionIds(names) {
 function demoToken(name, days, site) {
   const fake = 'demo_' + Array.from(crypto.getRandomValues(new Uint8Array(18))).map(b => b.toString(16).padStart(2, '0')).join('');
   fingerprint(fake).then(fp => {
-    S.token = { id: 'demo-' + fp, value: fake, name, site, fp, expires_on: new Date(Date.now() + days * DAY).toISOString(), account: S.account || { id: 'sample', name: 'Sample' }, demo: true };
+    S.token = { id: 'demo-' + fp, value: fake, name, site, fp, expires_on: new Date(Date.now() + days * DAY).toISOString(), account: S.account || { id: SAMPLE_ACCOUNT, name: 'Sample' }, demo: true };
     showToken();
   });
 }
@@ -472,7 +516,9 @@ async function showToken() {
   const strip = $('#register-strip'), note = $('#register-note'), btn = $('#btn-register');
   strip.classList.remove('is-ok');
   note.textContent = 'not registered yet';
-  btn.disabled = false; btn.textContent = 'Register in Ingato';
+  btn.disabled = false;
+  btn.textContent = ROT ? 'Rotate in the register' : 'Register in Ingato';
+  if (ROT) note.textContent = `replacement for ${ROT.old} — not registered yet`;
   step(4); reveal('#card-token');
   if (t.demo) note.textContent = 'sample token — registering writes to the local register only';
 }
@@ -486,16 +532,28 @@ $('#btn-register').addEventListener('click', async () => {
   const t = S.token; if (!t) return;
   const btn = $('#btn-register');
   btn.disabled = true; btn.textContent = 'Registering…';
-  const res = await API.register({
+  const wasRot = ROT ? { ...ROT } : null;
+  const payload = {
     fp: t.fp, site: t.site, rotate_by: t.expires_on,
     label: t.name, token_id: t.id, account_id: t.account?.id,
     note: `${t.name} · ${t.account?.name || ''}`.trim(),
-  });
-  if (res.ok) {
+  };
+  const res = wasRot
+    ? await API.rotate({ fp: wasRot.old, new_fp: t.fp, site: t.site, rotate_by: t.expires_on,
+        overlap_hours: wasRot.overlapHours, note: `replaces ${wasRot.old}` })
+    : await API.register(payload);
+  const local = wasRot && !res.ok && res.offline;
+  if ((res.ok || local) && wasRot) { await applyRotate(wasRot, t, res); ROT = null; $('#rotate-banner').hidden = true; }
+  if (res.ok || local) {
     $('#register-strip').classList.add('is-ok');
-    $('#register-note').textContent = `registered · ${t.site} · rotate by ${new Date(t.expires_on).toLocaleDateString()}`;
-    btn.textContent = 'Registered';
-    toast(res.mode === 'ingato' ? 'Registered in Ingato' : 'Registered in the local register');
+    $('#register-note').textContent = wasRot
+      ? `rotated · ${t.site} · ${wasRot.old} retires in ${wasRot.overlapHours} h`
+      : `registered · ${t.site} · rotate by ${new Date(t.expires_on).toLocaleDateString()}`;
+    btn.textContent = wasRot ? 'Rotated' : 'Registered';
+    toast(res.already ? 'Already registered. Nothing to retry.'
+      : local ? 'Rotated in the local register. Ingato is not wired to this deployment.'
+      : wasRot ? 'Rotated. The old fingerprint is retiring.'
+      : res.mode === 'ingato' ? 'Registered in Ingato' : 'Registered in the local register');
     renderRegistry();
     if (typeof afterRegister === 'function') afterRegister(t);
   } else {
@@ -607,7 +665,7 @@ function renderRegistry() {
   renderHome(keys, counts, now);
   renderLog();
   const sample = REG.mode === 'sample' || !REG.keys.some(k => k.source === 'studio');
-  $('#registry-source').textContent = sample ? 'sample register' : 'local register (this browser)';
+  paintSource(sample);
   { const rs = $('#rail-sample'); if (rs) rs.hidden = !sample; }
   $('#settings-register-state').textContent = sample ? 'sample' : 'local';
   $('#settings-register-mode').textContent = sample
@@ -666,6 +724,23 @@ $('#btn-ping').addEventListener('click', async () => {
 });
 
 $('#btn-rotate').addEventListener('click', () => { $('#revoke-panel').hidden = true; $('#rotate-panel').hidden = false; });
+
+$('#btn-rotate-studio').addEventListener('click', () => {
+  const fp = $('#detail').dataset.fp;
+  const k = REG.keys.find(x => x.fp === fp); if (!k) return;
+  const now = Date.now();
+  if (['revoked', 'retiring'].includes(status(k, now))) return toast('Key is already ' + status(k, now));
+  ROT = { old: fp, site: k.site, label: k.label || k.site, overlapHours: Number($('#overlap').value) };
+  $('#rotate-panel').hidden = true;
+  show('create');
+  $('#rotate-banner').hidden = false;
+  $('#rotate-banner-text').textContent =
+    `Rotating ${fp} on ${k.site}. Mint the replacement below, then register it: ${fp} keeps working for ${ROT.overlapHours} h after that and then stops.`;
+  $('#need').value = k.label || k.site;
+  $('#token-name').value = k.label || k.site;
+  $('#reg-site').value = k.site;
+  step(1); reveal('#card-connect');
+});
 $('#btn-rotate-cancel').addEventListener('click', () => { $('#rotate-panel').hidden = true; });
 
 $('#btn-rotate-confirm').addEventListener('click', async () => {
@@ -744,6 +819,5 @@ $('#btn-export').addEventListener('click', () => {
 
 /* ── boot ────────────────────────────────────────────────── */
 chainNow().then(() => renderRegistry());
-API.mode().then(m => {
-  if (m.mode === 'ingato') $('#registry-source').textContent = 'live · ingato.pages.dev';
-});
+const hostEl = $('#foot-host'); if (hostEl) hostEl.textContent = location.host;
+API.mode().then(m => { MODE = m; paintSource(); });
