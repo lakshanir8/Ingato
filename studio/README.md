@@ -2,16 +2,18 @@
 
 ## Shell (17 Dec, latest)
 
-The shell is its own thing now, built to the home-page reference Lakshan sent at 23:47 and corrected at 23:48: a 248px left rail with the mark and a search glyph, nav grouped under Account / Keys / Administration, the active row filled, and the PageGate identity chip pinned at the bottom with the appearance switch. Home is the register: a serif greeting, a one-line question, search plus Create token in the same band, Pinned (three most recent keys) and All keys as a grid. Register, Create, Policy and Settings keep the ledger layout.
+The shell replicates the home-page reference Lakshan sent at 23:47, with the 23:48 correction: PageGate is the only door and the studio has no sign-in screen of its own. A rail at 22.5% of the width (297px of 1320) with its own lighter ground holds the mark and a search glyph, six nav rows in three groups, the active row filled, and the PageGate identity chip pinned at the bottom with the appearance switch. The main panel sits one step above the ground on a hairline, with a serif greeting, one muted question line, a search field and a square create button in the same band, then Pinned (three keys) and All keys as a three-column grid. Register, Create, Log, Policy and Settings keep the ledger layout inside the same panel.
+
+The palette is a neutral system: near-black ground, rail and panel one step apart, hairlines at 8% white, no gradients and no shadows. Light is that system inverted. Royal Blue and Cornflower are not used in the UI.
 
 Identity is PageGate only. There is no sign-in screen in the studio; the middleware gate is the door, and the role shown in the rail comes from the session. Create, rotate and revoke carry `data-lock` badges (`owner` / `editor`) that name the role the gate requires.
 
 ## Design
 
-- **Rail, 900px and up.** 248px wide: the mark and wordmark with a search glyph, then six nav rows in three groups, Account (Home, Create), Keys (Register, with a live count, and Log), Administration (Policy, Settings). The active row is filled, not tinted.
-- **Under 900px.** The rail becomes a top bar and the same six items turn into a horizontal row that scrolls sideways. No dock.
-- **Home.** A serif greeting (`ui-serif`, New York, Georgia) over a one-line question, search and Create token in the same band, then Pinned (the three most recent keys) and All keys as a grid.
-- **Type and surfaces.** SF Pro on a 13px base, panels on hairlines, pill controls, amber eyebrows, tinted status badges. `assets/kit.css` is the base system; `assets/kit-refine.css` is the shell layer on top of it.
+- **Rail, 900px and up.** 22.5% of the width (297px of 1320), its own lighter ground: the mark and wordmark with a search glyph on one row, then six nav rows in three groups, Account (Home, Create), Keys (Register, with a live count, and Log), Administration (Policy, Settings), 34px above each group label. The active row is a filled rounded rectangle. The identity chip sits at the bottom with a round avatar, the name, the muted role line and a sign-out glyph.
+- **Under 900px.** The rail becomes two sticky rows: brand and search on top, the six items in a horizontal row that scrolls sideways. No dock.
+- **Home.** A serif greeting (`ui-serif`, New York, Georgia) at 44px on a 1320 viewport, one muted question line, search and the square create button in the same band, then Pinned (three keys, 210x128, 44px tile) and All keys as three columns of 26px tile plus name with a status dot.
+- **Type and surfaces.** Serif only for the greeting and surface headings; everything else sans at 13 to 15px, bold only on names and section labels. Panels on hairlines, 12 to 14px radii, no shadows. `assets/kit.css` is the base system, `assets/kit-refine.css` is the shell layer, and `assets/kit-reference.css` carries the neutral token set and the exact reference shell, loaded last.
 - **Identity.** PageGate is the only door. The rail carries the PageGate identity chip (name, `PageGate · owner`) and the System / Light / Dark switch. The gate stub answers 503 when the binding is missing, so no page renders ungated.
 - **Words.** Sample, local and live stay separate; a key is never shown as registered unless Ingato said so.
 
@@ -28,6 +30,7 @@ The register never receives the token value. Only `sha256(value)[0:8]` crosses o
 index.html                     one page, six surfaces (Home, Create, Register, Log, Policy, Settings)
 assets/kit.css                 base design system: type, colour, controls
 assets/kit-refine.css          shell layer: rail, greeting band, pinned and all-keys grid, phone nav
+assets/kit-reference.css       neutral token set and the exact reference shell, loaded last
 assets/app.js                  flows + the register rules
 functions/_middleware.js       PageGate stub (same stub Ingato uses), fails closed
 functions/api/cf/[[path]].js   same-origin relay to api.cloudflare.com, allowlisted paths

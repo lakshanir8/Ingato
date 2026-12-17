@@ -1,0 +1,211 @@
+/* Ingato Studio — exact shell from the 23:47 home reference (Pocket ID shot).
+   Neutral system only: near-black ground, panels lifted by one step, hairlines, no gradients,
+   no Royal Blue. Serif is used for the greeting and for surface headings only. */
+
+:root{
+  --paper:#E9E9E9; --paper-2:#F0F0F0; --paper-3:#FBFBFB;
+  --ink:#111111; --ink-2:#5F5F5F; --ink-3:#8A8A8A;
+  --royal:#111111; --royal-press:#000000; --on-royal:#FFFFFF;
+  --cornflower:#3A3A3A; --amber:#B26A17; --amber-ink:#3A1F00;
+  --danger:#B4362C;
+  --line:rgba(0,0,0,.10); --line-strong:rgba(0,0,0,.16);
+  --glass:rgba(255,255,255,.9); --glass-2:rgba(255,255,255,.7); --glass-3:rgba(255,255,255,.5);
+  --shadow-s:none; --shadow-m:none; --shadow-l:none;
+  --r-xl:14px; --r-lg:14px; --r-md:12px; --r-sm:8px;
+  /* shell */
+  --ground:#E4E4E4; --rail-bg:#F0F0F0; --panel-bg:#FBFBFB; --card-bg:#FFFFFF;
+  --active-bg:#FFFFFF; --field-bg:#FFFFFF;
+  --hair:rgba(0,0,0,.09);
+  --dot-active:#111111; --dot-soon:#B26A17; --dot-over:#B4362C; --dot-revoked:#9A9A9A;
+  /* kit-refine surface tokens, neutralised */
+  --bg:#FBFBFB; --panel:#FFFFFF; --panel2:#F0F0F0; --field:#FFFFFF;
+  --ink2b:0; --muted:rgba(0,0,0,.58); --faint:rgba(0,0,0,.38);
+  --line-2:rgba(0,0,0,.07);
+  --pri:#111111; --pri-ink:#FFFFFF; --pri-soft:rgba(0,0,0,.06); --sel:rgba(0,0,0,.08);
+}
+[data-theme="dark"]{
+  --paper:#0A0A0A; --paper-2:#141414; --paper-3:#0F0F0F;
+  --ink:#F2F2F2; --ink-2:#9B9B9B; --ink-3:#6E6E6E;
+  --royal:#F2F2F2; --royal-press:#FFFFFF; --on-royal:#0A0A0A;
+  --cornflower:#B9B9B9; --amber:#E0A252; --amber-ink:#2A1503;
+  --danger:#E4695C;
+  --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.14);
+  --glass:rgba(20,20,20,.9); --glass-2:rgba(20,20,20,.7); --glass-3:rgba(20,20,20,.5);
+  --shadow-s:none; --shadow-m:none; --shadow-l:none;
+  --ground:#0A0A0A; --rail-bg:#151515; --panel-bg:#0F0F0F; --card-bg:#0F0F0F;
+  --active-bg:#1F1F1F; --field-bg:#151515;
+  --hair:rgba(255,255,255,.08);
+  --dot-active:#F2F2F2; --dot-soon:#E0A252; --dot-over:#E4695C; --dot-revoked:#6E6E6E;
+  --bg:#0F0F0F; --panel:#0F0F0F; --panel2:#1A1A1A; --field:#151515;
+  --muted:rgba(242,242,242,.60); --faint:rgba(242,242,242,.38);
+  --line-2:rgba(255,255,255,.07);
+  --pri:#F2F2F2; --pri-ink:#0A0A0A; --pri-soft:rgba(255,255,255,.10); --sel:rgba(255,255,255,.14);
+}
+@media (prefers-color-scheme: dark){
+  html[data-theme="system"]{
+    --paper:#0A0A0A; --paper-2:#141414; --paper-3:#0F0F0F;
+    --ink:#F2F2F2; --ink-2:#9B9B9B; --ink-3:#6E6E6E;
+    --royal:#F2F2F2; --royal-press:#FFFFFF; --on-royal:#0A0A0A;
+    --cornflower:#B9B9B9; --amber:#E0A252; --amber-ink:#2A1503;
+    --danger:#E4695C;
+    --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.14);
+    --glass:rgba(20,20,20,.9); --glass-2:rgba(20,20,20,.7); --glass-3:rgba(20,20,20,.5);
+    --shadow-s:none; --shadow-m:none; --shadow-l:none;
+    --ground:#0A0A0A; --rail-bg:#151515; --panel-bg:#0F0F0F; --card-bg:#0F0F0F;
+    --active-bg:#1F1F1F; --field-bg:#151515;
+    --hair:rgba(255,255,255,.08);
+    --dot-active:#F2F2F2; --dot-soon:#E0A252; --dot-over:#E4695C; --dot-revoked:#6E6E6E;
+  --bg:#0F0F0F; --panel:#0F0F0F; --panel2:#1A1A1A; --field:#151515;
+  --muted:rgba(242,242,242,.60); --faint:rgba(242,242,242,.38);
+  --line-2:rgba(255,255,255,.07);
+  --pri:#F2F2F2; --pri-ink:#0A0A0A; --pri-soft:rgba(255,255,255,.10); --sel:rgba(255,255,255,.14);
+  }
+}
+
+body{background:var(--ground); background-image:none; font-size:15px; color:var(--ink)}
+.toast{border-radius:10px}
+
+/* ── shell ─────────────────────────────────────────────── */
+.app{display:grid; grid-template-columns:minmax(232px,22.5%) minmax(0,1fr); min-height:100vh; gap:0}
+.rail{
+  display:flex; flex-direction:column; padding:22px 20px 16px; background:var(--rail-bg);
+  border-right:0; position:sticky; top:0; height:100vh;
+}
+.rail .brand{padding:0; gap:10px; font-size:16px; font-weight:600; letter-spacing:-.01em}
+.rail .brand .mark svg{width:22px; height:22px; border-radius:7px}
+.rail .rail-search{margin-left:auto; width:28px; height:28px; color:var(--ink-2); background:none; border:0}
+.rail .rail-search:hover{background:var(--active-bg); color:var(--ink)}
+.rail-nav{display:flex; flex-direction:column; gap:2px}
+.rail-group{
+  font-size:13px; letter-spacing:0; text-transform:none; font-weight:400; color:var(--ink-2);
+  padding:0 12px; margin:34px 0 12px;
+}
+.rail-nav .nav-item{
+  height:40px; padding:0 12px; gap:12px; border-radius:8px; background:none; border:0;
+  color:var(--ink); font-size:15px; font-weight:400;
+}
+.rail-nav .nav-item svg{width:17px; height:17px; opacity:.9}
+.rail-nav .nav-item:hover{background:var(--active-bg)}
+.rail-nav .nav-item.is-on{background:var(--active-bg); font-weight:400; box-shadow:none}
+.rail-nav .nav-item .n{margin-left:auto; font-size:12px; color:var(--ink-3)}
+.rail-theme{margin-top:auto; display:flex; gap:2px; padding:3px; border:1px solid var(--hair); border-radius:8px; background:transparent}
+.rail-theme button{flex:1; height:24px; border:0; background:none; color:var(--ink-2); font:inherit; font-size:11.5px; border-radius:6px}
+.rail-theme button[aria-pressed="true"]{background:var(--active-bg); color:var(--ink)}
+.rail-user{
+  margin-top:12px; padding:14px 0 0; border-top:1px solid var(--hair); gap:10px;
+  display:flex; align-items:center; font-size:14px;
+}
+.rail-user .avatar{width:28px; height:28px; border-radius:50%; background:var(--active-bg); color:var(--ink); border:1px solid var(--hair); font-size:11px; font-weight:600}
+.rail-user .who b{font-weight:500; font-size:14px}
+.rail-user .who span{font-size:12px; color:var(--ink-2)}
+.rail-user .out{width:26px; height:26px; border:0; background:none; color:var(--ink-2); border-radius:6px}
+.rail-user .out:hover{background:var(--active-bg); color:var(--ink)}
+.rail-user .badge-sample{order:9}
+
+/* main panel */
+.main{
+  background:var(--panel-bg); border:1px solid var(--hair); border-radius:14px;
+  margin:8px 8px 8px 8px; padding:34px 40px 40px; min-height:calc(100vh - 16px);
+}
+.surface{max-width:none}
+
+/* ── home ──────────────────────────────────────────────── */
+.greet{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:24px; align-items:start; margin:4px 0 0}
+.greet h1,#home-h{
+  font-family:ui-serif,"New York",Georgia,"Times New Roman",serif;
+  font-size:clamp(34px, 3.35vw, 52px); line-height:1.06; letter-spacing:-.02em; font-weight:700; margin:0 0 12px; color:var(--ink);
+}
+.greet .lede{font-size:15px; color:var(--ink-2); max-width:46ch; margin:0}
+.greet-tools{display:flex; align-items:center; gap:10px; padding-top:10px}
+.greet-tools .search{
+  width:290px; height:40px; border-radius:10px; background:var(--field-bg); border:1px solid var(--hair);
+  color:var(--ink); font-size:15px; padding:0 14px;
+}
+.greet-tools .search::placeholder{color:var(--ink-3)}
+.btn.sq{
+  width:40px; height:40px; padding:0; border-radius:10px; background:var(--field-bg);
+  border:1px solid var(--hair); color:var(--ink); display:grid; place-items:center; box-shadow:none;
+}
+.btn.sq:hover{border-color:var(--ink-3)}
+.btn.sq svg{width:16px; height:16px}
+.section-title{font-size:14px; font-weight:600; letter-spacing:0; color:var(--ink); margin:48px 0 16px}
+
+.pinned{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; max-width:668px}
+.pin{
+  display:flex; flex-direction:column; gap:14px; padding:14px; height:128px; border-radius:12px;
+  background:var(--card-bg); border:1px solid var(--hair); box-shadow:none;
+}
+.pin{color:var(--ink)}
+.pin:hover{border-color:var(--ink-3)}
+.pin .tile{width:44px; height:44px; border-radius:10px; background:var(--active-bg); border:1px solid var(--hair); color:var(--ink)}
+.pin .tile svg{width:20px; height:20px}
+.pin .pin-txt{display:flex; flex-direction:column; gap:3px; min-width:0; margin-top:auto}
+.pin b{font-size:15px; font-weight:600; color:var(--ink); word-break:break-word}
+.pin .pin-txt span{font-size:13px; color:var(--ink-2)}
+
+.allkeys{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 24px; margin-top:2px}
+.allkey{height:58px; padding:0 8px 0 0; gap:14px; border-radius:8px; font-size:15px; color:var(--ink); background:none}
+.allkey:hover{background:var(--active-bg)}
+.allkey .tile{width:26px; height:26px; border-radius:7px; background:var(--active-bg); border:1px solid var(--hair); color:var(--ink-2)}
+.allkey .tile svg{width:15px; height:15px}
+.allkey .st{width:6px; height:6px; border-radius:50%; margin-left:6px; background:var(--dot-active)}
+.allkey .st.soon{background:var(--dot-soon)}
+.allkey .st.overdue{background:var(--dot-over)}
+.allkey .st.revoked,.allkey .st.retiring{background:var(--dot-revoked)}
+
+/* ── other surfaces: same neutral type ─────────────────── */
+.surface-head h1,#create-h,#reg-h,#pol-h,#set-h{
+  font-family:ui-serif,"New York",Georgia,serif; font-size:34px; line-height:1.1;
+  letter-spacing:-.02em; font-weight:700;
+}
+.eyebrow{font-size:10.5px; letter-spacing:.1em; color:var(--ink-3)}
+.card{background:var(--card-bg); border:1px solid var(--hair); border-radius:12px; box-shadow:none}
+.stat,.head-fact{border-color:var(--hair)}
+.btn{border-radius:8px; box-shadow:none; font-size:13.5px}
+.btn.primary{background:var(--ink); color:var(--panel-bg); border-color:var(--ink)}
+.btn.primary:hover{background:var(--ink)}
+.pill,.badge-sample{border-radius:6px; box-shadow:none}
+.badge-sample{background:var(--active-bg); color:var(--ink-2); border:1px solid var(--hair)}
+.input,.textarea{background:var(--field-bg); border-color:var(--hair); border-radius:9px}
+
+/* ── phone ─────────────────────────────────────────────── */
+@media (max-width:899px){
+  .app{display:block}
+  .rail{
+    display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; gap:8px 10px; height:auto;
+    padding:12px 16px 10px; position:sticky; top:0; z-index:30; background:var(--rail-bg);
+    border-bottom:1px solid var(--hair);
+  }
+  .rail .brand{flex:0 0 auto}
+  .rail .rail-search{margin-left:0; order:2}
+  .rail-nav{display:flex; flex-direction:row; flex:1 1 100%; gap:2px; order:3; margin:0 -2px; padding:0; overflow-x:auto; scrollbar-width:none}
+  .rail-nav::-webkit-scrollbar{display:none}
+  .rail-group{display:none}
+  .rail-nav .nav-item{height:32px; padding:0 11px; font-size:13.5px; flex:0 0 auto}
+  .rail-nav .nav-item .n{display:none}
+  .rail-theme,.rail-user{display:none}
+  .main{margin:0; border:0; border-radius:0; padding:22px 18px 32px; min-height:0}
+  .greet{grid-template-columns:1fr; gap:16px}
+  .greet h1,#home-h{font-size:32px}
+  .greet-tools{padding-top:0; gap:8px}
+  .greet-tools .search{flex:1; width:auto; min-width:0}
+  .section-title{margin:30px 0 12px}
+  .pinned{grid-template-columns:1fr; max-width:none; gap:10px}
+  .pin{height:auto; flex-direction:row; align-items:center; gap:14px}
+  .pin b{margin-top:0}
+  .pin .pin-txt{display:flex; flex-direction:column; gap:3px; min-width:0}
+  .allkeys{grid-template-columns:1fr; gap:0}
+  .allkey{height:52px}
+  .surface-head h1,#create-h,#reg-h,#pol-h,#set-h{font-size:26px}
+}
+.logrow{display:grid; grid-template-columns:88px 160px minmax(0,1fr) auto; gap:14px; align-items:baseline; padding:10px 0; border-bottom:1px solid var(--hair); font-size:13px; color:var(--ink-2)}
+.logrow .ev{color:var(--ink); font-weight:600; font-size:12.5px}
+.logrow .hash{color:var(--ink-3); font-size:11.5px}
+.log{display:flex; flex-direction:column; border-left:0; margin:0; padding:0 4px}
+.row-actions{display:flex; gap:8px; padding:14px 4px 4px}
+@media (max-width:899px){ .logrow{grid-template-columns:1fr auto; gap:4px 10px} .logrow .ts{order:3; grid-column:1/-1} }
+.log .logrow{display:grid; grid-template-columns:76px 150px minmax(0,1fr) 96px; gap:14px; align-items:baseline}
+.log .logrow .hash{text-align:right}
+@media (max-width:899px){ .log .logrow{grid-template-columns:1fr auto} .log .logrow .hash{display:none} }
+
+.log .logrow > .hash{grid-column:auto}

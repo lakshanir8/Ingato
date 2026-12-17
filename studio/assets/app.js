@@ -33,8 +33,7 @@ if (_tc) _tc.addEventListener('click', () => {
 /* ── surfaces ─────────────────────────────────────────────── */
 const TITLES = { home: 'Home', create: 'Create', registry: 'Register', log: 'Log', policy: 'Policy', settings: 'Settings' };
 function show(surface) {
-  const target = surface === 'log' ? 'registry' : surface;
-  $$('.surface').forEach(s => { s.hidden = s.id !== 'surface-' + target; });
+  $$('.surface').forEach(s => { s.hidden = s.id !== 'surface-' + surface; });
   $$('[data-surface]').forEach(b => b.classList.toggle('is-on', b.dataset.surface === surface));
   const tb = $('#tb-title'); if (tb) tb.textContent = TITLES[surface] || 'Ingato Studio';
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -401,6 +400,19 @@ function matches(k, now) {
   return f && s;
 }
 
+function renderLog() {
+  const list = $('#log-list'); if (!list) return;
+  const rows = [...REG.log].sort((a, b) => b.seq - a.seq);
+  list.innerHTML = rows.map(r => `
+    <div class="logrow"><span class="ev">${esc(r.event)}</span><span class="ts">${new Date(r.ts).toLocaleString()}</span><span>${esc(r.site || '')} ${r.fp ? '· ' + esc(r.fp) : ''} ${esc(r.note || '')}</span><span class="mono hash">${esc(String(r.hash || '').slice(0, 10))}</span></div>`).join('')
+    || '<p class="hint">No entries yet. Registering a fingerprint writes the first one.</p>';
+  const le = $('#lf-entries'), lh = $('#lf-head');
+  if (le) le.textContent = REG.log.length;
+  if (lh) lh.textContent = String(REG.head || '').slice(0, 6);
+  const ls = $('#log-source');
+  if (ls) ls.textContent = (REG.mode === 'sample' || !REG.keys.some(k => k.source === 'studio')) ? 'sample log' : 'local log (this browser)';
+}
+
 const KEY_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="5.4" cy="5.4" r="2.4"/><path d="M7.2 7.2 12.6 12.6M10.6 10.6l1.3-1.3M12 12l1.3-1.3"/></svg>';
 function renderHome(keys, counts, now) {
   const pin = $('#home-pinned'), all = $('#home-all');
@@ -414,7 +426,7 @@ function renderHome(keys, counts, now) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'pin';
     const st = status(k, now);
-    b.innerHTML = `<span class="tile">${KEY_ICON}</span><b>${esc(k.site)}</b><span>${st === 'active' ? 'active · rotate by ' + fmtDate(k.rotate_by) : st + ' · was due ' + fmtDate(k.rotate_by)}</span>`;
+    b.innerHTML = `<span class="tile">${KEY_ICON}</span><span class="pin-txt"><b>${esc(k.site)}</b><span>${st === 'active' ? 'rotate by ' + fmtDate(k.rotate_by) : st + ' · was due ' + fmtDate(k.rotate_by)}</span></span>`;
     b.addEventListener('click', () => { show('registry'); openDetail(k); });
     pin.append(b);
   }
@@ -466,6 +478,7 @@ function renderRegistry() {
     list.append(b);
   }
   renderHome(keys, counts, now);
+  renderLog();
   const sample = REG.mode === 'sample' || !REG.keys.some(k => k.source === 'studio');
   $('#registry-source').textContent = sample ? 'sample register' : 'local register (this browser)';
   $('#rail-sample').hidden = !sample;
@@ -571,6 +584,8 @@ async function verifyChain(quiet) {
 }
 
 $('#btn-verify').addEventListener('click', () => verifyChain(false));
+const _ex2 = $('#btn-export-2');
+if (_ex2) _ex2.addEventListener('click', () => $('#btn-export').click());
 $('#btn-export').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify({ keys: REG.keys, log: REG.log, head: REG.head }, null, 1)], { type: 'application/json' });
   const a = document.createElement('a');
