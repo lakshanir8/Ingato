@@ -1,7 +1,10 @@
-# Ingato Studio
+# Ingato+
 
 ## Shell (17 Dec, latest)
-
+Two products in one shell: **Token Studio** creates a Cloudflare API
+token from a plain-words need and shows the value once; **Ingato** keeps the register
+(fingerprint, site, rotate-by date, status from the clock, hash-chained log). The register never
+receives the token value — only `sha256(value)[0:8]` crosses over.
 The shell is its own thing now, built to the home-page reference Lakshan sent at 23:47 and corrected at 23:48: a 248px left rail with the mark and a search glyph, nav grouped under Account / Keys / Administration, the active row filled, and the PageGate identity chip pinned at the bottom with the appearance switch. Home is the register: a serif greeting, a one-line question, search plus Create token in the same band, Pinned (three most recent keys) and All keys as a grid. Register, Create, Policy and Settings keep the ledger layout.
 
 Identity is PageGate only. There is no sign-in screen in the studio; the middleware gate is the door, and the role shown in the rail comes from the session. Create, rotate and revoke carry `data-lock` badges (`owner` / `editor`) that name the role the gate requires. — combined shell (test build)
@@ -110,6 +113,9 @@ so. The moment `/api/cf/__ping` answers as a relay, the badge reads **Live relay
 calls Cloudflare through it. Minting registers the fingerprint and the rotate-by date; rotating from
 the register opens the studio with the site filled in and retires the old fingerprint after the
 overlap you choose.
+
+**Two security surfaces sit under Security in the sidebar.** Leak scanner and Decoy keys, both reachable from the More
+sheet on a phone. Neither is in the dock: the dock keeps its four slots.
 
 **Appearance is one icon beside the avatar.** Tap for light or dark, hold (or right-click, or
 Shift+F10) for the System / Light / Dark menu. System stays the default and stores nothing. The
@@ -305,6 +311,29 @@ account at a time. A wrong row is fixed in the register, where every write is in
 the relay cannot be reached without passing the gate. The role shown in the sidebar (`owner`) comes
 from the gate session. Create, rotate and revoke carry `data-lock` badges naming the role they
 require. Nothing here invents a login form.
+
+## Leak scanner and decoy keys (18 Dec)
+
+Two more surfaces, both local to the tab, both free to run.
+
+**Leak scanner.** Paste text or pick one file. It matches 29 key shapes and shows the rule, the line and an 8-character
+fingerprint; the value is never shown, stored or sent, and the scan runs in this page. Findings land in a list you can
+filter by open, resolved, decoy hits or all, search by rule, fingerprint or place, and mark resolved. A finding seen again
+in the same place is one row with a count. The card below the list explains the repository scan: the same rule set runs in
+GitHub Actions on every push and once a day, over the working tree and the full history, with a baseline so an old finding
+does not fail every run. That workflow cannot reach this page, so it writes `secret-scan-report.json` as an artifact and
+the page imports it: findings and decoy hits land in the same lists, with the commit as the place.
+
+**Decoy keys.** A decoy is a value in the reserved namespace `ingato_dcy_…` with a checksum: no provider issues or accepts
+that shape, so it can never authenticate anywhere. It is shown once, and the store keeps the fingerprint and never the
+value. Plant it where a real key would never be. Any scan that finds it raises an alert with the time, the place it was
+seen and the label. `Export decoys.json` writes the fingerprint list to commit as `.github/secret-scan/decoys.json`, which
+is what lets the workflow name a hit and know where the decoy belongs.
+
+The rules are in `assets/lib/scan.js`, shared with `scripts/scan.mjs` and the tests, so the page and CI cannot drift apart.
+The store (`assets/lib/leaks-store.js`) keeps findings, decoys and alerts in `localStorage`, or in memory when there is no
+storage. Neither page calls the engine: this build ships no register functions, so they keep their own record and say so.
+
 ## What is real in this build
 
 - The relay contract and its guards (origin, path allowlist, bearer shape).
@@ -431,6 +460,12 @@ assets/engine/alerts.js             channels, due keys, retries, caps, fingerpri
 assets/engine/import.js             CSV and JSON parse, per-row validation, preview, commit
 assets/engine/cf-scan.js            read-only token scan: one GET, name + expiry + fingerprint
 assets/engine/hash.js               sha256 and the 8-character fingerprint
+assets/leaks.js                     leak scanner and decoy key pages, wiring and demo routes
+assets/lib/scan.js                  the 29 rules, scanText/scanReport, fingerprints only
+assets/lib/decoy.js                 decoy value generator, checksum, verify
+assets/lib/leaks-store.js           findings, decoys and alerts in localStorage or memory
+assets/lib/watch.js                 a decoy hit becomes an alert with time, place and label
+assets/lib/fingerprint.js           sha256[0:8], the one hash all of it shares
 functions/_middleware.js            PageGate stub, fails closed
 functions/api/cf/[[path]].js        same-origin relay to api.cloudflare.com, allowlisted
 functions/api/alerts/[[path]].js    settings, one confirmed test, the cron run, the log

@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "note": "Fingerprints of Ingato decoys. Generate this file from the studio's Decoy keys page (Export decoys.json) and commit it: the scan then names a hit with its label, and a hit outside planted_in fails the run. Fingerprints only: a decoy value is never stored here or anywhere else.",
+  "decoys": []
+}

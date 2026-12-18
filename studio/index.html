@@ -30,8 +30,7 @@
   <header class="phone-bar">
     <a class="brand" href="#home" data-surface="home">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="15" height="15" aria-hidden="true"><circle cx="16" cy="16" r="5.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M16 3.5v7M16 21.5v7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
-      <span class="brand-name">Ingato<span>+</span></span>
-    </a>
+      <span class="brand-name">Ingato<span>+</span></span>    </a>
     <button class="avatar-btn" type="button" aria-label="Account menu">L</button>
   </header>
 
@@ -39,8 +38,7 @@
     <div class="side-top">
       <a class="brand" href="#home" data-surface="home">
         <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="15" height="15" aria-hidden="true"><circle cx="16" cy="16" r="5.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M16 3.5v7M16 21.5v7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
-        <span class="brand-name">Ingato<span>+</span></span>
-      </a>
+        <span class="brand-name">Ingato<span>+</span></span>      </a>
       <button class="icon-btn nav-search" type="button" aria-label="Search keys" data-goto="registry"><svg class="ic ic-18" aria-hidden="true"><use href="/assets/icons.svg#ic-search"/></svg></button>
     </div>
     <nav class="nav" id="rail-nav" aria-label="Sections">
@@ -53,6 +51,9 @@
       <button class="nav-item" data-surface="alerts"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-warn"/></svg><span>Alerts</span></button>
       <button class="nav-item" data-surface="import"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-arrow-right"/></svg><span>Import</span></button>
       <button class="nav-item" data-surface="policy"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-policy"/></svg><span>Policy</span></button>
+      <p class="nav-group">Security</p>
+      <button class="nav-item" data-surface="leaks"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-search"/></svg><span>Leak scanner</span><b class="n" id="nav-leaks">0</b></button>
+      <button class="nav-item" data-surface="decoys"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-lock"/></svg><span>Decoy keys</span><b class="n" id="nav-decoys">0</b></button>
       <p class="nav-group">Administration</p>
       <button class="nav-item" data-surface="groups"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-columns"/></svg><span>Groups</span></button>
       <button class="nav-item" data-surface="apis"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-tag"/></svg><span>APIs</span></button>
@@ -349,6 +350,146 @@
       </div>
     </section>
 
+    <!-- ─────────────── LEAK SCANNER ─────────────── -->
+    <section class="surface" id="surface-leaks" aria-labelledby="leak-h" hidden>
+      <div class="surface-head">
+        <div class="head-main">
+          <p class="eyebrow">Leak scanner</p>
+          <h1 id="leak-h" class="t-display-m">Where a key shows up.</h1>
+          <p class="lede">Paste text or pick one file. You get the rule, the line and an 8-character fingerprint. The value is never shown, stored or sent: the scan runs in this tab.</p>
+        </div>
+        <div class="head-facts">
+          <div class="head-fact"><b id="leak-open">0</b><span>open</span></div>
+          <div class="head-fact"><b id="leak-decoys">0</b><span>decoy hits</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Scan</h2><span class="hint" id="leak-rules">rules</span></div>
+        <label class="field">
+          <span class="field-label">Text</span>
+          <textarea id="leak-text" rows="6" spellcheck="false" placeholder="Paste a config, a log line, a .env file…"></textarea>
+          <span class="field-help">Up to 2 MB. Line numbers count from the first line of what you paste.</span>
+        </label>
+        <div class="row">
+          <button class="btn primary" id="leak-scan" type="button">Scan text</button>
+          <label class="btn ghost" for="leak-file">Scan a file…</label>
+          <input id="leak-file" type="file" hidden>
+          <button class="btn ghost" id="leak-clear" type="button">Clear</button>
+        </div>
+        <p class="hint" id="leak-note">Nothing leaves this page.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Findings</h2><span class="hint" id="leak-count">0 open</span></div>
+        <div class="filters">
+          <div class="seg" id="leak-seg" role="group" aria-label="Filter findings">
+            <button class="is-on" data-leak-filter="open" type="button">Open</button>
+            <button data-leak-filter="resolved" type="button">Resolved</button>
+            <button data-leak-filter="decoy" type="button">Decoy hits</button>
+            <button data-leak-filter="all" type="button">All</button>
+          </div>
+          <label class="search"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-search"/></svg><input id="leak-search" type="search" placeholder="Filter by rule, fingerprint or place" aria-label="Filter by rule, fingerprint or place"></label>
+        </div>
+        <div class="keylist" id="leak-list" role="list"></div>
+        <div class="empty" id="leak-empty" hidden>
+          <p class="empty-title">Nothing on file</p>
+          <p class="empty-body">A finding appears here when a scan matches one of the rules. It keeps the rule, the line, the place and the fingerprint, and nothing else.</p>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="leak-resolve-all" type="button">Mark all resolved</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>In your repo, on the free tier</h2><span class="hint">GitHub Actions</span></div>
+        <p class="body">The same rule set runs on every push and once a day at 03:17 UTC, over the working tree and the whole git history. A baseline file records what was already there, so an old finding does not fail every run: only a new one does.</p>
+        <dl class="facts">
+          <dt>Workflow</dt><dd class="t-mono">.github/workflows/secret-scan.yml</dd>
+          <dt>Rules</dt><dd class="t-mono">studio/assets/lib/rules.js</dd>
+          <dt>Baseline</dt><dd class="t-mono">.github/secret-scan/baseline.json</dd>
+          <dt>Decoys</dt><dd class="t-mono">.github/secret-scan/decoys.json</dd>
+          <dt>Refresh the baseline</dt><dd class="t-mono">node scripts/secret-scan.mjs --history --update-baseline</dd>
+        </dl>
+        <div class="row">
+          <label class="btn ghost" for="leak-import">Import a run report…</label>
+          <input id="leak-import" type="file" accept="application/json,.json" hidden>
+        </div>
+        <p class="hint">The workflow cannot reach this page, so it writes <span class="t-mono">secret-scan-report.json</span> and uploads it as an artifact. Download it from the run and import it here: findings and decoy hits land in the lists above, with the commit as the place.</p>
+      </div>
+    </section>
+
+    <!-- ─────────────── DECOY KEYS ─────────────── -->
+    <section class="surface" id="surface-decoys" aria-labelledby="decoy-h" hidden>
+      <div class="surface-head">
+        <div class="head-main">
+          <p class="eyebrow">Decoy keys</p>
+          <h1 id="decoy-h" class="t-display-m">A key that only ever proves a leak.</h1>
+          <p class="lede">A fingerprint cannot be judged by use, so a decoy is the only way this register can say a key was used by someone else. The value is never valid anywhere: plant it where a real key would never be, and any appearance of it in a scan is a use you did not make.</p>
+        </div>
+        <div class="head-facts">
+          <div class="head-fact"><b id="decoy-watching">0</b><span>watching</span></div>
+          <div class="head-fact"><b id="decoy-alerts">0</b><span>alerts</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Generate a decoy</h2><span class="hint">shown once</span></div>
+        <div class="grid-2">
+          <label class="field">
+            <span class="field-label">Label</span>
+            <input id="decoy-label" type="text" spellcheck="false" placeholder="billing canary">
+            <span class="field-help">How a hit is named in the alert. Name the place it guards.</span>
+          </label>
+          <label class="field">
+            <span class="field-label">Planted in</span>
+            <input id="decoy-planted" type="text" spellcheck="false" placeholder="acme-site/.env.staging">
+            <span class="field-help">Where you put it. Optional, and worth recording.</span>
+          </label>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="decoy-generate" type="button">Generate decoy</button>
+        </div>
+        <div id="decoy-out" hidden>
+          <div class="secret"><code id="decoy-value">—</code><button class="btn primary" id="decoy-copy" type="button">Copy</button></div>
+          <p class="warn">This is the only time the value is shown. Ingato keeps the fingerprint, never the value, so a lost decoy is replaced rather than recovered.</p>
+          <dl class="facts" id="decoy-facts"></dl>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Watching</h2><span class="hint">fingerprints only</span></div>
+        <div class="keylist" id="decoy-list" role="list"></div>
+        <div class="empty" id="decoy-empty" hidden>
+          <p class="empty-title">No decoy yet</p>
+          <p class="empty-body">Generate one and put it where a real key would never be: a staging env file, an old config, a shared doc. Nothing else in the register can tell you a key was used; a decoy can.</p>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="decoy-export" type="button">Export decoys.json</button>
+        </div>
+        <p class="hint">Commit that file as <span class="t-mono">.github/secret-scan/decoys.json</span>. The workflow reads it, so a decoy hit in your repository is named in the run summary instead of arriving as an anonymous finding.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Alerts</h2><span class="hint">a decoy was used</span></div>
+        <div class="keylist" id="alert-list" role="list"></div>
+        <div class="empty" id="alert-empty" hidden>
+          <p class="empty-title">No use seen</p>
+          <p class="empty-body">A hit appears here the moment a scan finds a watched decoy, with the time, the place and the label. Silence is the normal state; it is not proof the value is safe.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>What a decoy can and cannot do</h2></div>
+        <dl class="facts">
+          <dt>Never valid</dt><dd>The prefix <span class="t-mono">ingato_dcy_</span> is this product's own namespace and the four characters after the dot are a checksum. No provider issues or accepts a value in that shape, so a decoy cannot authenticate anywhere even by accident.</dd>
+          <dt>Where it is seen</dt><dd>The scanner is the sensor: the paste box, the file you pick, and the workflow in your repository. There is no server watching the internet for it.</dd>
+          <dt>What it proves</dt><dd>A decoy in a place you did not put it means the value was copied out of where it was planted. That is the one thing a fingerprint alone can never tell you.</dd>
+          <dt>Its cost</dt><dd>Anyone who reads a decoy can see it is one. That is the price of guaranteeing it is inert, and it is why a decoy guards a place, not an account.</dd>
+        </dl>
+      </div>
+    </section>
+
     <!-- ─────────────── ACTIVITY ─────────────── -->
     <section class="surface" id="surface-activity" aria-labelledby="act-h" hidden>
       <div class="surface-head">
@@ -503,8 +644,7 @@
           <dt>Owner</dt><dd id="role-owner">you, through PageGate</dd>
           <dt>Editor</dt><dd id="role-editor">roles are not built yet</dd>
           <dt>Viewer</dt><dd id="role-viewer">roles are not built yet</dd>
-          <dt>Rotation token</dt><dd id="role-rotation">roles are not built yet</dd>
-        </dl>
+          <dt>Rotation token</dt><dd id="role-rotation">roles are not built yet</dd>        </dl>
         <details class="more"><summary>Details</summary>
           <p>Today the gate is the only thing deciding who may create, rotate and revoke, and a key carries no role of its own. When roles land: an editor may create and register, a viewer may read the register and the log, and a rotation token may rotate one site and nothing else. The control appears here then and writes to the register.</p>
         </details>
@@ -680,8 +820,9 @@
     <button class="dock-row" data-surface="activity"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-activity"/></svg><span class="dock-row-l">Activity</span><span class="dock-row-d">your actions</span></button>
     <button class="dock-row" data-surface="log"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-log"/></svg><span class="dock-row-l">Audit log</span><span class="dock-row-d">hash chain</span></button>
     <button class="dock-row" data-surface="policy"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-policy"/></svg><span class="dock-row-l">Policy</span><span class="dock-row-d">rules</span></button>
-    <button class="dock-row" data-surface="settings"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-settings"/></svg><span class="dock-row-l">Configuration</span><span class="dock-row-d">gate, register, look</span></button>
-  </div>
+    <button class="dock-row" data-surface="leaks"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-search"/></svg><span class="dock-row-l">Leak scanner</span><span class="dock-row-d">scan text or a file</span></button>
+    <button class="dock-row" data-surface="decoys"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-lock"/></svg><span class="dock-row-l">Decoy keys</span><span class="dock-row-d">catch a use</span></button>
+    <button class="dock-row" data-surface="settings"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-settings"/></svg><span class="dock-row-l">Configuration</span><span class="dock-row-d">gate, register, look</span></button>  </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
@@ -690,4 +831,5 @@
 <script src="/assets/settings.js"></script>
 <script type="module" src="/assets/alerts-ui.js"></script>
 <script type="module" src="/assets/import-ui.js"></script></body>
-</html>
+<script type="module" src="/assets/leaks.js"></script>
+</body></html>

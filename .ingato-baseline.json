@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "tool": "ingato-scan",
+  "generated": "2026-12-18T17:35:30.167Z",
+  "note": "Findings that were already in this repository when the scan was adopted. The scan fails only on a finding whose rule, fingerprint and file are not listed here. Fingerprints only: no value is stored, and none can be recovered from one.",
+  "findings": [
+    {
+      "rule": "assigned-secret",
+      "fp": "7edbc4e9",
+      "file": "test/studio.test.mjs",
+      "commit": "e27d89e08da0993e6a885bb3d43bac5ee6c9ce70"
+    },
+    {
+      "rule": "private-key-block",
+      "fp": "8bcac790",
+      "file": "test/features.test.mjs",
+      "commit": "06f88627a5e13d8c65857f7f38c898df2c3376cc"
+    },
+    {
+      "rule": "bearer-token",
+      "fp": "59b650c4",
+      "file": "test/roles.test.mjs",
+      "commit": "a75a96c5ca2f9860150150162cf2ddf8cd27b78e"
+    }
+  ]
+}

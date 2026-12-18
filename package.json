@@ -12,7 +12,10 @@
     "start": "node server/server.mjs",
     "test": "node --test --test-concurrency=1 test/*.test.mjs rotation-runner/test/*.test.mjs",
     "test:all": "./dev/test-all.sh",
-    "test:runner": "node --test --test-concurrency=1 rotation-runner/test/*.test.mjs"
+    "test:runner": "node --test --test-concurrency=1 rotation-runner/test/*.test.mjs",
+    "scan": "node scripts/scan.mjs",
+    "scan:history": "node scripts/scan.mjs --history",
+    "scan:baseline": "node scripts/scan.mjs --history --update-baseline"
   },
   "dependencies": {},
   "optionalDependencies": {

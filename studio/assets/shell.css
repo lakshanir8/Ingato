@@ -23,6 +23,11 @@ body{
   --fill-selected:rgba(0,0,0,.12);
   --fill-muted:rgba(0,0,0,.06);
   --fill-row-hover:rgba(0,0,0,.04);
+  /* Accent: Royal Blue on Paper, Cornflower on Canvas. Not in the token file, which carries no
+     accent step at all; declared here so no token value is overridden. Green is not used in this
+     product, so a "positive" state reads in the accent instead. */
+  --accent:#2B4BFF;
+  --accent-soft:color-mix(in oklab, #2B4BFF 10%, transparent);
   --side-shadow:inset 0 0 0 1px rgba(255,255,255,.5), 0 16px 40px -16px rgba(0,0,0,.2);
   --dock-shadow:0 16px 40px -16px rgba(0,0,0,.28);
 }
@@ -31,6 +36,8 @@ html[data-theme="dark"]{
   --fill-selected:rgba(255,255,255,.12);
   --fill-muted:rgba(255,255,255,.06);
   --fill-row-hover:rgba(255,255,255,.04);
+  --accent:#9DB4FF;
+  --accent-soft:color-mix(in oklab, #9DB4FF 16%, transparent);
   --side-shadow:inset 0 0 0 1px rgba(255,255,255,.08), 0 16px 40px -16px #000;
   --dock-shadow:0 16px 40px -16px #000;
 }
@@ -40,6 +47,8 @@ html[data-theme="dark"]{
     --fill-selected:rgba(255,255,255,.12);
     --fill-muted:rgba(255,255,255,.06);
     --fill-row-hover:rgba(255,255,255,.04);
+    --accent:#9DB4FF;
+    --accent-soft:color-mix(in oklab, #9DB4FF 16%, transparent);
     --side-shadow:inset 0 0 0 1px rgba(255,255,255,.08), 0 16px 40px -16px #000;
     --dock-shadow:0 16px 40px -16px #000;
   }
@@ -193,7 +202,8 @@ html[data-theme="dark"]{
 .chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;
   font-size:var(--text-micro);font-weight:500;letter-spacing:var(--text-micro--letter-spacing);white-space:nowrap}
 .chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.chip-ok{background:var(--success-soft);color:var(--success-fg)}
+.chip-ok{background:var(--accent-soft);color:var(--accent)}
+.chip-accent{background:var(--accent-soft);color:var(--accent)}
 .chip-warn{background:var(--warning-soft);color:var(--warning-fg)}
 .chip-danger{background:var(--danger-soft);color:var(--danger-fg)}
 .chip-quiet{background:var(--surface-sunken);color:var(--fg-muted)}
@@ -387,7 +397,7 @@ html[data-theme="dark"]{
   opacity:0;pointer-events:none;transition:opacity var(--dur-base) var(--ease-out),transform var(--dur-base) var(--ease-out);
 }
 .toast.is-on{opacity:1;transform:translate(-50%,0)}
-.toast .ic{width:18px;height:18px;color:var(--success-fg)}
+.toast .ic{width:18px;height:18px;color:var(--accent)}
 
 /* ── sample-data label: sample, local and live stay distinct ─ */
 .badge-sample{
@@ -863,3 +873,7 @@ html{scroll-padding-top:12px}
 .alert-channel .field-row{align-items:center}
 #surface-alerts .row,#surface-import .row{align-items:center}
 #surface-alerts .row .btn,#surface-import .row .btn{width:auto}
+/* ── leak scanner and decoy keys (18 Dec) ──────────────────
+   A row of actions inside a list row: the list row already carries the card's padding, so the
+   action row must not add it again. */
+.key .row{padding:0;margin-top:10px}

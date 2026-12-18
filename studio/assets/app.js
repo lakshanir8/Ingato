@@ -36,10 +36,22 @@ if (_tc) _tc.addEventListener('click', () => {
 });
 
 /* ── surfaces ─────────────────────────────────────────────── */
+const TITLES = { home: 'My apps', account: 'My account', activity: 'Activity', create: 'Create', registry: 'Register', alerts: 'Alerts', import: 'Import', log: 'Audit log', policy: 'Policy', settings: 'Configuration', groups: 'Groups', apis: 'APIs', leaks: 'Leak scanner', decoys: 'Decoy keys' };
+/* The product name, in one place: the page title, the brand and the document title all read it here. */
+const PRODUCT = 'Ingato+';
 function show(surface) {
   const target = surface === 'log' ? 'registry' : surface;
   $$('.surface').forEach(s => { s.hidden = s.id !== 'surface-' + target; });
   $$('[data-surface]').forEach(b => b.classList.toggle('is-on', b.dataset.surface === surface));
+  const tb = $('#tb-title'); if (tb) tb.textContent = TITLES[surface] || PRODUCT;
+  document.title = surface === 'home' ? PRODUCT : (TITLES[surface] ? TITLES[surface] + ' · ' + PRODUCT : PRODUCT);
+  const dock = $('#dock');
+  if (dock) {
+    /* four slots: Home, Create, Register, More — everything else lives behind More */
+    const slot = { home: 0, create: 1, registry: 2, account: 3, activity: 3, log: 3, policy: 3, settings: 3, groups: 3, apis: 3, alerts: 3, import: 3, leaks: 3, decoys: 3 }[surface];
+    if (slot >= 0) dock.style.setProperty('--i', slot);
+    [...dock.querySelectorAll('.dock-item')].forEach((b, i) => b.classList.toggle('is-on', i === slot));
+  }
   window.scrollTo({ top: 0, behavior: 'instant' });
   history.replaceState(null, '', '#' + surface);
   if (typeof syncFade === 'function') setTimeout(syncFade, 0);
@@ -691,4 +703,8 @@ API.mode().then(m => {
 
 /* -- the two module surfaces (alerts, import) take four things from this file and nothing else, so
    neither of them can reach into the register directly: they ask the same API this shell uses. -- */
+window.IngatoApp = { esc, policy: POLICY, toast, day: DAY };
+
+/* -- the module surfaces (alerts, import, leaks) take four things from this file and nothing else,
+   so none of them reaches into the register directly: they ask the same API this shell uses. -- */
 window.IngatoApp = { esc, policy: POLICY, toast, day: DAY };
