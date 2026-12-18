@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 /* The Cloudflare account scan: read-only by construction, no value, no token id in the answer. */
 import test from 'node:test';
 import assert from 'node:assert/strict';

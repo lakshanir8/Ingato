@@ -1,0 +1,16 @@
+/* the tile's text stack: site, label, fingerprint. shell.css lays .app-txt out as a flex row
+   (its --icon-placement variable is for icon-beside-name), so this block overrides it here. */
+.app-head{display:flex;align-items:center;gap:10px;width:100%}
+.app-tile .app-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+/* the tile's three text lines: site, label, fingerprint. The fingerprint is never clipped, because a
+   clipped fingerprint is a wrong fingerprint. */
+.app-tile .app-txt b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-tile .app-label{display:block;font-size:var(--text-caption);color:var(--fg-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-tile .app-fp{display:block;font-family:var(--font-mono, ui-monospace, monospace);font-size:var(--text-caption);color:var(--fg-muted);white-space:normal;overflow-wrap:anywhere}
+.app-tile .tile-sub{margin-top:auto}
+
+/* one tile per row on a phone: two columns leave the text too narrow and a fingerprint that ends in an
+   ellipsis is a wrong fingerprint. The site name may still shorten; the fingerprint wraps instead. */
+@media (max-width:639px){
+  .app-grid{grid-template-columns:minmax(0,1fr)}
+}

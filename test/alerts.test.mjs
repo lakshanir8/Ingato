@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 /* Alerts that leave the page. These tests hold the promises the build makes:
    nothing sends by default, a switch without a destination stays off, an alert names a key by
    label and fingerprint only, retries back off, and one broken key cannot flood the inbox. */

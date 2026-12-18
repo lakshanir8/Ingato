@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 /* The CLI: baseline, full history, decoys and the "fingerprints only" rule, end to end in a throwaway git repository.
    Ported from test/scanner.test.mjs on the console branch and extended for decoys and per-commit history findings.
    Every sample key is built from pieces, so this file holds no real-looking key for the repository scan to trip on. */

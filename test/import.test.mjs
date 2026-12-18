@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 /* Import: a dry run that says exactly what will be created, duplicates found by fingerprint, and
    no key value anywhere — a file carrying one is refused whole. */
 import test from 'node:test';

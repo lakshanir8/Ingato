@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 import test, { describe, before, after } from 'node:test'; import assert from 'node:assert/strict';
 import { sqliteAdapter } from '../adapters/sqlite.mjs'; import * as C from '../functions/_lib/core.js'; import { onRequest } from '../functions/api/[[path]].js';
 const DAY = 864e5, H = 36e5, T0 = Date.parse('2026-12-06T00:00:00Z');

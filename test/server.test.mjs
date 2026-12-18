@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 import test, { describe } from 'node:test'; import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import { writeFileSync } from 'node:fs';
 import { createServer } from '../server/server.mjs';

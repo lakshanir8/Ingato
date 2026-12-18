@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 import test from 'node:test'; import assert from 'node:assert/strict';
 import http from 'node:http'; import { createHash, createHmac } from 'node:crypto'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import { readFileSync, writeFileSync } from 'node:fs';
 import { sqliteAdapter } from '../adapters/sqlite.mjs'; import * as C from '../functions/_lib/core.js'; import { createAnchorer } from '../server/anchor.mjs';

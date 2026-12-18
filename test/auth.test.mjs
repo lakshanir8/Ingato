@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 import test from 'node:test'; import assert from 'node:assert/strict'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import { readFileSync } from 'node:fs';
 import { hotp, totp, verifyTotp, b32encode, b32decode, newSecret, newRecoveryCodes, writeRecoveryFile, useRecoveryCode } from '../server/totp.mjs'; import { createServer } from '../server/server.mjs';
 const K = Buffer.from('12345678901234567890');

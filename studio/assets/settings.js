@@ -108,12 +108,12 @@
   }
 
   function setCardsEnabled(on, why) {
-    for (const id of ['save-name', 'save-layout', 'reset-layout', 'settings-add-app', 'save-policy']) {
+    for (const id of ['save-name', 'save-layout', 'reset-layout', 'settings-add-app']) {
       const b = document.getElementById(id);
       if (b) { b.disabled = !on; if (!on) b.title = why || ''; }
     }
     for (const el of uiInputs()) el.disabled = !on;
-    const ma = $('#set-max-age'); if (ma) ma.disabled = !on;
+    const ma = $('#policy-max'); if (ma) ma.setAttribute('aria-disabled', String(!on));
   }
 
   /* ── Studio: name and layout ───────────────────────────────────────────── */
@@ -253,35 +253,24 @@
   /* ── Policy: the one number that is a setting ──────────────────────────── */
   async function loadPolicy() {
     const state = $('#policy-state');
-    const input = $('#set-max-age');
+    const input = $('#policy-max');
     try {
       const j = await api('/api/registry/policy');
       const pol = j.policy || {};
-      if (input) input.value = pol.maxAgeDays == null ? '' : pol.maxAgeDays;
+      if (input) input.value = pol.maxAgeDays == null ? '—' : pol.maxAgeDays + ' days';
       if (state) state.textContent = 'from the register';
       const note = $('#policy-note');
       if (note) note.textContent = 'The number the register checks a new key against. 1 to 365 days. Due soon is ' + (pol.reminderDays == null ? 14 : pol.reminderDays) + ' days before the rotate-by date.';
     } catch (e) {
       if (state) state.textContent = 'register not answering';
-      if (input) input.disabled = true;
-      const save = $('#save-policy'); if (save) save.disabled = true;
+      if (input) input.value = '—';
       const note = $('#policy-note');
       if (note) note.textContent = 'The register is not answering, so the limit cannot be read or changed.';
     }
   }
 
-  const savePolicy = $('#save-policy');
-  if (savePolicy) savePolicy.addEventListener('click', async () => {
-    const n = Number(($('#set-max-age') || {}).value);
-    if (!Number.isFinite(n) || n < 1 || n > 365) return say('the limit is 1 to 365 days');
-    try {
-      const j = await api('/api/registry/policy', { method: 'POST', body: { maxAgeDays: Math.round(n) } });
-      const state = $('#policy-state'); if (state) state.textContent = 'from the register';
-      const note = $('#policy-note');
-      if (note && j && j.policy) note.textContent = 'The number the register checks a new key against. 1 to 365 days. Due soon is ' + j.policy.reminderDays + ' days before the rotate-by date.';
-      say('Maximum key age is now ' + (j && j.policy ? j.policy.maxAgeDays : Math.round(n)) + ' days');
-    } catch (e) { say(errText(e)); }
-  });
+  /* There is no save for the maximum key age: the policy is code. The number is read from
+     GET /api/registry/policy and shown, and an endpoint to change it is an open question. */
 
   /* ── Look: name and layout, opened from the launcher where it is seen ──── */
   const layoutBtn = $('#btn-layout');

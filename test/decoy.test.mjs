@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 /* Decoy keys: the value is inert by construction, the checksum catches a tampered copy, two decoys never collide, and the
    store that keeps the watch never keeps the value. */
 

@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 /* Recipe check: PageGate Auth's own Node proxy in front of this server (see docs/GATE.md).
    Runs only when PAGEGATE_DIR points at a checkout of the PageGate repo. Uses throwaway random codes made for this run. */
 import test from 'node:test'; import assert from 'node:assert/strict';

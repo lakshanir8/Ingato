@@ -610,10 +610,12 @@
 
       <div class="card" id="card-policy">
         <div class="card-head"><h2>Keys</h2><span class="hint" id="policy-state">checking</span></div>
+        <!-- The maximum key age is the policy's own number, read from the register. It is not a setting:
+             the policy is code, and the Save here used to post to a route that answers 404. -->
         <div class="ctl">
-          <label for="set-max-age">Maximum key age</label>
-          <input id="set-max-age" type="number" min="1" max="365" step="1">
-          <button class="btn primary" id="save-policy" type="button">Save</button>
+          <label for="policy-max">Maximum key age</label>
+          <input id="policy-max" type="text" readonly aria-readonly="true" tabindex="-1" value="—">
+          <span class="unit"></span>
         </div>
         <div class="ctl">
           <label for="set-alert">Warning goes to</label>

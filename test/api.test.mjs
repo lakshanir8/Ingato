@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 /* The HTTP layer, tested as the pages call it: a Request in, a Response out.
 
    These hold the gates that matter more than the happy path — a test send needs the phrase, a run
@@ -11,6 +12,9 @@ import { onRequest as importer } from '../studio/functions/api/import/[[path]].j
 import { onRequest as scan } from '../studio/functions/api/scan/[[path]].js';
 
 const ORIGIN = 'https://test-ingato.pages.dev';
+/* A port nothing listens on. The import handlers resolve the register by URL, so an empty env would
+   make them call the origin above - the live test host - and a test would write there. */
+const NO_REGISTER = { REGISTER_URL: 'http://127.0.0.1:9' };
 
 function fakeDb(rows = {}) {
   const calls = [];
@@ -104,7 +108,7 @@ test('without a database the handlers say so instead of pretending', async () =>
 });
 
 test('import preview answers what would happen and writes nothing', async () => {
-  const env = {};
+  const env = NO_REGISTER;
   const body = { text: 'site,label,rotate_by,fingerprint\napp.example.com,Deploy,2027-01-31,3f9a1c2d\n', format: 'csv' };
   const r = await importer({ request: req('/api/import/preview', { method: 'POST', body }), env, params: { path: ['preview'] } });
   const j = await r.json();
@@ -116,14 +120,14 @@ test('import preview answers what would happen and writes nothing', async () => 
 
 test('import commit refuses to write with no register', async () => {
   const body = { text: 'site,label,rotate_by,fingerprint\napp.example.com,Deploy,2027-01-31,3f9a1c2d\n' };
-  const r = await importer({ request: req('/api/import/commit', { method: 'POST', body }), env: {}, params: { path: ['commit'] } });
+  const r = await importer({ request: req('/api/import/commit', { method: 'POST', body }), env: NO_REGISTER, params: { path: ['commit'] } });
   assert.equal(r.status, 503);
   assert.match((await r.json()).error, /no register/);
 });
 
 test('import commit refuses a file with a value column before it touches the register', async () => {
   const body = { text: 'site,label,rotate_by,fingerprint,value\napp.example.com,Deploy,2027-01-31,3f9a1c2d,secret\n' };
-  const r = await importer({ request: req('/api/import/commit', { method: 'POST', body }), env: {}, params: { path: ['commit'] } });
+  const r = await importer({ request: req('/api/import/commit', { method: 'POST', body }), env: NO_REGISTER, params: { path: ['commit'] } });
   assert.equal(r.status, 422);
   assert.match((await r.json()).error, /nothing was written/);
 });

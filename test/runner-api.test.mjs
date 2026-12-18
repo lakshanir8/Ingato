@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 /* The rotation runner's four paths on the register: a rotation-only bearer token, no Origin, and no authority
    anywhere else in the API. Plus the self-hosted server letting that one path past the login form. */
 import test, { before, after } from 'node:test'; import assert from 'node:assert/strict';
