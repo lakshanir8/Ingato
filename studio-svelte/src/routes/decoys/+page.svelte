@@ -131,3 +131,9 @@
     <button class="btn ghost" type="button" on:click={exportJson}>Export decoys.json</button>
   </div>
 </div>
+
+<style>
+  /* a date that ends in an ellipsis reads as a whole date and is not one. The detail line wraps
+     instead, so the label, the fingerprint, the place and the time are all readable at phone width. */
+  :global(.row .who span){ white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+</style>
