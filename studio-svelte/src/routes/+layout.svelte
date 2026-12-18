@@ -89,6 +89,15 @@
         <a class="nav-item" class:is-on={isOn(id, here)} href={NAV[id].href}>
           <svg class="ic" aria-hidden="true"><use href={'/assets/icons.svg#' + NAV[id].icon} /></svg><span>{NAV[id].label}</span>
         </a>
+        {#if id === 'registry'}
+          <p class="nav-group">Security</p>
+          <a class="nav-item" class:is-on={here === '/leaks'} href="/leaks">
+            <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-search" /></svg><span>Leak scanner</span>
+          </a>
+          <a class="nav-item" class:is-on={here === '/decoys'} href="/decoys">
+            <svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-lock" /></svg><span>Decoy keys</span>
+          </a>
+        {/if}
       {/each}
     </nav>
     <div class="side-foot">
