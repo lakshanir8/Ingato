@@ -152,7 +152,9 @@ export async function revoke(db, now, b) {
 async function revokeNow(db, now, b, fp) {
   const ov = overlap(b.overlap_hours ?? 0);
   const k = await db.prepare('SELECT * FROM pgk_keys WHERE fp=?').bind(fp).first(); if (!k) throw new Err(404, 'Unknown fingerprint');
-  if (status(k, now) === 'revoked') throw new Err(409, 'Already revoked');
+  /* A key the clock has already stopped can still be marked as stopped: the rotation runner records that the provider
+     object is gone once the overlap has run out. A key that was explicitly revoked before is refused. */
+  if (k.revoked_at != null && k.revoked_at <= now) throw new Err(409, 'Already revoked');
   const at = now + ov * HOUR;
   await db.prepare('UPDATE pgk_keys SET revoked_at=?, retire_at=? WHERE fp=?').bind(at, ov && k.retire_at != null ? Math.min(k.retire_at, at) : at, fp).run(); /* stop time always shows the real stop */
   await append(db, now, 'revoke', fp, k.site, ov ? 'overlap ' + ov + 'h' : 'immediate'); return { fp, stops_at: at };
@@ -191,6 +193,31 @@ export async function exportLog(db, fmt) {
   const rows = (await db.prepare('SELECT seq,ts,event,fp,site,note,prev,hash FROM pgk_log ORDER BY seq').all()).results, chain = await verifyChain(db);
   if (fmt === 'csv') return { type: 'text/csv', body: 'seq,ts,event,fp,site,note,prev,hash\n' + rows.map(r => [r.seq, new Date(r.ts).toISOString(), r.event, r.fp, r.site, '"' + r.note.replace(/"/g, '""') + '"', r.prev, r.hash].join(',')).join('\n') + '\n' };
   return { type: 'application/json', body: JSON.stringify({ chain, rows }, null, 1) };
+}
+/* ---- The rotation runner's surface (see rotation-runner/).
+   The runner holds the provider credential and the key values; Ingato only ever receives an 8-hex fingerprint.
+   The runner authenticates with one bearer token whose SHA-256 is the only form stored here, and that token opens
+   four paths and nothing else: schedule, rotate, ping, revoke. It cannot register a new site, read the log, export
+   it, seed or anchor. Everything else in this API keeps its own rules. */
+export const RUNNER_PATHS = ['schedule', 'rotate', 'ping', 'revoke'];
+/* Constant time: every byte is compared, whatever the input, so a wrong token cannot be found by timing. */
+export async function runnerTokenOk(env, header) {
+  const stored = String((env && env.PGK_ROTATION_TOKEN_SHA256) || '').trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(stored)) return false; /* not configured: nobody gets in */
+  const m = /^Bearer\s+(\S{20,})$/.exec(String(header || ''));
+  if (!m) return false;
+  const got = await hex(m[1]);
+  let diff = 0;
+  for (let i = 0; i < 64; i++) diff |= stored.charCodeAt(i) ^ got.charCodeAt(i);
+  return diff === 0;
+}
+/* What a runner needs to plan: every key that is not finished, its status from the clock, and the stop time of a
+   retiring one. Fingerprints, sites and dates only, the same three things the page shows. */
+export async function runnerSchedule(db, now) {
+  const rows = (await db.prepare('SELECT * FROM pgk_keys ORDER BY site, created_at DESC').all()).results;
+  const keys = rows.map(k => ({ site: k.site, fp: k.fp, status: status(k, now), rotate_by: k.rotate_by, stops_at: k.retire_at == null ? null : k.retire_at, revoked_at: k.revoked_at == null ? null : k.revoked_at, replaced_by: k.replaced_by || null }))
+    .filter(k => k.revoked_at == null); /* a key the runner has already finished with leaves the schedule */
+  return { ok: true, now, policy: POLICY, keys };
 }
 /* Demo data only. Fake fingerprints, fake sites. Replaces everything. */
 export async function seed(db, now) {

@@ -4,6 +4,14 @@ All notable changes are listed here. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+- `rotation-runner/`: a free-tier Cloudflare Worker on a cron trigger that rotates a site's provider key on schedule. It holds one provider credential in its own secret store, mints the replacement with the old token's policies, sends the register only the new 8-character fingerprint, verifies the key at the provider, and deletes the old token after the overlap. Cloudflare account API tokens first; GitHub App installation tokens as the second provider. No database, no KV, no Durable Object.
+- The register's four runner paths (`/api/runner/schedule`, `rotate`, `ping`, `revoke`) behind a rotation-only bearer token whose SHA-256 is the only form stored (`PGK_ROTATION_TOKEN_SHA256`). They open nothing else in the API, and `/api/runner/` is the one path the PageGate stub leaves ungated because a server cannot hold a gate session.
+- `ARCHITECTURE.md`, `README.md`, `docs/ROADMAP.md` and `docs/COMPARISON.md` say what the runner does and what is still unproven.
+
+### Changed
+- `revoke` now records the stop for a key the clock has already stopped (its rotate-by overlap has run out) instead of answering `409 already revoked`. A key that was revoked before is still refused. This is what lets the runner retire a key for good; without it the row would stay in the schedule for ever.
+
 ## [0.1.0] - 2026-12-06
 First source drop. Preview, fake data only.
 

@@ -11,6 +11,6 @@ fi
 [ -z "$PGK_TEST_PG" ] && unset PGK_TEST_PG; [ -z "$PGK_TEST_MYSQL" ] && unset PGK_TEST_MYSQL
 echo "databases under test: sqlite ${PGK_TEST_PG:+postgres }${PGK_TEST_MYSQL:+mysql}"
 # One test file at a time: the files share one Postgres and one MySQL database and each file resets its tables.
-node --test --test-concurrency=1 test/*.test.mjs; rc=$?
+node --test --test-concurrency=1 test/*.test.mjs rotation-runner/test/*.test.mjs; rc=$?
 [ "$STARTED" = 1 ] && ./dev/servers.sh stop
 exit $rc
