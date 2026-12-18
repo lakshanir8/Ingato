@@ -36,7 +36,7 @@ if (_tc) _tc.addEventListener('click', () => {
 });
 
 /* ── surfaces ─────────────────────────────────────────────── */
-const TITLES = { home: 'My apps', account: 'My account', activity: 'Activity', create: 'Create', registry: 'Register', log: 'Audit log', policy: 'Policy', settings: 'Configuration', groups: 'Groups', apis: 'APIs' };
+const TITLES = { home: 'My apps', account: 'My account', activity: 'Activity', create: 'Create', registry: 'Register', alerts: 'Alerts', import: 'Import', log: 'Audit log', policy: 'Policy', settings: 'Configuration', groups: 'Groups', apis: 'APIs' };
 function show(surface) {
   $$('.surface').forEach(s => { s.hidden = s.id !== 'surface-' + surface; });
   $$('[data-surface]').forEach(b => b.classList.toggle('is-on', b.dataset.surface === surface));
@@ -44,7 +44,7 @@ function show(surface) {
   const dock = $('#dock');
   if (dock) {
     /* four slots: Home, Create, Register, More — Log, Policy and Settings live behind More */
-    const slot = { home: 0, create: 1, registry: 2, account: 3, activity: 3, log: 3, policy: 3, settings: 3, groups: 3, apis: 3 }[surface];
+    const slot = { home: 0, create: 1, registry: 2, alerts: 3, import: 3, account: 3, activity: 3, log: 3, policy: 3, settings: 3, groups: 3, apis: 3 }[surface];
     if (slot >= 0) dock.style.setProperty('--i', slot);
     [...dock.querySelectorAll('.dock-item')].forEach((b, i) => b.classList.toggle('is-on', i === slot));
   }
@@ -964,3 +964,15 @@ async function boot() {
   startReconcile();
 }
 boot();
+
+/* -- the two newer surfaces are modules; this is the only door they need --
+   Alerts and Import read the register, add a key through the same path the Create screen uses, and
+   ask for a repaint after a write. Nothing else of this file is exposed. */
+window.IngatoApp = {
+  get keys() { return REG.keys || []; },
+  get live() { return LIVE.on; },
+  get policy() { return REG.policy || POLICY; },
+  register: (payload) => API.register(payload),
+  refresh: () => refresh(),
+  toast, esc, day: DAY,
+};

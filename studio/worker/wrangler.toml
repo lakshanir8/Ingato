@@ -1,0 +1,14 @@
+# The alerts clock. A Pages project cannot run on a schedule; a Worker can, and the free plan
+# includes cron triggers. This Worker only calls the site's own run endpoint.
+name = "ingato-alerts"
+main = "alerts-cron.mjs"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+# The deployment the register and the alert settings live on. A branch deploy is fine.
+SITE_URL = "https://test-ingato.pages.dev"
+
+# ALERTS_CRON_SECRET is a secret, not a var:  npx wrangler secret put ALERTS_CRON_SECRET

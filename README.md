@@ -23,8 +23,12 @@ the site and the rotate-by date. The register never receives the value; `sha256(
 crosses over.
 
 This is a UI build: the register runs on sample data in the browser, nothing is wired to the
-engine, and it is not deployed to production. See `studio/README.md` and
-`studio/REQUIREMENTS.md`.
+engine, and it is not deployed to production. Two of the five gaps found against the comparable
+products are built on this branch: **Alerts**, which leaves the page through a webhook, email or
+a chat webhook, and **Import**, which fills an empty register from a CSV or JSON file or a
+read-only Cloudflare account scan. Both are documented in `studio/README.md`, with the flow, the
+free-tier setup and a table of every error message and its fix. See `studio/REQUIREMENTS.md` for
+the brief.
 
 ## Why
 Leaked and forgotten keys cause most key incidents. Most tools that fix this also hold your keys, which makes them a target. Ingato holds only an 8-character fingerprint per key, so a stolen database gives an attacker nothing to use.
@@ -43,6 +47,8 @@ Leaked and forgotten keys cause most key incidents. Most tools that fix this als
 | Roles | One owner | Self-hosted |
 | Login | Password plus authenticator code or recovery code | Self-hosted, see Limits |
 | Reminders | Shown 14 days ahead on the Keys tab | Nothing is sent |
+| Alerts that leave the page | Webhook, email and a chat webhook you supply, each off until it has a destination; retries with backoff; a daily cap and a 20-hour gap per key; the message names the key by label and fingerprint only | Built on the studio branch (`feat/alerts-import`), off by default, nothing sends until the operator arms it |
+| Import | CSV or JSON with a dry-run preview, duplicates found by fingerprint, a read-only Cloudflare token scan that fills an empty register | Built on the studio branch (`feat/alerts-import`) |
 | UI | Light and dark, works at phone width | Smoke-tested locally |
 
 ## Quick start
@@ -67,6 +73,7 @@ npm test          # SQLite, no setup
 npm run test:all  # also Postgres and MySQL (local throwaway servers, or CI service containers)
 ```
 Measured on 2026-12-06 in GitHub Actions (run 47662379301 on main): 73 tests, 72 pass, 0 fail, 1 skipped on SQLite, PostgreSQL 17 and MySQL 8.4. The skipped test is the PageGate proxy recipe (runs when `PAGEGATE_DIR` is set). Test files run one at a time because they share a database, see [CONTRIBUTING](CONTRIBUTING.md).
+On `feat/alerts-import` (2026-12-18, measured locally on SQLite): 88 tests, 87 pass, 0 fail, 1 skipped. 51 of them are new and cover alerts, import, the read-only scan and the endpoints behind them; they need no database, no network and no browser, so they run in the same `npm test`.
 The GitHub Actions workflow is in `.github/workflows/ci.yml`; the badge shows its current state.
 
 ## Compared with others
