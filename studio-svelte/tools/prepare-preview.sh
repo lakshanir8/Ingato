@@ -17,4 +17,13 @@ cp -a build/. preview/
 rm -rf preview/assets && cp -a ../studio/assets preview/assets
 cp -a ../studio/functions preview/functions
 rm -f preview/functions/_middleware.js
-echo "preview tree ready"
+# A deploy tree must never carry demo data: six seeded rows in a live register read as real.
+# The seed lives in the local D1, so a tree is clean if it holds no database state and no seed markers.
+DEMO='a1b2c3d4|11223344|55667788|0f9e8d7c|99887766|aabbccdd'
+if find preview \( -name '*.sqlite' -o -name '*.sqlite3' -o -name '.wrangler' -o -name 'state' \) | grep . ; then
+  echo "refusing: database state in the tree (demo rows would ship as real)"; exit 1
+fi
+if grep -rIl -E "$DEMO" preview --include='*.json' --include='*.sql' --include='*.csv' --include='*.sqlite' 2>/dev/null | grep . ; then
+  echo "refusing: demo seed values in the tree"; exit 1
+fi
+echo "preview tree ready (no stub, no .wrangler, no demo data)"

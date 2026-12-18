@@ -7,9 +7,10 @@
   /* the monogram names the site, not the word "demo": skip a leading demo/test/staging part and take
      the first letter of the two most meaningful parts, so six sites do not all read the same */
   const mono = (site) => {
-    const parts = String(site || '?').split('.').filter(p => !/^(demo|test|staging|www|app|dev)$/i.test(p));
-    const base = parts.length ? parts : String(site || '?').split('.');
-    return base.slice(0, 2).map(p => p[0]).join('').toUpperCase() || '?';
+    const parts = String(site || '?').split(/[.\-]/).filter(p => p && !/^(demo|test|staging|www|app|dev|example|com|net|io)$/i.test(p));
+    const base = parts.length ? parts : String(site || '?').split(/[.\-]/);
+    const letters = base.slice(0, 2).map(p => p[0]).join('').toUpperCase();
+    return (letters.length === 1 ? base[0].slice(0, 2).toUpperCase() : letters) || '?';
   };
 </script>
 
