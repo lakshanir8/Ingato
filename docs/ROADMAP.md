@@ -28,3 +28,20 @@ Each item here is something that is not built or not proven. They are the issues
   number is shown as a value read from the register. Making it editable is a decision, not a bug fix: it
   needs a stored row, a write endpoint with the same gate and origin rules as every other write, and a
   change to the sentence on the Policy page. Not built until the owner asks for it.
+
+## The gate stub shipped to the test host, 19 Dec 2026
+
+What happened: the change that removed the dead Maximum key age control was deployed to the test host
+from a tree assembled by hand. The tree carried `functions/_middleware.js`, the PageGate stub, and only
+the copy at the root was stripped. The deploy therefore shipped the stub, and every route on the test
+host answered the gate JSON instead of the app for about a minute, until the stub was removed from the
+tree and the site redeployed.
+
+What fixed it: `tools/deploy-test.sh`. It copies `studio/` into a throwaway tree, removes the gate stub
+by name, then refuses - exits non-zero, deploys nothing - if a `_middleware.js`, a `_worker.js`, a
+`.wrangler` directory or demo seed data in a data file is still in the tree. After the upload it checks
+the host itself: `/auth/health` must answer the app's HTML, and `/api/registry/mode` must answer JSON.
+A deploy that cannot pass those two checks is not reported as live.
+
+The rule it enforces, stated once: a test page is ungated because the stub is not in the tree, never
+because a flag turns the gate off. There is no bypass flag inside the stub, and there will not be one.

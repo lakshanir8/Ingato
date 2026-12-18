@@ -113,7 +113,6 @@
       if (b) { b.disabled = !on; if (!on) b.title = why || ''; }
     }
     for (const el of uiInputs()) el.disabled = !on;
-    const ma = $('#policy-max'); if (ma) ma.setAttribute('aria-disabled', String(!on));
   }
 
   /* ── Studio: name and layout ───────────────────────────────────────────── */
@@ -257,13 +256,13 @@
     try {
       const j = await api('/api/registry/policy');
       const pol = j.policy || {};
-      if (input) input.value = pol.maxAgeDays == null ? '—' : pol.maxAgeDays + ' days';
+      if (input) input.textContent = pol.maxAgeDays == null ? '—' : pol.maxAgeDays + ' days';
       if (state) state.textContent = 'from the register';
       const note = $('#policy-note');
       if (note) note.textContent = 'The number the register checks a new key against. 1 to 365 days. Due soon is ' + (pol.reminderDays == null ? 14 : pol.reminderDays) + ' days before the rotate-by date.';
     } catch (e) {
       if (state) state.textContent = 'register not answering';
-      if (input) input.value = '—';
+      if (input) input.textContent = '—';
       const note = $('#policy-note');
       if (note) note.textContent = 'The register is not answering, so the limit cannot be read or changed.';
     }

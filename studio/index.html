@@ -610,13 +610,11 @@
 
       <div class="card" id="card-policy">
         <div class="card-head"><h2>Keys</h2><span class="hint" id="policy-state">checking</span></div>
-        <!-- The maximum key age is the policy's own number, read from the register. It is not a setting:
-             the policy is code, and the Save here used to post to a route that answers 404. -->
-        <div class="ctl">
-          <label for="policy-max">Maximum key age</label>
-          <input id="policy-max" type="text" readonly aria-readonly="true" tabindex="-1" value="—">
-          <span class="unit"></span>
-        </div>
+        <!-- The maximum key age is the policy's own number, read from the register. It is a value, not a
+             control: the policy is code, and a box here would invite a click that cannot do anything. -->
+        <dl class="facts">
+          <dt>Maximum key age</dt><dd id="policy-max">—</dd>
+        </dl>
         <div class="ctl">
           <label for="set-alert">Warning goes to</label>
           <input id="set-alert" type="text" placeholder="not connected" disabled aria-disabled="true" aria-describedby="alert-note">
