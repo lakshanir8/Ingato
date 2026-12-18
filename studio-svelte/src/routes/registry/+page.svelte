@@ -1,9 +1,10 @@
 <script>
+  import ListRow from '$lib/ListRow.svelte';
   /* Slice 3: the register itself. Rows are the register's keys, in the register's order of concern:
      overdue first, then due soon, then the rest. Nothing is computed here that the register did not say
      except the status, which is the same rule the register applies, evaluated against the same clock. */
   import { onMount } from 'svelte';
-  import { getState } from '$lib/api.js';
+  import { registerState } from '$lib/register.js';
   import { day, statusOf, STATUS_LABEL } from '$lib/format.js';
 
   let keys = [];
@@ -21,7 +22,7 @@
 
   onMount(async () => {
     try {
-      const s = await getState();
+      const s = await registerState();
       keys = (s && s.keys) || [];
       if (s && s.policy) policy = s.policy;
       if (s && s.now) now = s.now;
@@ -53,13 +54,9 @@
   {#if rows.length}
     <div class="rows">
       {#each rows as k (k.fp)}
-        <div class="row">
-          <div class="who">
-            <b>{k.site}</b>
-            <span>{k.label || 'no label'} · fp {k.fp} · rotates {day(k.rotate_by)}</span>
-          </div>
-          <span class="pill" data-state={k.s}>{STATUS_LABEL[k.s] || k.s}</span>
-        </div>
+        <ListRow title={k.site} detail={`${k.label || 'no label'} \u00b7 fp ${k.fp} \u00b7 rotates ${day(k.rotate_by)}`}>
+        <span class="pill" data-state={k.s}>{STATUS_LABEL[k.s] || k.s}</span>
+      </ListRow>
       {/each}
     </div>
   {:else}

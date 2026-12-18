@@ -1,8 +1,9 @@
 <script>
+  import PageHead from '$lib/PageHead.svelte';
   /* Slice 5b: Activity. The human view of the audit log: the same rows, newest first, filterable by
      what happened. Nothing is counted here that the log did not record. */
   import { onMount } from 'svelte';
-  import { getLog } from '$lib/api.js';
+  import { registerLog } from '$lib/register.js';
   import { when } from '$lib/format.js';
 
   let rows = [];
@@ -20,7 +21,7 @@
 
   onMount(async () => {
     try {
-      const j = await getLog(200);
+      const j = await registerLog();
       rows = (j && j.rows) || [];
       ok = true;
       source = rows.length === 1 ? '1 action' : rows.length + ' actions';
@@ -35,17 +36,12 @@
   <title>Activity · Ingato+</title>
 </svelte:head>
 
-<div class="surface-head">
-  <div class="head-main">
-    <p class="eyebrow">Activity</p>
-    <h1 class="t-display-m">What you did, in order.</h1>
-    <p class="lede">Every action you took, newest first. The audit log is the same events kept as a hash chain; this is the human view.</p>
-  </div>
-  <div class="head-facts">
+<PageHead eyebrow="Activity" title="What you did, in order." lede="Every action you took, newest first. The audit log is the same events kept as a hash chain; this is the human view.">
+  <div class="head-facts" slot="facts">
     <div class="head-fact"><b>{rows.length || '—'}</b><span>actions</span></div>
     <div class="head-fact"><b>{rows.length ? today : '—'}</b><span>today</span></div>
   </div>
-</div>
+</PageHead>
 
 <div class="card">
   <div class="card-head"><h2>Actions</h2><span class="card-note">{source}</span></div>

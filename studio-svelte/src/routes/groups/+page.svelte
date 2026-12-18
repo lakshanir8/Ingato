@@ -1,4 +1,5 @@
 <script>
+  import PageHead from '$lib/PageHead.svelte';
   /* Slice 4b: Groups. Not built, and the page says so rather than showing an empty table that looks
      like a broken one. The one control leads to the register, which is the whole picture today. */
 </script>
@@ -7,13 +8,7 @@
   <title>Groups · Ingato+</title>
 </svelte:head>
 
-<div class="surface-head">
-  <div class="head-main">
-    <p class="eyebrow">Groups</p>
-    <h1 class="t-display-m">Not built yet.</h1>
-    <p class="lede">A group is a set of people who share keys to the same sites. Nothing in this build needs one: every key belongs to one site and one operator.</p>
-  </div>
-</div>
+<PageHead eyebrow="Groups" title="Not built yet." lede="A group is a set of people who share keys to the same sites. Nothing in this build needs one: every key belongs to one site and one operator."></PageHead>
 
 <div class="card">
   <div class="empty">

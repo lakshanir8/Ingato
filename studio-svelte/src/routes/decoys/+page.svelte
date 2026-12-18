@@ -1,4 +1,6 @@
 <script>
+  import ListRow from '$lib/ListRow.svelte';
+  import PageHead from '$lib/PageHead.svelte';
   /* Slice 7b: decoy keys. The value is generated in this tab and shown once; the register keeps the
      fingerprint and nothing else. A decoy is the only way this register can say a key was used by
      someone else, because a fingerprint can be judged by date but not by use. */
@@ -62,17 +64,12 @@
   <title>Decoy keys · Ingato+</title>
 </svelte:head>
 
-<div class="surface-head">
-  <div class="head-main">
-    <p class="eyebrow">Decoy keys</p>
-    <h1 class="t-display-m">A key that only ever proves a leak.</h1>
-    <p class="lede">A fingerprint cannot be judged by use, so a decoy is the only way this register can say a key was used by someone else. The value is never valid anywhere: plant it where a real key would never be, and any appearance of it in a scan is a use you did not make.</p>
-  </div>
-  <div class="head-facts">
+<PageHead eyebrow="Decoy keys" title="A key that only ever proves a leak." lede="A fingerprint cannot be judged by use, so a decoy is the only way this register can say a key was used by someone else. The value is never valid anywhere: plant it where a real key would never be, and any appearance of it in a scan is a use you did not make.">
+  <div class="head-facts" slot="facts">
     <div class="head-fact"><b>{decoys.filter(d => d.state !== 'retired').length}</b><span>watching</span></div>
     <div class="head-fact"><b>0</b><span>alerts</span></div>
   </div>
-</div>
+</PageHead>
 
 <div class="card">
   <div class="card-head"><h2>Generate a decoy</h2><span class="hint">shown once</span></div>
@@ -108,17 +105,13 @@
   {#if decoys.length}
     <div class="rows">
       {#each decoys as d (d.id)}
-        <div class="row">
-          <div class="who">
-            <b>{d.label || 'decoy'}</b>
-            <span>fp {d.fp} · {d.site || 'place not recorded'} · {when(d.created)}</span>
-          </div>
-          {#if d.state === 'retired'}
+        <ListRow title={d.label || 'decoy'} detail={`fp ${d.fp} \u00b7 ${d.site || 'place not recorded'} \u00b7 ${when(d.created)}`}>
+        {#if d.state === 'retired'}
             <span class="pill" data-state="revoked">retired</span>
           {:else}
             <button class="btn ghost" type="button" on:click={() => retire(d.id)}>Retire</button>
           {/if}
-        </div>
+      </ListRow>
       {/each}
     </div>
   {:else}
@@ -131,9 +124,3 @@
     <button class="btn ghost" type="button" on:click={exportJson}>Export decoys.json</button>
   </div>
 </div>
-
-<style>
-  /* a date that ends in an ellipsis reads as a whole date and is not one. The detail line wraps
-     instead, so the label, the fingerprint, the place and the time are all readable at phone width. */
-  :global(.row .who span){ white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
-</style>

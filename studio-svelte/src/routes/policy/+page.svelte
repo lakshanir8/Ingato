@@ -1,4 +1,5 @@
 <script>
+  import PageHead from '$lib/PageHead.svelte';
   /* Slice 4a: Policy. The four numbers the register enforces, then the same rules as the register
      states them, read from GET /api/registry/policy. Nothing on this surface is a control: the policy
      is code, so there is nothing here to switch off. */
@@ -26,13 +27,7 @@
   <title>Policy · Ingato+</title>
 </svelte:head>
 
-<div class="surface-head">
-  <div class="head-main">
-    <p class="eyebrow">Policy</p>
-    <h1 class="t-display-m">The rules are the product.</h1>
-    <p class="lede">Ingato's policy is code, not a setting. Nothing here can be switched off from the interface.</p>
-  </div>
-</div>
+<PageHead eyebrow="Policy" title="The rules are the product." lede="Ingato's policy is code, not a setting. Nothing here can be switched off from the interface."></PageHead>
 
 <div class="card">
   <div class="grid-2">

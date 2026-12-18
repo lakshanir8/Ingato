@@ -1,4 +1,6 @@
 <script>
+  import ListRow from '$lib/ListRow.svelte';
+  import PageHead from '$lib/PageHead.svelte';
   /* Create: the handoff. Making a token is the token studio's job - it talks to Cloudflare through the
      relay, creates the token and shows the value once. This shell carries the register, which keeps the
      fingerprint and never the value. So this page says that plainly and points at the two real actions
@@ -9,31 +11,17 @@
   <title>Create · Ingato+</title>
 </svelte:head>
 
-<div class="surface-head">
-  <div class="head-main">
-    <p class="eyebrow">Create</p>
-    <h1 class="t-display-m">A token, made once, remembered by fingerprint.</h1>
-    <p class="lede">Making a token belongs to the token studio: it works out what a job needs, creates the token on your Cloudflare account and shows the value once. This shell keeps the register. The value is never stored here.</p>
-  </div>
-</div>
+<PageHead eyebrow="Create" title="A token, made once, remembered by fingerprint." lede="Making a token belongs to the token studio: it works out what a job needs, creates the token on your Cloudflare account and shows the value once. This shell keeps the register. The value is never stored here."></PageHead>
 
 <div class="card">
   <div class="card-head"><h2>Where this goes</h2><span class="hint">two paths</span></div>
   <div class="rows">
-    <div class="row">
-      <div class="who">
-        <b>Make a new token</b>
-        <span>The studio's four steps: connect with a bootstrap token, say what the job needs, review the permissions and the rotate-by date, then take the value once.</span>
-      </div>
-      <span class="pill" data-state="retiring">studio, not carried yet</span>
-    </div>
-    <div class="row">
-      <div class="who">
-        <b>Track a token you already made</b>
-        <span>Register its fingerprint, its site and its rotate-by date. The register keeps those and nothing else.</span>
-      </div>
-      <a class="btn ghost" href="/registry">Open the register</a>
-    </div>
+    <ListRow title="Make a new token" detail="The studio's four steps: connect with a bootstrap token, say what the job needs, review the permissions and the rotate-by date, then take the value once.">
+        <span class="pill" data-state="retiring">studio, not carried yet</span>
+      </ListRow>
+    <ListRow title="Track a token you already made" detail="Register its fingerprint, its site and its rotate-by date. The register keeps those and nothing else.">
+        <a class="btn ghost" href="/registry">Open the register</a>
+      </ListRow>
   </div>
 </div>
 

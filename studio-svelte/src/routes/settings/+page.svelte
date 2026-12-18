@@ -1,4 +1,6 @@
 <script>
+  import ListRow from '$lib/ListRow.svelte';
+  import PageHead from '$lib/PageHead.svelte';
   /* Slice 6: Configuration. What is wired, read from the register rather than typed into it.
      The maximum key age is a value, not a control: the policy is code, and the Policy page says so.
      The warning destination stays a disabled field with the honest line under it until alerts have
@@ -38,12 +40,7 @@
   <title>Configuration · Ingato+</title>
 </svelte:head>
 
-<div class="surface-head">
-  <div class="head-main">
-    <p class="eyebrow">Configuration</p>
-    <h1 class="t-display-m">The rules, and nothing else.</h1>
-  </div>
-</div>
+<PageHead eyebrow="Configuration" title="The rules, and nothing else."></PageHead>
 
 <div class="card">
   <div class="card-head"><h2>Keys</h2><span class="hint">{policyState}</span></div>
@@ -75,13 +72,9 @@
   {#if rows.length}
     <div class="rows">
       {#each rows as k (k.fp)}
-        <div class="row">
-          <div class="who">
-            <b>{k.site}</b>
-            <span>{k.label || 'no label'} · fp {k.fp} · rotates {day(k.rotate_by)}</span>
-          </div>
-          <span class="pill" data-state={k.s}>{STATUS_LABEL[k.s] || k.s}</span>
-        </div>
+        <ListRow title={k.site} detail={`${k.label || 'no label'} \u00b7 fp ${k.fp} \u00b7 rotates ${day(k.rotate_by)}`}>
+        <span class="pill" data-state={k.s}>{STATUS_LABEL[k.s] || k.s}</span>
+      </ListRow>
       {/each}
     </div>
   {:else}

@@ -1,4 +1,6 @@
 <script>
+  import ListRow from '$lib/ListRow.svelte';
+  import PageHead from '$lib/PageHead.svelte';
   /* Slice 7a: the leak scanner. The rules run in this tab, on the text or the file you give them, and
      only a fingerprint, a rule name, a line and a place ever reach the register. The value is never
      shown, stored or sent. */
@@ -92,17 +94,12 @@
   <title>Leak scanner · Ingato+</title>
 </svelte:head>
 
-<div class="surface-head">
-  <div class="head-main">
-    <p class="eyebrow">Leak scanner</p>
-    <h1 class="t-display-m">Where a key shows up.</h1>
-    <p class="lede">Paste text or pick one file. You get the rule, the line and an 8-character fingerprint. The value is never shown, stored or sent: the scan runs in this tab.</p>
-  </div>
-  <div class="head-facts">
+<PageHead eyebrow="Leak scanner" title="Where a key shows up." lede="Paste text or pick one file. You get the rule, the line and an 8-character fingerprint. The value is never shown, stored or sent: the scan runs in this tab.">
+  <div class="head-facts" slot="facts">
     <div class="head-fact"><b>{open}</b><span>open</span></div>
     <div class="head-fact"><b>{decoyHits}</b><span>decoy hits</span></div>
   </div>
-</div>
+</PageHead>
 
 <div class="card">
   <div class="card-head"><h2>Scan</h2><span class="hint">rules</span></div>
@@ -132,17 +129,13 @@
   {#if findings.length}
     <div class="rows">
       {#each findings as f (f.id)}
-        <div class="row">
-          <div class="who">
-            <b>{f.rule}</b>
-            <span>fp {f.fp} · {f.place || 'no place'}{f.line ? ' · line ' + f.line : ''} · {when(f.last_seen)}</span>
-          </div>
-          {#if f.state === 'open'}
+        <ListRow title={f.rule} detail={`fp ${f.fp} \u00b7 ${f.place || 'no place'}${f.line ? ' · line ' + f.line : ''} \u00b7 ${when(f.last_seen)}`}>
+        {#if f.state === 'open'}
             <button class="btn ghost" type="button" on:click={() => resolve(f.id)}>Mark resolved</button>
           {:else}
             <span class="pill" data-state={f.state}>{f.state}</span>
           {/if}
-        </div>
+      </ListRow>
       {/each}
     </div>
   {:else}

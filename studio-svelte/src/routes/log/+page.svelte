@@ -1,8 +1,10 @@
 <script>
+  import PageHead from '$lib/PageHead.svelte';
   /* Slice 5c: the audit log. Each entry hashes the one before it. This page reads the chain and shows
      the newest hash, and it can re-hash the whole log to prove the chain still holds. */
   import { onMount } from 'svelte';
-  import { getLog, verifyChain } from '$lib/api.js';
+  import { verifyChain } from '$lib/api.js';
+  import { registerLog } from '$lib/register.js';
   import { when } from '$lib/format.js';
 
   let rows = [];
@@ -27,7 +29,7 @@
 
   onMount(async () => {
     try {
-      const j = await getLog(200);
+      const j = await registerLog();
       rows = (j && j.rows) || [];
       ok = true;
       head = rows.length ? String(rows[0].hash || '').slice(0, 10) : '—';
@@ -43,17 +45,12 @@
   <title>Audit log · Ingato+</title>
 </svelte:head>
 
-<div class="surface-head">
-  <div class="head-main">
-    <p class="eyebrow">Ingato log</p>
-    <h1 class="t-display-m">Every change, in order.</h1>
-    <p class="lede">Each entry hashes the one before it. The register is append-only here: nothing is edited or deleted, so a broken chain means the file was touched outside this page.</p>
-  </div>
-  <div class="head-facts">
+<PageHead eyebrow="Ingato log" title="Every change, in order." lede="Each entry hashes the one before it. The register is append-only here: nothing is edited or deleted, so a broken chain means the file was touched outside this page.">
+  <div class="head-facts" slot="facts">
     <div class="head-fact"><b>{rows.length || '—'}</b><span>entries</span></div>
     <div class="head-fact"><b>{head}</b><span>head</span></div>
   </div>
-</div>
+</PageHead>
 
 <div class="card">
   <div class="card-head"><h2>Chain</h2><span class="card-note">{verdict || source}</span></div>
