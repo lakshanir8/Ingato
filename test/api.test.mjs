@@ -103,10 +103,18 @@ test('without a database the handlers say so instead of pretending', async () =>
   assert.match((await r.json()).error, /no database bound/);
 });
 
+/* These two say what the handlers do with no register behind them, so the register is stubbed
+   rather than reached: a test that needs the network is a test that fails on a train. */
+async function withNoRegister(fn) {
+  const real = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ ok: false, error: 'no register' }), { status: 404 });
+  try { return await fn(); } finally { globalThis.fetch = real; }
+}
+
 test('import preview answers what would happen and writes nothing', async () => {
   const env = {};
   const body = { text: 'site,label,rotate_by,fingerprint\napp.example.com,Deploy,2027-01-31,3f9a1c2d\n', format: 'csv' };
-  const r = await importer({ request: req('/api/import/preview', { method: 'POST', body }), env, params: { path: ['preview'] } });
+  const r = await withNoRegister(() => importer({ request: req('/api/import/preview', { method: 'POST', body }), env, params: { path: ['preview'] } }));
   const j = await r.json();
   assert.equal(r.status, 200);
   assert.equal(j.report.counts.create, 1);
@@ -116,14 +124,14 @@ test('import preview answers what would happen and writes nothing', async () => 
 
 test('import commit refuses to write with no register', async () => {
   const body = { text: 'site,label,rotate_by,fingerprint\napp.example.com,Deploy,2027-01-31,3f9a1c2d\n' };
-  const r = await importer({ request: req('/api/import/commit', { method: 'POST', body }), env: {}, params: { path: ['commit'] } });
+  const r = await withNoRegister(() => importer({ request: req('/api/import/commit', { method: 'POST', body }), env: {}, params: { path: ['commit'] } }));
   assert.equal(r.status, 503);
   assert.match((await r.json()).error, /no register/);
 });
 
 test('import commit refuses a file with a value column before it touches the register', async () => {
   const body = { text: 'site,label,rotate_by,fingerprint,value\napp.example.com,Deploy,2027-01-31,3f9a1c2d,secret\n' };
-  const r = await importer({ request: req('/api/import/commit', { method: 'POST', body }), env: {}, params: { path: ['commit'] } });
+  const r = await withNoRegister(() => importer({ request: req('/api/import/commit', { method: 'POST', body }), env: {}, params: { path: ['commit'] } }));
   assert.equal(r.status, 422);
   assert.match((await r.json()).error, /nothing was written/);
 });
