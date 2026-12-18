@@ -649,6 +649,40 @@
           <p>Today the gate is the only thing deciding who may create, rotate and revoke, and a key carries no role of its own. When roles land: an editor may create and register, a viewer may read the register and the log, and a rotation token may rotate one site and nothing else. The control appears here then and writes to the register.</p>
         </details>
       </div>
+
+      <!-- Layout and name: the look of the launcher, edited where it is seen. This block is moved
+           into the Layout dialog when it opens and is hidden on the page itself. -->
+      <div id="layout-tools" hidden>
+        <div class="card" id="card-name">
+          <div class="card-head"><h2>Name</h2><span class="hint" id="studio-state">checking</span></div>
+          <div class="ctl">
+            <label for="set-name">Product name</label>
+            <input id="set-name" type="text" maxlength="40" autocomplete="off">
+            <button class="btn primary" id="save-name" type="button">Save</button>
+          </div>
+          <p class="field-help" id="layout-note">Shows in the page title and the brand.</p>
+        </div>
+
+        <div class="card" id="card-layout">
+          <div class="card-head"><h2>Layout</h2><span class="hint">saved to the register</span></div>
+          <div class="ctl"><label for="set-tile-size">Tile size</label><input id="set-tile-size" type="number" min="28" max="96" step="1" data-ui="tile.size"><span class="unit">px</span></div>
+          <div class="ctl"><label for="set-tile-radius">Tile radius</label><input id="set-tile-radius" type="number" min="0" max="32" step="1" data-ui="tile.radius"><span class="unit">px</span></div>
+          <div class="ctl"><label for="set-tile-gap">Tile gap</label><input id="set-tile-gap" type="number" min="0" max="40" step="1" data-ui="tile.gap"><span class="unit">px</span></div>
+          <div class="ctl"><label for="set-icon-size">Icon size</label><input id="set-icon-size" type="number" min="12" max="48" step="1" data-ui="icon.size"><span class="unit">px</span></div>
+          <div class="ctl"><label for="set-icon-place">Icon placement</label>
+            <select id="set-icon-place"><option value="start">Before the name</option><option value="end">After the name</option><option value="top">Above the name</option></select><span class="unit"></span></div>
+          <div class="ctl"><label for="set-list-columns">List columns</label><input id="set-list-columns" type="number" min="1" max="8" step="1" data-ui="list.columns"><span class="unit"></span></div>
+          <div class="row">
+            <button class="btn primary" id="save-layout" type="button">Save layout</button>
+            <button class="btn ghost" id="reset-layout" type="button">Reset</button>
+          </div>
+        </div>
+
+        <div class="card" id="card-nav">
+          <div class="card-head"><h2>Nav order</h2><span class="hint">top to bottom</span></div>
+          <ol class="navlist" id="set-nav-order"></ol>
+        </div>
+      </div>
     </section>
 
 

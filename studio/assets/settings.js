@@ -69,6 +69,8 @@
   function fillUI(ui) {
     if (!ui) return;
     const name = $('#set-name'); if (name) name.value = ui.name || '';
+    const place = $('#set-icon-place');
+    if (place && ui.icon && ui.icon.placement) place.value = ui.icon.placement;
     const an = $('#about-name'); if (an) an.textContent = ui.name || 'Ingato+';
     for (const el of uiInputs()) {
       const v = getPath(ui, el.dataset.ui);
@@ -87,6 +89,9 @@
       if (!Number.isFinite(n)) continue;
       setPath(out, el.dataset.ui, n);
     }
+    /* the one control that is a word, not a number, and the API takes it by name */
+    const place = ($('#set-icon-place') || {}).value;
+    if (place) setPath(out, 'icon.placement', place);
     return out;
   }
 
