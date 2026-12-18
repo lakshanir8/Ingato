@@ -69,3 +69,35 @@ It talks to the register through four paths, `/api/runner/schedule`, `/api/runne
 
 ## Known limits
 See `docs/SECURITY.md` and `docs/ROADMAP.md`.
+
+## The studio (Cloudflare Pages)
+
+`studio/` is a static page plus Pages Functions. No build step, no framework, no Node on the host.
+
+```
+browser ── index.html + assets/*.js ──► /api/registry/*   the register: keys, log, findings, decoys
+                                     ──► /api/studio/*     the interface's own settings and site logos
+                                     ──► /api/cf/*         same-origin relay to api.cloudflare.com
+                                     ──► /api/alerts/*     channels, one confirmed test, the cron run
+                                     ──► /api/import/*     preview and commit
+                                     ──► /api/scan/*       one read-only GET to the token list
+```
+
+`studio/functions/_middleware.js` is the PageGate stub and sits in front of every path, `/api/*`
+included. It is present on production and deliberately absent from test builds.
+
+The register has one spelling: `/api/registry/*` for keys, log, findings and decoys, and `/api/studio/*`
+for the interface's own state. There is no alias layer.
+
+**Where state lives.** Keys, the log, findings, decoys and the layout are rows in D1 behind the register;
+the browser holds a copy only for first paint. With no `DB` binding the interface says the register is not
+answering and disables its controls, because a control that cannot write is not a control.
+
+**The two registers.** `functions/_lib/core.js` (repo root) is the self-hosted register behind
+`server/server.mjs`; `studio/functions/_lib/store.js` is the same rules for Pages with D1. They answer the
+same shapes; the studio talks to the second one.
+
+**Deploying.** Wrangler compiles `functions/` from the current working directory and writes
+`.wrangler/tmp/` into it. Deploy from a fresh copy of `studio/` with the stub removed for a test build, and
+throw the copy away afterwards, or the next deploy uploads the previous run's leftovers as assets. Verify
+with `/auth/health` (app HTML, not gate JSON) and `/api/registry/mode` (JSON, not HTML).
