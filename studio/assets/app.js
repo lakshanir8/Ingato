@@ -688,3 +688,7 @@ chainNow().then(() => renderRegistry());
 API.mode().then(m => {
   if (m.mode === 'ingato') $('#registry-source').textContent = 'live · ingato.pages.dev';
 });
+
+/* -- the two module surfaces (alerts, import) take four things from this file and nothing else, so
+   neither of them can reach into the register directly: they ask the same API this shell uses. -- */
+window.IngatoApp = { esc, policy: POLICY, toast, day: DAY };

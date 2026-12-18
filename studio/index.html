@@ -50,6 +50,8 @@
       <p class="nav-group">Keys</p>
       <button class="nav-item" data-surface="create"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-create"/></svg><span>Create</span></button>
       <button class="nav-item" data-surface="registry"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-key"/></svg><span>Register</span><b class="n" id="nav-count">0</b></button>
+      <button class="nav-item" data-surface="alerts"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-warn"/></svg><span>Alerts</span></button>
+      <button class="nav-item" data-surface="import"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-arrow-right"/></svg><span>Import</span></button>
       <button class="nav-item" data-surface="policy"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-policy"/></svg><span>Policy</span></button>
       <p class="nav-group">Administration</p>
       <button class="nav-item" data-surface="groups"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-columns"/></svg><span>Groups</span></button>
@@ -509,6 +511,155 @@
       </div>
     </section>
 
+
+    <!-- ─────────────── ALERTS ─────────────── -->
+    <section class="surface" id="surface-alerts" aria-labelledby="alerts-h" hidden>
+      <div class="surface-head">
+        <div class="head-main">
+          <p class="eyebrow">Alerts</p>
+          <h1 id="alerts-h" class="t-display-m">A warning that<br>leaves the page.</h1>
+          <p class="lede">The register only warns when you open it, so a key can go overdue unread. A channel here sends one message when a key is due or overdue. Every channel is off until it has a destination, and nothing is sent anywhere until you switch one on.</p>
+        </div>
+        <div class="head-facts"><span class="chip chip-quiet" id="alerts-state">all channels off</span></div>
+      </div>
+
+      <div class="banner" id="alerts-banner" hidden>
+        <span class="banner-dot" aria-hidden="true"></span>
+        <span class="banner-text" id="alerts-banner-text"></span>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Channels</h2><span class="hint" id="alerts-store">checking…</span></div>
+        <div class="alert-channel" data-channel="webhook">
+          <label class="field">
+            <span class="field-row"><span class="field-label">Webhook</span>
+              <input type="checkbox" class="tgl" id="ch-webhook" aria-label="Webhook on">
+            </span>
+            <input class="input" id="url-webhook" type="url" spellcheck="false" placeholder="https://hooks.example.com/ingato" aria-label="Webhook URL">
+            <span class="field-help">A POST with the key's label, its 8-character fingerprint, the rotate-by date and a plain sentence. Nothing else.</span>
+          </label>
+        </div>
+        <div class="alert-channel" data-channel="email">
+          <label class="field">
+            <span class="field-row"><span class="field-label">Email</span>
+              <input type="checkbox" class="tgl" id="ch-email" aria-label="Email on">
+            </span>
+            <input class="input" id="addr-email" type="email" spellcheck="false" placeholder="you@example.com" aria-label="Email address">
+            <span class="field-help">Sent through a provider's free tier (Resend or Brevo). The provider key is an environment secret on the deployment, never in this page or the database.</span>
+          </label>
+        </div>
+        <div class="alert-channel" data-channel="chat">
+          <label class="field">
+            <span class="field-row"><span class="field-label">Chat webhook</span>
+              <input type="checkbox" class="tgl" id="ch-chat" aria-label="Chat webhook on">
+            </span>
+            <input class="input" id="url-chat" type="url" spellcheck="false" placeholder="https://hooks.slack.com/services/…" aria-label="Chat webhook URL">
+            <span class="field-help">The incoming-webhook URL from Slack, Discord, Google Chat or Teams.</span>
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">Most alerts a day</span>
+          <input class="input" id="alert-cap" type="number" min="1" max="200" step="1" value="20" aria-label="Most alerts a day">
+          <span class="field-help">All channels together. A key that stays broken is reminded once, then waits out the gap, so a broken key cannot flood you.</span>
+        </label>
+        <div class="row">
+          <button class="btn primary" id="btn-save-alerts" type="button">Save channels</button>
+          <button class="btn ghost" id="btn-reload-alerts" type="button">Reload</button>
+        </div>
+        <p class="field-help" id="alerts-errors" hidden></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Send a test</h2><span class="hint">leaves the page</span></div>
+        <p class="body">A test is a real message to the destinations above. It is never sent on its own, and it needs your word each time.</p>
+        <label class="field">
+          <span class="field-label">Type <span class="mono">send test now</span> to confirm</span>
+          <input class="input" id="test-confirm" type="text" spellcheck="false" autocomplete="off" placeholder="send test now">
+        </label>
+        <div class="row"><button class="btn ghost" id="btn-test-alerts" type="button" disabled>Send one test</button></div>
+        <p class="field-help" id="test-result" hidden></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Deliveries</h2><span class="hint" id="alerts-log-state">last 50</span></div>
+        <div class="table" id="alerts-log" role="table" aria-label="Deliveries"></div>
+      </div>
+    </section>
+
+    <!-- ─────────────── IMPORT ─────────────── -->
+    <section class="surface" id="surface-import" aria-labelledby="import-h" hidden>
+      <div class="surface-head">
+        <div class="head-main">
+          <p class="eyebrow">Import</p>
+          <h1 id="import-h" class="t-display-m">Fill the register<br>in one step.</h1>
+          <p class="lede">A CSV or a JSON file goes in, a preview comes out, and nothing is written until you have read it. Duplicates are found by fingerprint, and a file carrying a key value is refused whole.</p>
+        </div>
+        <div class="head-facts"><span class="chip chip-quiet" id="import-state">nothing loaded</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>File</h2><span class="hint">CSV or JSON</span></div>
+        <div class="row">
+          <label class="btn ghost" for="import-file">Choose a file</label>
+          <input id="import-file" type="file" accept=".csv,.json,text/csv,application/json" hidden>
+          <button class="btn ghost" id="btn-import-template" type="button">Load a template</button>
+          <span class="hint" id="import-file-name">no file chosen</span>
+        </div>
+        <label class="field">
+          <span class="field-label">Or paste it</span>
+          <textarea id="import-text" rows="7" spellcheck="false" placeholder="site,label,rotate_by,fingerprint&#10;app.example.com,Pages deploy token,2027-01-31,3f9a1c2d"></textarea>
+        </label>
+        <div class="row">
+          <div class="seg" id="import-format" role="group" aria-label="Format">
+            <button class="is-on" data-format="auto" type="button">Auto</button>
+            <button data-format="csv" type="button">CSV</button>
+            <button data-format="json" type="button">JSON</button>
+          </div>
+          <button class="btn primary" id="btn-import-preview" type="button">Preview</button>
+        </div>
+      </div>
+
+      <div class="card" id="import-preview-card" hidden>
+        <div class="card-head"><h2>Preview</h2><span class="hint" id="import-summary"></span></div>
+        <p class="body" id="import-verdict"></p>
+        <div class="table" id="import-create" role="table" aria-label="Will be created"></div>
+        <div class="table" id="import-dupes" role="table" aria-label="Already there"></div>
+        <div class="table" id="import-errors" role="table" aria-label="Needs fixing"></div>
+        <div class="row"><button class="btn primary" id="btn-import-commit" type="button" disabled>Create</button></div>
+        <p class="field-help" id="import-commit-result" hidden></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Cloudflare account scan</h2><span class="hint">read-only</span></div>
+        <p class="body">Lists the account's API tokens and their expiry so an empty register fills in one step. It reads the token list once and keeps a name, an expiry and an 8-character fingerprint. It cannot create, rotate or revoke anything.</p>
+        <label class="field">
+          <span class="field-label">Account id</span>
+          <input class="input" id="scan-account" type="text" spellcheck="false" placeholder="031a915f0c89229cace77490743ba4d4">
+        </label>
+        <label class="field">
+          <span class="field-label">Token with API Tokens: Read</span>
+          <span class="field-row">
+            <input class="input" id="scan-token" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a read-only token">
+            <button class="btn ghost" id="scan-token-clear" type="button">Clear</button>
+          </span>
+          <span class="field-help">Used for one request and dropped. Not stored, not logged, not echoed back.</span>
+        </label>
+        <div class="row"><button class="btn primary" id="btn-scan" type="button">Scan the account</button></div>
+        <p class="field-help" id="scan-result" hidden></p>
+        <div class="table" id="scan-table" role="table" aria-label="Tokens"></div>
+        <div class="row"><button class="btn ghost" id="btn-scan-add" type="button" hidden>Add the missing ones</button></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>What import never does</h2><span class="hint">the rules</span></div>
+        <dl class="facts">
+          <dt>No value</dt><dd>A file with a column named value, secret, token, key or password is refused whole, with the column named.</dd>
+          <dt>No duplicate</dt><dd>A fingerprint already in the register is skipped, and so is a repeat inside the same file.</dd>
+          <dt>No silent write</dt><dd>Preview first. The write repeats the check on the server and writes only what the preview listed.</dd>
+          <dt>90 days</dt><dd>A rotate-by date past the policy limit is an error with the latest allowed date, not a quiet clamp.</dd>
+        </dl>
+      </div>
+    </section>
   </main>
 
   <nav class="dock" id="dock" aria-label="Sections">
@@ -523,6 +674,8 @@
   <div class="dock-sheet-panel" tabindex="-1">
     <button class="dock-row" data-surface="groups"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-columns"/></svg><span class="dock-row-l">Groups</span><span class="dock-row-d">not built yet</span></button>
     <button class="dock-row" data-surface="apis"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-tag"/></svg><span class="dock-row-l">APIs</span><span class="dock-row-d">not built yet</span></button>
+    <button class="dock-row" data-surface="alerts"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-warn"/></svg><span class="dock-row-l">Alerts</span><span class="dock-row-d">outside the page</span></button>
+    <button class="dock-row" data-surface="import"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-arrow-right"/></svg><span class="dock-row-l">Import</span><span class="dock-row-d">CSV, JSON, scan</span></button>
     <button class="dock-row" data-surface="account"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-user"/></svg><span class="dock-row-l">My account</span><span class="dock-row-d">profile</span></button>
     <button class="dock-row" data-surface="activity"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-activity"/></svg><span class="dock-row-l">Activity</span><span class="dock-row-d">your actions</span></button>
     <button class="dock-row" data-surface="log"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-log"/></svg><span class="dock-row-l">Audit log</span><span class="dock-row-d">hash chain</span></button>
@@ -535,5 +688,6 @@
 <script src="/assets/app.js"></script>
 <script src="/assets/apps.js"></script>
 <script src="/assets/settings.js"></script>
-</body>
+<script type="module" src="/assets/alerts-ui.js"></script>
+<script type="module" src="/assets/import-ui.js"></script></body>
 </html>
