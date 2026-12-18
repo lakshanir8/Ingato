@@ -1,0 +1,6 @@
+/* the tile's three text lines: site, label, fingerprint. The fingerprint is never clipped, because a
+   clipped fingerprint is a wrong fingerprint. */
+.app-tile .app-txt b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-tile .app-label{display:block;font-size:var(--text-caption);color:var(--fg-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-tile .app-fp{display:block;font-family:var(--font-mono, ui-monospace, monospace);font-size:var(--text-caption);color:var(--fg-muted);white-space:nowrap}
+.app-tile .tile-sub{margin-top:auto}

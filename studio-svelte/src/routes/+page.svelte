@@ -54,6 +54,7 @@
 <svelte:head>
   <link rel="stylesheet" href="/assets/tokens.css" />
   <link rel="stylesheet" href="/assets/shell.css" />
+  <link rel="stylesheet" href="/assets/app-tile.css" />
 </svelte:head>
 
 <div class="app">

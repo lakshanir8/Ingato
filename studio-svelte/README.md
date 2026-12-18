@@ -16,6 +16,21 @@ static output, `functions/`, the register routes, `/robots.txt` and `/_headers` 
 6. Settings
 7. leak scanner and decoy keys
 
+
+## Build notes (the things that fail silently)
+
+- `functions/api/scan/[[path]].js` imports `assets/engine/cf-scan.js`, so a deploy tree must carry
+  `assets/engine` as well as the css and icons. Without it the Functions build fails and the site answers
+  HTML where JSON belongs.
+- `functions/_middleware.js` is the PageGate stub. Production ships it; a test build must not, or the test
+  host is gated.
+- Wrangler compiles `functions/` from the **current directory** and writes `.wrangler/tmp/` into it. Run it
+  from inside a freshly assembled tree and throw the tree away afterwards, or the next deploy uploads the
+  previous run's leftovers as site assets.
+- `npm run build` wipes `build/`, so functions and `assets/` have to be put back after every build.
+  `tools/prepare-preview.sh` does all of the above and refuses to continue if a stub or `.wrangler` is in
+  the tree.
+
 **Building.** `npm install && npm run build` writes to `build/`. Copy `build/` over `studio/`'s static
 assets, keep `studio/functions/`, and deploy with the procedure in `docs/STUDIO.md` (fresh copy, no
 `.wrangler`, stub only on production).
