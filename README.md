@@ -112,6 +112,13 @@ Read from their repositories and docs, not run: TokenTimer, Keyflare, authcell, 
 - Own review only, no outside penetration test.
 - On Cloudflare, login stays with PageGate Auth.
 
+
+## Studio docs
+
+- `docs/STUDIO.md` — the studio's layout, the deploy rule that matters, the gate, and a recovery table.
+- `docs/SETUP.md` — setting up and recovering each feature: register, settings and layout, alerts, import,
+  leak scanner, decoy keys, rotation runner.
+
 ## Docs
 [ARCHITECTURE](ARCHITECTURE.md) · [CONTRIBUTING](CONTRIBUTING.md) · [SECURITY](SECURITY.md) · [CHANGELOG](CHANGELOG.md) · [ROADMAP](docs/ROADMAP.md) · [LEAKS](docs/LEAKS.md) · [GATE](docs/GATE.md) · [PHONE-TEST](docs/PHONE-TEST.md)
 
