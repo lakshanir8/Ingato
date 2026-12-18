@@ -177,8 +177,135 @@ What the rules do not settle, left alone: the cream's exact value (any warm whit
 
 ## Surfaces
 
-Home, Create, Register, Log, Policy, Settings. Register's status is computed from the clock on every
-read; the log is hash-chained and re-verified in the browser; Policy states the rules as code.
+Home, Create, Register, Alerts, Import, Log, Policy, Settings. Register's status is computed from the
+clock on every read; the log is hash-chained and re-verified in the browser; Policy states the rules
+as code. Alerts and Import are the two gaps that mattered most: a warning that leaves the page, and
+a way to fill an empty register.
+
+## Alerts that leave the page (Dec 18, later round)
+
+The register only warns when it is opened, so a key can go overdue unread. **Alerts** is the way out:
+a webhook, an email, and a chat webhook URL you supply. Every channel is off until it has a
+destination, and a switch with no destination is stored as off rather than trusted.
+
+**The flow.** `studio/worker/` is a cron Worker (free plan, every 15 minutes) that calls
+`POST /api/alerts/run` with the operator's secret. That handler reads the register, takes the keys
+that are overdue or inside the 14-day reminder window, and sends one message per key per armed
+channel. A message names the key by **label and 8-character fingerprint** and carries the rotate-by
+date and the days left. There is no value to leak: the register never held one.
+
+**Four gates, in order.**
+
+1. A channel sends only when it is switched on **and** has a destination. `validateSettings` turns a
+   destination-less switch back off and reports it, so no code path can send to nothing.
+2. `POST /api/alerts/test` needs the body to carry `"confirm":"send test now"`, every time. A test is
+   a real message, so it needs a real yes.
+3. `POST /api/alerts/run` needs `x-ingato-cron` equal to `ALERTS_CRON_SECRET` **and** `ALERTS_LIVE=1`.
+4. `runAlerts` refuses unless the caller passes `allowSend: true`, which only the run endpoint does.
+
+Nothing in this build sends a message on its own: there is no destination until you set one, no
+schedule until you deploy the Worker, and no armed deployment until you set `ALERTS_LIVE`.
+
+**Caps, gaps and retries.** 20 alerts a day across all channels (settable 1-200), one alert per key
+and kind inside a 20-hour gap, and three tries per send with 1s / 5s / 25s backoff. A retry happens
+on a network error, a 429 (honouring `Retry-After` up to 60s) and a 5xx. A 400 or a 401 is final:
+sending the same bad request again cannot fix a wrong URL or a rejected key. The gap is written once
+per key and kind, so a channel that is down does not become a loop on the next run.
+
+**Free tier.** D1 free (the settings, the log and the gap), Workers cron on the free plan, and email
+through a provider's free tier — Resend (3,000 a month, 100 a day) or Brevo (300 a day). Cloudflare
+Email Routing can receive mail but cannot send it, which is why email goes through a provider's HTTP
+API and not through the account.
+
+### Setting it up, free plan
+
+1. **Bind the database.** Pages project → Settings → Functions → D1 database bindings → add `DB`.
+   The three tables (`alert_settings`, `alert_log`, `alert_sent`) are created on first use.
+2. **Set the secrets and variables** on the Pages project:
+   `ALERTS_EMAIL_KEY` (the provider's API key, secret), `ALERTS_CRON_SECRET` (any long random
+   string, secret), `ALERTS_LIVE=1` (a plain variable, and the switch that arms the schedule).
+3. **Deploy the clock:** `cd studio/worker && npx wrangler deploy`, then
+   `npx wrangler secret put ALERTS_CRON_SECRET` with the same value, and set `SITE_URL` in
+   `wrangler.toml` to the deployment that holds the register.
+4. Open **Alerts**, set a destination, switch that channel on, save, then send one test by typing
+   `send test now`.
+
+### When something goes wrong
+
+Every refusal carries a sentence and, in the API answer, a `fix`. The ones you are likely to meet:
+
+| What you see | What it means | The fix |
+| --- | --- | --- |
+| `no database bound` (503) | the Pages project has no D1 binding called `DB` | add the binding, then reload |
+| `origin` (403) | the save did not come from this site's own page | save from the Alerts screen, not from a script |
+| `a webhook switch with no URL stays off` | you switched a channel on with no destination | paste the destination first, then switch it on |
+| `the webhook URL must be https` | the URL is `http://` | use the https address; an alert is not sent in the clear |
+| `that is not an email address` | the address has no `@` or no domain | one address, like `you@example.com` |
+| `not sent` (428) with `need` | the confirmation phrase was missing | type `send test now` and press the button again |
+| `no provider key in ALERTS_EMAIL_KEY` | email is armed but the deployment has no provider key | `wrangler pages secret put ALERTS_EMAIL_KEY` |
+| `cron secret` (403) | the Worker's header does not match `ALERTS_CRON_SECRET` | set the same value in both places |
+| `alerts are not armed on this deployment` (409) | `ALERTS_LIVE` is not `1` | set it when you want the schedule to send |
+| a delivery row with `HTTP 404` or `HTTP 401` | the destination refused the message | check the webhook URL or the provider key; the log keeps the attempt |
+| `settings are not valid` in a run | a channel was left half-configured | open Alerts, fix the channel, save |
+
+**Not built:** SMS, push notifications, a per-channel cap, or a digest. One shared cap, one message
+per key per channel, and a test send does not count against the cap.
+
+## Import (Dec 18, later round)
+
+A register with no import stays empty. **Import** takes a CSV or a JSON file, shows exactly what
+would be created, and writes nothing until you have read it.
+
+**The flow.** Paste the file or choose it (2 MB limit), pick Auto, CSV or JSON, and press **Preview**.
+The preview runs on the deployment when it is there and in this browser when it is not — the same
+engine either way, so the preview and the write cannot disagree. Press **Create N keys** to write.
+The commit endpoint re-runs the same preview on the server against the register as it is at that
+moment, so a key added in another tab between the two clicks is skipped rather than doubled.
+
+**What a row is.** `site`, `label`, `rotate_by` (YYYY-MM-DD or epoch milliseconds) and `fingerprint`
+(8 hex characters, or the full 64 and it is shortened). `note` is optional. JSON takes an array of
+objects, `{"keys":[...]}` or `{"register":{"keys":[...]}}`. CSV needs a header row; unused columns
+are ignored with a warning.
+
+**What import never does.**
+
+- **No value.** A file with a column named `value`, `secret`, `token`, `key`, `password` or
+  `plaintext` is refused **whole**, with the column named, because the register keeps fingerprints
+  and a file carrying values came from a secret store.
+- **No duplicate.** A fingerprint already in the register is skipped, and so is a repeat inside the
+  same file (the row says which line it repeats).
+- **No silent write.** Preview first; the write re-checks every fingerprint.
+- **No quiet clamp.** A rotate-by date past the 90-day policy is an error naming the latest allowed
+  date, not a shortened date.
+
+**The account scan** lists a Cloudflare account's API tokens and their expiry so an empty register
+fills in one step. Paste the account id and a token with **API Tokens: Read**; the endpoint issues
+exactly one `GET /accounts/{id}/tokens`, keeps the token's name, its expiry and the first 8
+characters of the sha256 of its token id, and drops the pasted token. `assertReadOnly` refuses any
+other method or path, so a scan cannot create, rotate or revoke anything. Cloudflare never returns a
+token's value in that list — the value exists only in the response that created it — so there is
+nothing to store even by accident. A token that never expires gets the 90-day policy as its
+rotate-by date, with a warning that says so.
+
+### When something goes wrong
+
+| What you see | What it means | The fix |
+| --- | --- | --- |
+| `the file has a column named "value"` | the file was exported from a secret store | remove that column, then preview again |
+| `no fingerprint` / `not hexadecimal` | the fingerprint column is empty or has letters past `f` | put the first 8 characters of the sha256 |
+| `a fingerprint is 8 characters, this is 12` | the column holds something else | 8 characters, or the whole 64 |
+| `no rotate-by date` | the cell is empty | write `YYYY-MM-DD` |
+| `that date has already passed` | the key is already overdue | rotate it first, or give the date it will be rotated by |
+| `that is more than 90 days away` | the date breaks the register's own rule | use a date before the one the error names |
+| `repeats line 4 in this file` | two rows share a fingerprint | keep one; the other is skipped, not an error |
+| `the file is empty` (422) | nothing was pasted | choose the file or paste its text |
+| `no register to write to` (503) | the preview worked but there is nowhere to write | deploy the register beside this build, or point `REGISTER_URL` at it |
+| `the token needs API Tokens: Read` (403) | the pasted token cannot list tokens | create one with that single permission |
+| `a Cloudflare account id is 32 hex characters` | the id is short or has the wrong characters | copy the 32-character id from the dashboard URL |
+| `This build has no deployment behind it` | the page is served without its functions | use the deployed branch; the browser copy still previews |
+
+**Not built:** an undo for an import, a per-row edit before writing, or a scan of more than one
+account at a time. A wrong row is fixed in the register, where every write is in the audit log.
 
 ## PageGate
 
@@ -195,6 +322,13 @@ require. Nothing here invents a login form.
   (90-day max age, 14-day reminder, 72-hour overlap), `status()` from the clock, one live key per
   site, hash-chained log with `prev`/`hash` and full re-verify.
 - The gate stub on every path.
+- The alert engine and its API: settings validation, the four send gates, retries with backoff, the
+  daily cap and the 20-hour gap. 24 tests cover them (16 engine, 8 endpoint).
+- The import engine and its API: CSV and JSON parsing, per-row errors with fixes, duplicate detection
+  by fingerprint, and the commit that re-checks at write time. 17 tests cover them.
+- The read-only scan: one GET, the expiry mapping, the never-expires and past-90-days warnings, and a
+  second scan finding the same fingerprints. 10 tests cover it (8 engine, 2 endpoint).
+- The clock: `studio/worker/`, a cron Worker with no keys and no logic of its own.
 
 ## Where the keys come from
 
@@ -306,8 +440,21 @@ assets/icons.svg                    32-symbol sprite, byte-for-byte from the lib
 assets/icons/NOTICE.md              licences, per-symbol provenance, unlabelled glyphs
 assets/fonts/                       DM Sans, Young Serif, JetBrains Mono (woff2, latin + latin-ext)
 assets/app.js                       flows, register rules, pill behaviour, theme, More sheet
+assets/alerts-ui.js                 the Alerts screen: channels, save, one confirmed test, log
+assets/import-ui.js                 the Import screen: preview, create, account scan
+assets/engine/alerts.js             channels, due keys, retries, caps, fingerprint-only payloads
+assets/engine/import.js             CSV and JSON parse, per-row validation, preview, commit
+assets/engine/cf-scan.js            read-only token scan: one GET, name + expiry + fingerprint
+assets/engine/hash.js               sha256 and the 8-character fingerprint
 functions/_middleware.js            PageGate stub, fails closed
 functions/api/cf/[[path]].js        same-origin relay to api.cloudflare.com, allowlisted
+functions/api/alerts/[[path]].js    settings, one confirmed test, the cron run, the log
+functions/api/import/[[path]].js    preview and commit, both from the same file text
+functions/api/scan/[[path]].js      one GET to the token list, nothing else
+functions/_lib/http.js              JSON answers, the origin check, the D1 store, register calls
+dev/alert-api.mjs                   both APIs on memory, so the pages can be driven without a deploy
+worker/alerts-cron.mjs              the free-tier clock: calls /api/alerts/run every 15 minutes
+worker/wrangler.toml                its cron trigger and SITE_URL
 functions/api/registry/[[path]].js  handoff: Studio -> Ingato, or an explicit "not wired"
 _headers                            CSP, no-store, frame-deny
 REQUIREMENTS.md                     the brief this build answers, and the open decisions
@@ -319,3 +466,8 @@ Serve the folder (`python3 -m http.server 8899`) and drive headless Chrome over 
 1440×960 and 390×844 with `?theme=light|dark` and `#home|create|registry|log|policy|settings`.
 The pill's mid-scroll proof needs a real scroll: step down past the fold, then step back up, so the
 hide-on-scroll listener sees both directions.
+
+To drive Alerts and Import against their real handlers without a deployment, run
+`node dev/alert-api.mjs` and open `http://127.0.0.1:8910/#alerts` or `#import`. The harness keeps
+the database in memory, answers every webhook with a 200 and fakes the Cloudflare token list; it
+writes nothing, sends nothing and forgets everything on exit. It is a dev tool, not deployed.
