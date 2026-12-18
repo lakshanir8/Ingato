@@ -9,3 +9,4 @@ export function statusOf(key, now = Date.now(), policy = { maxAgeDays: 90, remin
   return 'active';
 }
 export const STATUS_LABEL = { active: 'Active', due_soon: 'Due soon', overdue: 'Overdue', revoked: 'Revoked', retiring: 'Retiring' };
+export const when = (ms) => (ms ? new Date(Number(ms)).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—');
