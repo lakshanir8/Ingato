@@ -119,6 +119,9 @@ calls Cloudflare through it. Minting registers the fingerprint and the rotate-by
 the register opens the studio with the site filled in and retires the old fingerprint after the
 overlap you choose.
 
+**Two security surfaces sit under Security in the sidebar.** Leak scanner and Decoy keys, both reachable from the More
+sheet on a phone. Neither is in the dock: the dock keeps its four slots.
+
 **Appearance is one icon beside the avatar.** Tap for light or dark, hold (or right-click, or
 Shift+F10) for the System / Light / Dark menu. System stays the default and stores nothing. The
 segmented control survives on My account for anyone who prefers it, and the More sheet no longer
@@ -186,6 +189,28 @@ read; the log is hash-chained and re-verified in the browser; Policy states the 
 the relay cannot be reached without passing the gate. The role shown in the sidebar (`owner`) comes
 from the gate session. Create, rotate and revoke carry `data-lock` badges naming the role they
 require. Nothing here invents a login form.
+
+## Leak scanner and decoy keys (18 Dec)
+
+Two more surfaces, both local to the tab, both free to run.
+
+**Leak scanner.** Paste text or pick one file. It matches 29 key shapes and shows the rule, the line and an 8-character
+fingerprint; the value is never shown, stored or sent, and the scan runs in this page. Findings land in a list you can
+filter by open, resolved, decoy hits or all, search by rule, fingerprint or place, and mark resolved. A finding seen again
+in the same place is one row with a count. The card below the list explains the repository scan: the same rule set runs in
+GitHub Actions on every push and once a day, over the working tree and the full history, with a baseline so an old finding
+does not fail every run. That workflow cannot reach this page, so it writes `secret-scan-report.json` as an artifact and
+the page imports it: findings and decoy hits land in the same lists, with the commit as the place.
+
+**Decoy keys.** A decoy is a value in the reserved namespace `ingato_dcy_…` with a checksum: no provider issues or accepts
+that shape, so it can never authenticate anywhere. It is shown once, and the store keeps the fingerprint and never the
+value. Plant it where a real key would never be. Any scan that finds it raises an alert with the time, the place it was
+seen and the label. `Export decoys.json` writes the fingerprint list to commit as `.github/secret-scan/decoys.json`, which
+is what lets the workflow name a hit and know where the decoy belongs.
+
+The rules are in `assets/lib/scan.js`, shared with `scripts/scan.mjs` and the tests, so the page and CI cannot drift apart.
+The store (`assets/lib/leaks-store.js`) keeps findings, decoys and alerts in `localStorage`, or in memory when there is no
+storage. Neither page calls the engine: this build ships no register functions, so they keep their own record and say so.
 
 ## What is real in this build
 
@@ -306,6 +331,12 @@ assets/icons.svg                    32-symbol sprite, byte-for-byte from the lib
 assets/icons/NOTICE.md              licences, per-symbol provenance, unlabelled glyphs
 assets/fonts/                       DM Sans, Young Serif, JetBrains Mono (woff2, latin + latin-ext)
 assets/app.js                       flows, register rules, pill behaviour, theme, More sheet
+assets/leaks.js                     leak scanner and decoy key pages, wiring and demo routes
+assets/lib/scan.js                  the 29 rules, scanText/scanReport, fingerprints only
+assets/lib/decoy.js                 decoy value generator, checksum, verify
+assets/lib/leaks-store.js           findings, decoys and alerts in localStorage or memory
+assets/lib/watch.js                 a decoy hit becomes an alert with time, place and label
+assets/lib/fingerprint.js           sha256[0:8], the one hash all of it shares
 functions/_middleware.js            PageGate stub, fails closed
 functions/api/cf/[[path]].js        same-origin relay to api.cloudflare.com, allowlisted
 functions/api/registry/[[path]].js  handoff: Studio -> Ingato, or an explicit "not wired"

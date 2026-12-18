@@ -4,6 +4,21 @@ All notable changes are listed here. Format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+- **Leak scanner.** Paste text or pick one file in the studio: 29 key shapes, and every finding is the rule, the line and `sha256(value)[0:8]`. The value is never shown, stored or sent. Findings list with filter, search and mark-resolved.
+- **Repository scan on the free tier.** `.github/workflows/secret-scan.yml` runs `scripts/scan.mjs` on every push and daily over the working tree and the full history, with `.ingato-baseline.json` so an old finding does not fail every run. `--out` writes a report of fingerprints, importable into the studio page.
+- **Decoy keys.** A generator for values that are never valid anywhere (`ingato_dcy_…` with a checksum), a watch by fingerprint, and an alert with the time, the place it was seen and the label. The engine plants, lists and removes decoys, answers a decoy ping exactly like an unknown key, logs `decoy-tripped`, and sends it through the same webhook as an overdue key.
+- **Alerts for leaks and decoys.** `functions/_lib/alerts.js` (webhook, optional HMAC) with `leak-found` and `decoy-tripped` kinds, plus `GET /api/alerts` and `POST /api/alerts/run`.
+- `POST /api/leak/report` with a 10-minute flood guard, and `POST /api/decoy/add`, `POST /api/decoy/remove`, `GET /api/decoys`.
+- 96 new tests: `test/scan`, `test/scanner`, `test/decoy`, `test/leaks-store`, `test/decoys`.
+- Docs: [LEAKS](docs/LEAKS.md).
+
+### Brought across
+- The scanner, the CLI with `--history` and its baseline, the decoy table and endpoints, `decoy-tripped`, `leak/report`
+  and the alert sender come from the earlier console branch (`ui/console`, commits 06f8862 and 5b7bfd2). They were adapted
+  to this branch's core rather than copied: one rule set in `studio/assets/lib/scan.js`, history findings name their
+  commit and file, and decoys are understood by the CLI. See the PR description for the file-by-file split.
+
 ## [0.1.0] - 2026-12-06
 First source drop. Preview, fake data only.
 

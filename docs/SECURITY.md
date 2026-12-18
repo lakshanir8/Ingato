@@ -63,3 +63,33 @@ Server and test client on the same laptop-class box, 200 sites, 1,000 pings, 300
 | MySQL 8.4.9 | 221/s | 298/s | 33/s, 212/s |
 
 These are localhost numbers with no network and no TLS. They show no collapse and no lost rows, not what a public site would do. Cloudflare D1 was not load tested.
+
+## 9. Leak scanner and decoy keys
+
+**The scanner never holds a key.** `scanText()` matches, hashes and drops the text inside one function; findings carry
+`{ rule, line, fp, name, severity, decoy }` and no field is copied from the match. Tested: the serialized findings do not
+contain the value or a prefix of it (`test/scan.test.mjs`). The CLI prints the same fields, the report file holds the same
+fields, and the baseline holds rule + fingerprint + file. A report is safe to attach to a run.
+
+**Where the text goes.** Nowhere. The studio scans in the tab; `scripts/scan.mjs` reads files on the machine it runs on.
+The only network call either makes is optional: `--report URL` posts `{ fp, rule }` (no path, no value) to your own
+Ingato's `POST /api/leak/report`, which answers `matched:false` for a fingerprint it does not know.
+
+**Decoys are inert by construction.** The value lives in a reserved namespace (`ingato_dcy_` + 32 base32 characters + a
+4-character checksum over the payload). No provider issues or accepts that shape, so it cannot authenticate anywhere even
+by accident; the checksum lets the scanner tell our decoy from a random string with the same prefix. The trade-off is
+named in `docs/LEAKS.md`: a decoy is recognisable to someone who reads it, and that is the price of guaranteeing it is
+inert. A decoy is not a key and unlocks nothing, and its value is never stored: the studio keeps `sha256(value)[0:8]`.
+
+**A decoy ping is indistinguishable from an unknown key.** Same fields, same answer (`test/decoys.test.mjs`), so a thief
+learns nothing from the response while the owner gets a `decoy-tripped` log row and an alert. The trip is a noise event:
+capped at 30 rows a minute with the other ping noise, so a script cannot grow the log without limit.
+
+**Leak reports cannot flood the log.** One `leak-found` row per key per 10 minutes, whatever the caller sends.
+
+**The workflow.** `.github/workflows/secret-scan.yml` runs the same rules over the working tree and the full history with
+`contents: read`. It needs no secret, no npm install and no third-party action beyond checkout and the artifact upload.
+
+**What this does not protect.** A scanner cannot tell a live key from a dead one. A decoy proves a use only where
+something scans: the paste box, the file you pick, and the workflow in your repository. Nothing watches the internet for
+it. And a secret split across two lines, or inside an image or an archive, is not found.
