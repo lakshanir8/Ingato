@@ -6,6 +6,7 @@
 import { scanReport, LIMITS, RULES } from './lib/scan.js';
 import { generateDecoy } from './lib/decoy.js';
 import { createLeakStore } from './lib/leaks-store.js';
+import { createRegisterSync } from './lib/register-sync.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -16,6 +17,18 @@ const toast = (m) => { if (typeof window.toast === 'function') window.toast(m); 
 let storage = null;
 try { storage = window.localStorage; } catch { storage = null; }
 const store = createLeakStore({ storage });
+const sync = createRegisterSync();
+
+/* The register holds the record now; this tab holds a copy so the list can render before it answers.
+   If it does not answer, the page says so and keeps working locally rather than claiming a save. */
+let REGISTER = { ok: null, error: null };
+async function pullRegister() {
+  const r = await sync.pull();
+  REGISTER = r.ok ? { ok: true, error: null } : { ok: false, error: r.error };
+  if (r.ok) { store.hydrate({ findings: r.findings }); renderAll(); }
+  if (typeof paintSource === 'function') paintSource();
+}
+window.LeakRegister = { get state() { return REGISTER; }, pull: pullRegister };
 
 const ui = { filter: 'open', q: '' };
 const SEV_CHIP = { critical: 'chip-danger', high: 'chip-danger', medium: 'chip-warn', low: 'chip-quiet' };
@@ -129,6 +142,7 @@ async function runScan(text, where, source) {
   try {
     const res = await scanReport(text, { decoys: store.scanDecoys() });
     const r = store.addScan({ findings: res.findings, where, source });
+    sync.pushFindings(res.findings, where, source).then(x => { if (!x.ok) toast('register did not take the scan: ' + x.error); });
     renderAll();
     const bits = [];
     bits.push(res.findings.length ? `${res.findings.length} finding${res.findings.length === 1 ? '' : 's'}` : 'nothing found');
@@ -173,7 +187,7 @@ if (search) search.addEventListener('input', () => { ui.q = search.value; render
 const list = $('#leak-list');
 if (list) list.addEventListener('click', (e) => {
   const r = e.target.closest('[data-resolve]'), o = e.target.closest('[data-reopen]');
-  if (r) { store.resolve(r.dataset.resolve); renderAll(); toast('Marked resolved'); }
+  if (r) { store.resolve(r.dataset.resolve); sync.resolve(r.dataset.resolve); renderAll(); toast('Marked resolved'); }
   if (o) { store.reopen(o.dataset.reopen); renderAll(); toast('Reopened'); }
 });
 const resolveAll = $('#leak-resolve-all');
@@ -189,6 +203,7 @@ if (genBtn) genBtn.addEventListener('click', async () => {
   try {
     const d = await generateDecoy({ label });
     store.addDecoy({ ...d, planted_in: planted });
+    sync.addDecoy({ ...d, planted_in: planted });
     const out = $('#decoy-out');
     if (out) {
       out.hidden = false;
@@ -217,6 +232,7 @@ if (decoyList) decoyList.addEventListener('click', (e) => {
   const b = e.target.closest('[data-retire]');
   if (!b) return;
   store.retireDecoy(b.dataset.retire);
+  sync.retireDecoy(b.dataset.retire);
   renderAll();
   toast('Stopped watching. Past alerts stay.');
 });
@@ -296,3 +312,6 @@ renderAll();
     if (btn) btn.click();
   })();
 })();
+
+/* ask the register for the record once the page is built */
+pullRegister();

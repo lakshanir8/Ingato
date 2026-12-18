@@ -7,6 +7,7 @@ import * as S from '../../_lib/store.js';
 import { POLICY, POLICY_FACTS } from '../../_lib/policy.js';
 import { J, readJson, originOk, segments, nowOf } from '../../_lib/http.js';
 import { cfProvider } from '../../_lib/tokens.js';
+import * as L from '../../_lib/leaks.js';
 
 export async function onRequest({ request, env, params }) {
   const db = env && env.DB;
@@ -14,10 +15,13 @@ export async function onRequest({ request, env, params }) {
   const path = segments(params), method = request.method, now = nowOf(env), u = new URL(request.url);
   try {
     await S.init(db);
+    await L.initLeaks(db);
     if (method === 'GET') {
       if (path === 'mode') return J({ mode: 'ingato', store: 'studio', reachable: true, provider: cfProvider(env || {}).kind, now });
       if (path === 'state') return J(await S.state(db, now));
       if (path === 'policy') return J({ policy: POLICY, facts: POLICY_FACTS });
+      if (path === 'leaks') return J(await L.listFindings(db, Object.fromEntries(u.searchParams)));
+      if (path === 'decoys') return J(await L.listDecoys(db));
       if (path === 'log') return J(await S.logPage(db, { limit: u.searchParams.get('limit'), before: u.searchParams.get('before') }));
       if (path === 'log/verify') return J(await S.verifyChain(db));
       if (path === 'log/export') {
@@ -30,6 +34,11 @@ export async function onRequest({ request, env, params }) {
     if (method !== 'POST') return J({ ok: false, error: 'not found' }, 404);
     if (!originOk(request, u)) return J({ ok: false, error: 'same-origin only' }, 403);
     const body = await readJson(request);
+    /* findings and decoys: fingerprints and places only, never a value */
+    if (path === 'leaks/add') return J(await L.addFindings(db, now, body || {}));
+    if (path === 'leaks/resolve') return J(await L.resolveFinding(db, now, body || {}));
+    if (path === 'decoys/add') return J(await L.addDecoy(db, now, body || {}));
+    if (path === 'decoys/remove') return J(await L.retireDecoy(db, now, body || {}));
     const fn = { register: S.register, rotate: S.rotate, revoke: S.revoke, ping: S.ping, seed: S.seed }[path];
     if (fn) return J(await fn(db, now, body));
     if (path === 'log/verify') return J(await S.verifyPosted(db, body));

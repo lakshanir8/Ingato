@@ -80,6 +80,15 @@ export function createLeakStore({ storage = null, key = LEAKS_KEY, now = () => D
     return { added, repeated, alerts: newAlerts, total: findings.length };
   }
 
+  /* the register's rows replace the local ones on load: one record, and it is the register's */
+  function hydrate({ findings: fs = null, decoys: ds = null } = {}) {
+    if (Array.isArray(fs)) state.findings = fs.map(f => ({ ...f }));
+    if (Array.isArray(ds)) state.decoys = ds.map(d => ({ ...d }));
+    state.seq = Math.max(state.seq, state.findings.length + state.decoys.length + state.alerts.length);
+    persist();
+    return { findings: state.findings.length, decoys: state.decoys.length };
+  }
+
   function findings({ state: which = 'open', severity = '', rule = '', q = '' } = {}) {
     const needle = q.trim().toLowerCase();
     return state.findings
@@ -147,6 +156,7 @@ export function createLeakStore({ storage = null, key = LEAKS_KEY, now = () => D
     const open = state.findings.filter(f => f.state === 'open').length;
     const resolved = state.findings.filter(f => f.state === 'resolved').length;
     return {
+    hydrate,
       open, resolved,
       decoyHits: state.findings.filter(f => f.state === 'open' && f.decoy).length,
       decoys: state.decoys.filter(d => d.status === 'watching').length,
