@@ -4,7 +4,10 @@
 /* Per-site settings, all optional. Edit this block only.
    ungated: GET/HEAD paths (never under /auth/) that skip the gate. A path ending in / is a prefix, anything else is an exact match.
    look: title, eyebrow, headline, highlight, intro, welcome, subtitle, badge, accentLight, accentDark, secondaryLight, secondaryDark. */
-const SITE = {ungated: ['/robots.txt', '/favicon.ico'], look: {title: 'Ingato'}};
+/* /api/runner/ is ungated on purpose: the rotation runner is a server, not a person, and it cannot hold a gate
+   session. That path authenticates itself with a rotation-only bearer token (see functions/_lib/core.js) and can
+   only read the schedule and record a rotate, a ping or a revoke. Nothing else is ungated. */
+const SITE = {ungated: ['/robots.txt', '/favicon.ico', '/api/runner/'], look: {title: 'Ingato'}};
 const b64 = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));
 const KEEP_OFF = new Set(['content-type', 'content-length', 'content-encoding', 'x-pagegate-pass', 'transfer-encoding']);
 const closed = () => new Response('Access gate unavailable. Try again shortly.', {status: 503, headers: {'cache-control': 'no-store', 'retry-after': '30'}});

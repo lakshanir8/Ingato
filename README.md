@@ -43,6 +43,7 @@ Leaked and forgotten keys cause most key incidents. Most tools that fix this als
 | Roles | One owner | Self-hosted |
 | Login | Password plus authenticator code or recovery code | Self-hosted, see Limits |
 | Reminders | Shown 14 days ahead on the Keys tab | Nothing is sent |
+| Automatic rotation | A separate Worker rotates the provider key on schedule and reports only the new fingerprint | Built in [`rotation-runner/`](rotation-runner/README.md), off until you set it up |
 | UI | Light and dark, works at phone width | Smoke-tested locally |
 
 ## Quick start
@@ -69,11 +70,14 @@ npm run test:all  # also Postgres and MySQL (local throwaway servers, or CI serv
 Measured on 2026-12-06 in GitHub Actions (run 47662379301 on main): 73 tests, 72 pass, 0 fail, 1 skipped on SQLite, PostgreSQL 17 and MySQL 8.4. The skipped test is the PageGate proxy recipe (runs when `PAGEGATE_DIR` is set). Test files run one at a time because they share a database, see [CONTRIBUTING](CONTRIBUTING.md).
 The GitHub Actions workflow is in `.github/workflows/ci.yml`; the badge shows its current state.
 
+## Automatic rotation
+Ingato cannot rotate a key by itself, because a rotation needs the key and Ingato must never see one. `rotation-runner/` is the other half: one Cloudflare Worker on a cron trigger that holds a single provider credential, mints the replacement, reports the new fingerprint through a rotation-only token, verifies it, and deletes the old key after the overlap. It is free-tier only and keeps no database. Setup, the four paths it may call, and what to do when a rotation fails halfway are in [its README](rotation-runner/README.md).
+
 ## Compared with others
 Read from their repositories and docs, not run: TokenTimer, Keyflare, authcell, cf-d1-vault, HashiCorp Vault, OpenBao, Infisical, Passbolt, Doppler, AWS Secrets Manager. Most store secrets and some rotate them; Ingato does neither on purpose. Table and sources: [docs/COMPARISON.md](docs/COMPARISON.md).
 
 ## Limits
-- No real key creation, storage or automatic rotation.
+- No key creation or storage. Automatic rotation is a separate job ([`rotation-runner/`](rotation-runner/README.md)), not part of this process, and it has not been run against a live provider yet.
 - Anchors protect the log only if the target is outside the database and you check it.
 - The authenticator login is untested with a real authenticator app and real HTTPS.
 - Not tested: real phone, real D1 load, Docker build, Supabase, MariaDB.

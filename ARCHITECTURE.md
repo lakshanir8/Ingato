@@ -51,6 +51,11 @@ Each row stores the hash of the row before it (`prev`) and its own `hash`. Edits
 - **No dependencies for SQLite.** `node:sqlite` is built in from Node 22.13. `pg` and `mysql2` are optional.
 - **Rules in code, not config.** The policy is the product. A setting that turns it off would defeat it.
 
+## The rotation runner
+Ingato tracks keys; it cannot rotate one, because a rotation needs the key value and Ingato never holds one. `rotation-runner/` is a separate Cloudflare Worker that does the half that needs the value: it holds one provider credential, mints the replacement with the old token's own policies, sends the register only `sha256(value)[0:8]`, verifies the new key at the provider, and deletes the old token once the overlap has run out.
+
+It talks to the register through four paths, `/api/runner/schedule`, `/api/runner/rotate`, `/api/runner/ping` and `/api/runner/revoke`, which take a bearer token instead of the browser's same-origin `Origin` header. The token's SHA-256 is the only form stored (`PGK_ROTATION_TOKEN_SHA256`), it opens those four paths and nothing else, and `/api/runner/` is the one path the PageGate stub leaves ungated. The runner keeps no database: the register's schedule and the provider's token names are its whole state, so a pass that dies can be repeated.
+
 ## Where to change things
 | Change | File |
 |---|---|
@@ -60,6 +65,7 @@ Each row stores the hash of the row before it (`prev`) and its own `hash`. Edits
 | An endpoint | `functions/api/[[path]].js` |
 | Self-host login or roles | `server/server.mjs` |
 | The page | `index.html` and `dev/ui-smoke.py` |
+| The rotation runner | `rotation-runner/` (its own README), and `RUNNER_PATHS` in `core.js` |
 
 ## Known limits
 See `docs/SECURITY.md` and `docs/ROADMAP.md`.
