@@ -114,3 +114,29 @@ export async function registerKey(request, env, payload) {
   if (r.ok && j && j.ok !== false) return { ok: true, key: j.key || null, raw: j };
   return { ok: false, status: r.status, error: (j && j.error) || `the register answered ${r.status}` };
 }
+
+/* ── helpers the register route shares with the older studio backend ─────────
+   Kept here, not in a second file, so there is one place that answers JSON and one place that
+   reads the clock. The route at api/registry/[[path]].js is written against these names. */
+export const J = (body, status = 200, extra = {}) => json(body, status, extra);
+export function segments(params) {
+  const p = params && params.path;
+  return (Array.isArray(p) ? p : [p]).filter(x => x != null).join('/');
+}
+export const nowOf = (env) => (env && typeof env.STUDIO_CLOCK === 'function' ? Number(env.STUDIO_CLOCK()) : (env && env.NOW ? Number(env.NOW) : Date.now()));
+/* Reads through the relay: a browser does not send Origin on a same-origin GET, so fall back to
+   the referer, and allow a client that sends neither (the gate still stands in front). */
+export function sameOrigin(request, url) {
+  const o = request.headers.get('origin');
+  if (o) return o === url.origin;
+  const r = request.headers.get('referer');
+  if (!r) return true;
+  try { return new URL(r).origin === url.origin; } catch { return false; }
+}
+/* A body that may legitimately be empty (Cloudflare's roll takes none): empty means undefined. */
+export async function readBody(request, limit = 65536) {
+  const t = await request.text();
+  if (!t.trim()) return undefined;
+  if (t.length > limit) { const e = new Error('Too large'); e.status = 413; throw e; }
+  try { return JSON.parse(t); } catch { const e = new Error('JSON body required'); e.status = 400; throw e; }
+}
