@@ -22,7 +22,7 @@ Read from each project's README, docs and pricing page. None of them was install
 ## Where Ingato is behind
 1. No alerts leave the page. TokenTimer sends them.
 2. No teams or roles. TokenTimer has workspaces and SSO.
-3. No automatic rotation. Doppler, Vault and AWS have it.
+3. Automatic rotation is a separate job (`rotation-runner/`), not something this process does, and it has not run against a live provider yet. Doppler, Vault and AWS rotate inside the product.
 4. Self-review only, no outside audit, no real phone test.
 5. Smallest code base: about 425 lines of backend and a 179-line page. Easy to read, but fewer features.
 

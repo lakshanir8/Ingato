@@ -1,7 +1,9 @@
 /* PageGate stub: copy to functions/_middleware.js in a Cloudflare Pages site.
    Needs one service binding named PAGEGATE that points at the shared gate service. Holds no codes and no secrets.
    Fails closed: if the gate service is missing, errors, or answers anything unexpected, the visitor gets a 503, never the page. */
-const SITE = { ungated: ['/robots.txt', '/favicon.ico'], look: { title: 'Ingato Studio' } };
+/* /api/runner/ is ungated on purpose: the rotation runner is a server, not a person, and it cannot hold a gate
+   session. That path authenticates itself with a rotation-only bearer token (see functions/_lib/core.js). */
+const SITE = { ungated: ['/robots.txt', '/favicon.ico', '/api/runner/'], look: { title: 'Ingato Studio' } };
 const b64 = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));
 const KEEP_OFF = new Set(['content-type', 'content-length', 'content-encoding', 'x-pagegate-pass', 'transfer-encoding']);
 const closed = () => new Response('Access gate unavailable. Try again shortly.', { status: 503, headers: { 'cache-control': 'no-store', 'retry-after': '30' } });
