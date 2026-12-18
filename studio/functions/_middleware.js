@@ -6,6 +6,11 @@ const b64 = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.strin
 const KEEP_OFF = new Set(['content-type', 'content-length', 'content-encoding', 'x-pagegate-pass', 'transfer-encoding']);
 const closed = () => new Response('Access gate unavailable. Try again shortly.', { status: 503, headers: { 'cache-control': 'no-store', 'retry-after': '30' } });
 export async function stub({ request, env, next }) {
+  /* The deploy config sits in the asset directory because Pages will not take it from anywhere else,
+     so it is refused here rather than served: it names the database id and the gate binding. */
+  if (new URL(request.url).pathname === '/wrangler.toml') {
+    return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
+  }
   let gate;
   try {
     if (!env || !env.PAGEGATE || typeof env.PAGEGATE.fetch !== 'function') return closed();

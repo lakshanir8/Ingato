@@ -17,15 +17,9 @@
   } catch (e) {}
 })();
 </script>
-<title>Ingato Studio</title>
+<title>Ingato+</title>
 <meta name="description" content="Create a Cloudflare API token and register its fingerprint. The value is shown once and never stored.">
-  <!-- Icon artwork: assets/icons.svg is the Pocket ID icon library copied byte-for-byte
-       (Solar icon set by 480 Design, CC BY 4.0). Every symbol carries its library name,
-       Solar name, evidence class and observed labels above it; assets/icons/NOTICE.md lists
-       the licences and the eleven glyphs with no observed product label. No glyph here is
-       hand-drawn and no Pocket ID or vendor mark is used: the Ingato mark is Ingato's own. -->
-<link rel="stylesheet" href="/assets/tokens.css">
-<link rel="stylesheet" href="/assets/shell.css">
+<link rel="stylesheet" href="/assets/kit.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232B4BFF'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M16 4v6M16 22v6' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -36,20 +30,16 @@
   <header class="phone-bar">
     <a class="brand" href="#home" data-surface="home">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="15" height="15" aria-hidden="true"><circle cx="16" cy="16" r="5.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M16 3.5v7M16 21.5v7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
-      <span class="brand-name">Ingato <span>Studio</span></span>
+      <span class="brand-name">Ingato<span>+</span></span>
     </a>
-    <button class="theme-btn" type="button" aria-label="Appearance: System" aria-haspopup="menu" aria-expanded="false" title="Tap for light or dark, hold for System" data-theme-toggle>
-      <svg class="ic ic-sun" aria-hidden="true"><use href="/assets/icons.svg#ic-sun"/></svg>
-      <svg class="ic ic-moon" aria-hidden="true"><use href="/assets/icons.svg#ic-moon"/></svg>
-    </button>
-    <button class="avatar-btn" type="button" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false">L</button>
+    <button class="avatar-btn" type="button" aria-label="Account menu">L</button>
   </header>
 
   <aside class="sidebar" aria-label="Sections">
     <div class="side-top">
       <a class="brand" href="#home" data-surface="home">
         <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="15" height="15" aria-hidden="true"><circle cx="16" cy="16" r="5.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M16 3.5v7M16 21.5v7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
-        <span class="brand-name">Ingato <span>Studio</span></span>
+        <span class="brand-name">Ingato<span>+</span></span>
       </a>
       <button class="icon-btn nav-search" type="button" aria-label="Search keys" data-goto="registry"><svg class="ic ic-18" aria-hidden="true"><use href="/assets/icons.svg#ic-search"/></svg></button>
     </div>
@@ -70,12 +60,14 @@
     </nav>
     <p class="hint" id="rail-sample" style="padding:0 16px 10px" hidden>Sample data</p>
     <div class="side-foot">
+      <div class="theme-seg" role="group" aria-label="Appearance">
+        <button type="button" data-theme-set="system">System</button>
+        <button type="button" data-theme-set="light">Light</button>
+        <button type="button" data-theme-set="dark">Dark</button>
+      </div>
       <div class="account-row" title="Signed in through PageGate">
-        <button class="theme-btn" type="button" aria-label="Appearance: System" aria-haspopup="menu" aria-expanded="false" title="Tap for light or dark, hold for System" data-theme-toggle>
-          <svg class="ic ic-sun" aria-hidden="true"><use href="/assets/icons.svg#ic-sun"/></svg>
-          <svg class="ic ic-moon" aria-hidden="true"><use href="/assets/icons.svg#ic-moon"/></svg>
-        </button>
-        <button class="account-chip" type="button" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false">
+        <button class="icon-btn" type="button" aria-label="Account menu"><svg class="ic ic-18" aria-hidden="true"><use href="/assets/icons.svg#ic-user"/></svg></button>
+        <button class="account-chip" type="button">
           <span class="avatar" aria-hidden="true">L</span>
           <span class="who"><b>Lakshan</b><span>owner</span></span>
         </button>
@@ -119,13 +111,9 @@
       </div>
 
       <div class="card">
-        <div class="card-head"><h2>Appearance</h2><span class="hint">saved on this device</span></div>
-        <div class="theme-seg wide" id="theme-seg-account" role="group" aria-label="Appearance">
-          <button data-theme-set="system" class="is-on" type="button">System</button>
-          <button data-theme-set="light" type="button">Light</button>
-          <button data-theme-set="dark" type="button">Dark</button>
-        </div>
-        <p class="field-help">The icon beside the avatar is the everyday control: tap it for light or dark, hold it for all three. System follows the device.</p>
+        <div class="card-head"><h2>Appearance</h2><span class="hint" id="acc-theme-hint">follows the device</span></div>
+        <p class="body">One control: the icon beside the avatar. Tap for light or dark, hold for System. The choice is saved with your settings, so it follows you to another browser.</p>
+        <dl class="facts"><dt>Mode</dt><dd id="acc-theme-mode">System</dd></dl>
       </div>
     </section>
 
@@ -133,45 +121,29 @@
     <section class="surface" id="surface-home" aria-labelledby="home-h">
       <div class="greet">
         <div>
-          <h1 id="home-h" class="t-display-l">Good evening, <span id="home-name">Lakshan</span></h1>
-          <p class="lede" id="home-lede">Your apps and the keys behind them. Fingerprints only, status computed from the clock.</p>
+          <h1 id="home-h" id="reg-h">Good evening</h1>
+          <p class="lede" id="home-lede">Where do you want to go? Fingerprints only, status computed from the clock.</p>
         </div>
         <div class="greet-tools">
-          <label class="search"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-search"/></svg><input id="home-search" type="search" placeholder="Search apps…" aria-label="Search apps"></label>
+          <label class="search"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-search"/></svg><input id="home-search" type="search" placeholder="Search keys…" aria-label="Search keys"></label>
+          <button class="btn sq" id="btn-layout" type="button" aria-label="Layout" title="Layout and name"><svg class="ic ic-18" aria-hidden="true"><use href="/assets/icons.svg#ic-columns"/></svg></button>
           <button class="btn sq" type="button" data-goto="create" aria-label="Create token" title="Create token"><svg class="ic ic-18" aria-hidden="true"><use href="/assets/icons.svg#ic-create"/></svg></button>
         </div>
       </div>
 
       <h2 class="section-title">Pinned</h2>
-      <div class="app-grid" id="home-pinned"></div>
+      <div class="pinned" id="home-pinned"></div>
 
-      <h2 class="section-title">All apps <span class="section-note" id="apps-count"></span></h2>
-      <div class="app-list" id="home-all"></div>
-      <div class="empty" id="apps-empty" hidden>
-        <p class="empty-title">No apps yet</p>
-        <p class="empty-body">An app is a site with a key behind it. Add one and it shows up here, pinned or not, with its own logo or a monogram.</p>
-        <button class="btn primary" id="btn-add-app" type="button">Add an app</button>
-      </div>
-      <div class="row">
-        <button class="btn ghost" id="btn-add-app-2" type="button">Add an app</button>
-        <button class="btn ghost" type="button" data-goto="registry">Open the register</button>
-      </div>
+      <h2 class="section-title">All keys</h2>
+      <div class="allkeys" id="home-all"></div>
     </section>
 
     <!-- ─────────────── CREATE ─────────────── -->
     <section class="surface" id="surface-create" aria-labelledby="create-h">
       <div class="surface-head">
-        <div class="head-main">
         <p class="eyebrow">Token Studio</p>
         <h1 id="create-h" class="t-display-m">A token, made once,<br>remembered by fingerprint.</h1>
         <p class="lede">Say what a job needs. The studio suggests the permissions, creates the token on your Cloudflare account and shows the value once. Ingato keeps the register: label, account, scope, rotate-by date and a tamper-evident log. The value is never stored.</p>
-        </div>
-        <div class="head-facts"><span class="chip chip-quiet" id="path-badge">Mock Cloudflare</span></div>
-      </div>
-
-      <div class="banner" id="rotate-banner" hidden>
-        <span class="banner-dot" aria-hidden="true"></span>
-        <span class="banner-text" id="rotate-banner-text"></span>
       </div>
 
       <ol class="steps" id="steps">
@@ -189,7 +161,7 @@
         <label class="field">
           <span class="field-label">Bootstrap token</span>
           <span class="field-row">
-            <input id="bootstrap" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a bootstrap token">
+            <input id="bootstrap" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a token with Account API Tokens: Edit">
             <button class="btn ghost" id="bootstrap-clear" type="button">Clear</button>
           </span>
           <span class="field-help">It stays in this tab, in memory, and travels only to your own account through this site's relay. It is not logged and not stored.</span>
@@ -251,7 +223,7 @@
           </label>
         </div>
         <div class="row">
-          <button class="btn primary" id="btn-create" type="button" data-lock="editor">Create token</button>
+          <button class="btn primary" id="btn-create" type="button">Create token</button>
           <button class="btn ghost" id="btn-back-need" type="button">Change the job</button>
         </div>
       </div>
@@ -284,11 +256,9 @@
     <!-- ─────────────── REGISTRY ─────────────── -->
     <section class="surface" id="surface-registry" aria-labelledby="reg-h" hidden>
       <div class="surface-head">
-        <div class="head-main">
-          <p class="eyebrow">Ingato register</p>
-          <h1 id="reg-h" class="t-display-m">What exists, and when it stops.</h1>
-          <p class="lede">Fingerprints only. Status is computed from the clock on every read, so an overdue key cannot be shown as active.</p>
-        </div>
+        <p class="eyebrow">Ingato register</p>
+        <h1 id="reg-h" class="t-display-m">What exists, and when it stops.</h1>
+        <p class="lede">Fingerprints only. Status is computed from the clock on every read, so an overdue key cannot be shown as active.</p>
         <div class="head-facts">
           <div class="head-fact"><b id="hf-keys">—</b><span>keys</span></div>
           <div class="head-fact"><b id="hf-soon">—</b><span>due soon</span></div>
@@ -307,11 +277,9 @@
       <div class="card">
         <div class="card-head">
           <h2>Keys</h2>
-          <div class="row">
-            <span class="hint" id="registry-source">sample register</span>
-            <button class="btn ghost" id="btn-add-key" type="button">Add key</button>
-          </div>
+          <span class="hint" id="registry-source">sample register</span>
         </div>
+        <div class="reminders" id="reminders" hidden></div>
         <div class="filters">
           <div class="seg" id="filter-seg" role="group" aria-label="Filter keys">
             <button class="is-on" data-filter="all" type="button">All</button>
@@ -342,8 +310,8 @@
         <dl class="facts" id="detail-facts"></dl>
         <div class="row" id="detail-actions">
           <button class="btn" id="btn-ping" type="button">Ping</button>
-          <button class="btn" id="btn-rotate" type="button" data-lock="owner">Rotate</button>
-          <button class="btn danger" id="btn-revoke" type="button" data-lock="owner">Revoke</button>
+          <button class="btn" id="btn-rotate" type="button">Rotate</button>
+          <button class="btn danger" id="btn-revoke" type="button">Revoke</button>
         </div>
         <p class="note" id="ping-result"></p>
 
@@ -359,11 +327,9 @@
             </select>
           </label>
           <div class="row">
-            <button class="btn primary" id="btn-rotate-studio" type="button">Rotate in the token studio</button>
-            <button class="btn ghost" id="btn-rotate-confirm" type="button">Rotate fingerprint only</button>
+            <button class="btn primary" id="btn-rotate-confirm" type="button">Rotate now</button>
             <button class="btn ghost" id="btn-rotate-cancel" type="button">Cancel</button>
           </div>
-          <p class="field-help">The token studio mints a real replacement through the same flow and retires this fingerprint after the overlap. Rotating the fingerprint alone is the offline path: it records a new fingerprint with no token behind it.</p>
         </div>
 
         <div class="panel danger-panel" id="revoke-panel" hidden>
@@ -460,45 +426,29 @@
       </div>
       <div class="card">
         <div class="card-head"><h2>Chain</h2><span class="card-note" id="log-source">sample log</span></div>
-        <div class="filters">
-          <div class="seg" id="log-seg" role="group" aria-label="Filter log">
-            <button class="is-on" data-log="all" type="button">All</button>
-            <button data-log="create" type="button">Created</button>
-            <button data-log="rotate" type="button">Rotated</button>
-            <button data-log="revoke" type="button">Revoked</button>
-            <button data-log="ping" type="button">Pings</button>
-          </div>
-        </div>
         <div class="log" id="log-list"></div>
-        <div class="row-actions">
-          <button class="btn ghost" id="btn-export-2" type="button">Export log (JSON)</button>
-          <button class="btn ghost" id="btn-verify-2" type="button">Verify chain</button>
-        </div>
+        <div class="row-actions"><button class="btn ghost" id="btn-export-2" type="button">Export log (JSON)</button></div>
       </div>
     </section>
 
     <!-- ─────────────── POLICY ─────────────── -->
     <section class="surface" id="surface-policy" aria-labelledby="pol-h" hidden>
       <div class="surface-head">
-        <div class="head-main">
         <p class="eyebrow">Policy</p>
         <h1 id="pol-h" class="t-display-m">The rules are the product.</h1>
         <p class="lede">Ingato's policy is code, not a setting. Nothing here can be switched off from the interface.</p>
-        </div>
-        
       </div>
       <div class="card">
         <div class="grid-2">
-          <div class="policy"><span class="p-n" id="pol-age">90 days</span><span class="p-l">Maximum key age. A rotate-by date further out is refused.</span></div>
+          <div class="policy"><span class="p-n">90 days</span><span class="p-l">Maximum key age. A rotate-by date further out is refused.</span></div>
           <div class="policy"><span class="p-n">One live key</span><span class="p-l">Per site. A second one is refused, even under concurrent writers. Rotate instead.</span></div>
-          <div class="policy"><span class="p-n" id="pol-overlap">0–72 h</span><span class="p-l">Overlap on rotate and revoke, then the old key stops.</span></div>
-          <div class="policy"><span class="p-n" id="pol-ping">5 / min</span><span class="p-l">Pings per key, then 429. Noise is capped in the log.</span></div>
+          <div class="policy"><span class="p-n">0–72 h</span><span class="p-l">Overlap on rotate and revoke, then the old key stops.</span></div>
+          <div class="policy"><span class="p-n">5 / min</span><span class="p-l">Pings per key, then 429. Noise is capped in the log.</span></div>
         </div>
-        <div class="card-head" style="margin-top:16px"><h2>Reminder lead time</h2><span class="hint">the one number here you can change</span></div>
-        <div class="setting-row">
-          <button class="switch" id="sw-remind" type="button" role="switch" aria-checked="true" aria-label="Remind me before a key is due"></button>
-          <span class="field-help" id="sw-remind-label">Due soon starts 14 days before the rotate-by date.</span>
-        </div>
+      </div>
+      <div class="card" id="policy-facts-card" hidden>
+        <div class="card-head"><h2>As the register states it</h2><span class="hint">read from GET /api/registry/policy</span></div>
+        <div id="policy-facts" class="facts"></div>
       </div>
       <div class="card">
         <h2>What is never stored</h2>
@@ -515,68 +465,53 @@
       <div class="surface-head">
         <div class="head-main">
         <p class="eyebrow">Settings</p>
-        <h1 id="set-h" class="t-display-m">Small surface,<br>few decisions.</h1>
+        <h1 id="set-h" class="t-display-m">The rules,<br>and nothing else.</h1>
         </div>
-        
       </div>
 
-      <div class="card">
-        <div class="card-head"><h2>PageGate</h2><span class="hint">identity and locks</span></div>
-        <dl class="facts">
-          <dt>Sign-in</dt><dd>The gate in front of this site. Same code you already use; no second login and no new code.</dd>
-          <dt>You</dt><dd>owner · can create, rotate and revoke</dd>
-          <dt>Editor</dt><dd>can create and register, cannot revoke</dd>
-          <dt>Viewer</dt><dd>read-only: the register, the log and the policy</dd>
-          <dt>Rotation token</dt><dd>one site, rotate only, no create and no revoke</dd>
-        </dl>
-        <p class="field-help">Roles come from PageGate's own session, not from this page. The four locks are shown on the actions they guard. Not wired in this build.</p>
-      </div>
-
-      <div class="card">
-        <div class="card-head"><h2>Appearance</h2><span class="hint">saved on this device</span></div>
-        <div class="theme-seg wide" id="theme-seg" role="group" aria-label="Appearance">
-          <button data-theme-set="system" class="is-on" type="button">System</button>
-          <button data-theme-set="light" type="button">Light</button>
-          <button data-theme-set="dark" type="button">Dark</button>
+      <div class="card" id="card-policy">
+        <div class="card-head"><h2>Keys</h2><span class="hint" id="policy-state">checking</span></div>
+        <div class="ctl">
+          <label for="set-max-age">Maximum key age</label>
+          <input id="set-max-age" type="number" min="1" max="365" step="1">
+          <button class="btn primary" id="save-policy" type="button">Save</button>
         </div>
-        <p class="field-help">System follows the device and changes live, with no flash on load.</p>
+        <div class="ctl">
+          <label for="set-alert">Warning goes to</label>
+          <input id="set-alert" type="text" placeholder="not connected" disabled aria-disabled="true" aria-describedby="alert-note">
+          <span class="unit"></span>
+        </div>
+        <p class="field-help" id="alert-note">Not connected yet.</p>
+        <details class="more"><summary>Details</summary>
+          <p>Nothing is stored here and no warning is sent until the alerts workstream lands. When it does, this is where the address goes and this field becomes a control.</p>
+        </details>
       </div>
 
-      <div class="card">
-        <div class="card-head"><h2>Register</h2><span class="hint" id="settings-register-state">sample</span></div>
-        <dl class="facts">
-          <dt>Address</dt><dd class="mono" id="settings-register-url">test-ingato.pages.dev</dd>
-          <dt>Mode</dt><dd id="settings-register-mode">Sample data in this browser. No backend is wired in this build.</dd>
-          <dt>Wiring</dt><dd>One PageGate agent key, or one process once the two are merged.</dd>
-        </dl>
-        <p class="field-help">Read-only for now. Nothing on this page writes anywhere.</p>
-      </div>
-
-      <div class="card">
-        <div class="card-head"><h2>This device</h2><span class="hint">local only</span></div>
-        <p class="body">The register, the apps and their logos live in this browser's storage. Nothing leaves the device.</p>
+      <div class="card" id="card-apps">
+        <div class="card-head"><h2>Apps tracked</h2><span class="hint" id="apps-state">checking</span></div>
+        <div id="settings-apps"></div>
         <div class="row">
-          <button class="btn ghost" id="btn-settings-export" type="button">Export everything (JSON)</button>
-          <button class="btn ghost" id="btn-settings-reset" type="button">Reset to sample data</button>
+          <button class="btn primary" id="settings-add-app" type="button">Add an app</button>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-head"><h2>About</h2><span class="hint">build 0.1</span></div>
+      <div class="card" id="card-roles">
+        <div class="card-head"><h2>Who may rotate</h2><span class="hint">the gate decides today</span></div>
         <dl class="facts">
-          <dt>Name</dt><dd>Ingato Studio, working name, not final.</dd>
-          <dt>Contains</dt><dd>Token Studio (create) and Ingato (register).</dd>
-          <dt>Backend</dt><dd>None in this build. Every figure on these screens is sample data.</dd>
-          <dt>Gate</dt><dd>PageGate in front of every path, <span class="mono">/api/*</span> included.</dd>
+          <dt>Owner</dt><dd id="role-owner">you, through PageGate</dd>
+          <dt>Editor</dt><dd id="role-editor">roles are not built yet</dd>
+          <dt>Viewer</dt><dd id="role-viewer">roles are not built yet</dd>
+          <dt>Rotation token</dt><dd id="role-rotation">roles are not built yet</dd>
         </dl>
+        <details class="more"><summary>Details</summary>
+          <p>Today the gate is the only thing deciding who may create, rotate and revoke, and a key carries no role of its own. When roles land: an editor may create and register, a viewer may read the register and the log, and a rotation token may rotate one site and nothing else. The control appears here then and writes to the register.</p>
+        </details>
       </div>
     </section>
 
   </main>
 
-</div>
-
-<nav class="dock" id="dock" aria-label="Sections">
+  <nav class="dock" id="dock" aria-label="Sections">
   <span class="dock-tint" id="dock-tint" aria-hidden="true"></span>
   <button class="dock-item is-on" data-surface="home"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-home"/></svg><span class="dock-l">Home</span></button>
   <button class="dock-item" data-surface="create"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-create"/></svg><span class="dock-l">Create</span></button>
@@ -592,21 +527,13 @@
     <button class="dock-row" data-surface="activity"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-activity"/></svg><span class="dock-row-l">Activity</span><span class="dock-row-d">your actions</span></button>
     <button class="dock-row" data-surface="log"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-log"/></svg><span class="dock-row-l">Audit log</span><span class="dock-row-d">hash chain</span></button>
     <button class="dock-row" data-surface="policy"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-policy"/></svg><span class="dock-row-l">Policy</span><span class="dock-row-d">rules</span></button>
-    <button class="dock-row" data-surface="settings"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-settings"/></svg><span class="dock-row-l">Configuration</span><span class="dock-row-d">this device</span></button>
+    <button class="dock-row" data-surface="settings"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-settings"/></svg><span class="dock-row-l">Configuration</span><span class="dock-row-d">gate, register, look</span></button>
   </div>
 </div>
-<div class="dialog-scrim" id="dlg-scrim" hidden>
-  <div class="dialog" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
-    <h2 id="dlg-title">Title</h2>
-    <p class="dialog-body" id="dlg-body"></p>
-    <div id="dlg-content"></div>
-    <div class="dialog-actions" id="dlg-actions"></div>
-  </div>
-</div>
-<div class="menu" id="menu" role="menu" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="/assets/app.js"></script>
 <script src="/assets/apps.js"></script>
+<script src="/assets/settings.js"></script>
 </body>
 </html>

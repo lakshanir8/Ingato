@@ -211,6 +211,7 @@ function tileStyle(app) {
 }
 function logoMarkup(app, big) {
   const style = tileStyle(app);
+  const ground = style || 'background:var(--surface-raised);box-shadow:inset 0 0 0 1px var(--border)';
   if (app.logo) return `<span class="app-logo" style="${style}"><img src="${app.logo}" alt=""></span>`;
   return `<span class="app-logo app-mono" style="${style}">${esc(monogram(app.name))}</span>`;
 }
@@ -246,12 +247,26 @@ function readLogoFile(file) {
 
 /* ── the launcher (Home) ─────────────────────────────────────────────────── */
 let APPSEARCH = '';
+/* Sort, as the reference has beside its search: name, recently added, status. */
+let SORT = 'name';
+const SORT_WORDS = { name: 'Name', recent: 'Recent', status: 'Status' };
+function sortApps(list) {
+  const out = [...list];
+  if (SORT === 'recent') out.sort((a, b) => (b.added || 0) - (a.added || 0));
+  else if (SORT === 'status') {
+    const rank = { overdue: 0, due_soon: 1, active: 2, retiring: 3, revoked: 4 };
+    const of = a => { const k = REG.keys.find(x => x.fp === a.fp); return k ? (rank[status(k, Date.now())] ?? 5) : 6; };
+    out.sort((a, b) => of(a) - of(b) || a.name.localeCompare(b.name));
+  } else out.sort((a, b) => a.name.localeCompare(b.name));
+  return out;
+}
+
 function renderLauncher() {
   const pin = document.getElementById('home-pinned');
   const all = document.getElementById('home-all');
   if (!pin || !all) return;
   const q = APPSEARCH.trim().toLowerCase();
-  const list = APPS.filter(a => !q || a.name.toLowerCase().includes(q) || (a.site || '').toLowerCase().includes(q));
+  const list = sortApps(APPS.filter(a => !q || a.name.toLowerCase().includes(q) || (a.site || '').toLowerCase().includes(q)));
   const pinned = list.filter(a => a.pinned);
   pin.innerHTML = '';
   if (!pinned.length) {
@@ -285,7 +300,21 @@ function renderLauncher() {
   document.getElementById('apps-empty').hidden = APPS.length > 0;
   const count = document.getElementById('apps-count');
   if (count) count.textContent = APPS.length ? `${APPS.length}` : '';
+  const label = document.getElementById('sort-label');
+  if (label) label.textContent = SORT_WORDS[SORT];
 }
+
+/* The sort control beside the search. */
+(function wireSort() {
+  const btn = document.getElementById('btn-sort');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    openMenu(btn, Object.keys(SORT_WORDS).map(k => ({
+      label: SORT_WORDS[k] + (SORT === k ? ' ✓' : ''),
+      onSelect: () => { SORT = k; renderLauncher(); },
+    })));
+  });
+})();
 renderHome = renderLauncher;
 
 /* ── app dialog: name, site, logo, pin, delete ───────────────────────────── */
@@ -342,7 +371,7 @@ function saveAppDraft(draft, isNew) {
   if (!name) { toast('Give the app a name'); return; }
   if (site && APPS.some(a => a.site === site && a.id !== draft.id)) { toast('That site already has an app'); return; }
   draft.name = name; draft.site = site;
-  if (isNew) APPS.push(draft);
+  if (isNew) { draft.added = Date.now(); APPS.push(draft); }
   else { const i = APPS.findIndex(a => a.id === draft.id); if (i >= 0) APPS[i] = draft; }
   saveApps(); closeDialog(); renderLauncher(); toast(isNew ? 'App added' : 'Saved');
 }
@@ -528,13 +557,14 @@ bindPolicy();
 /* ── configuration: reset to sample data ────────────────────────────────── */
 document.getElementById('btn-settings-reset').addEventListener('click', () => {
   openDialog({
-    title: 'Reset this browser?',
-    body: 'The register, the apps and their logos go back to the sample set. The exported file is the only copy of what you have now.',
+    title: 'Clear this browser\'s copy?',
+    body: 'This browser forgets its cached copy of the register, the apps and their logos, then reloads and asks the register again. The register\'s database is not touched.',
     actions: [
       { label: 'Cancel', onSelect: closeDialog },
-      { label: 'Reset', kind: 'btn danger', onSelect: () => {
+      { label: 'Clear', kind: 'btn danger', onSelect: () => {
         localStorage.removeItem('ingato-studio-register-v1');
         localStorage.removeItem(APPS_KEY);
+        localStorage.removeItem('ingato.logos.v1');
         closeDialog();
         location.reload();
       } },

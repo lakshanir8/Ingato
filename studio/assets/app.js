@@ -25,7 +25,7 @@ function setTheme(t, persist = true) {
   const t = p || stored || 'system';
   setTheme(THEMES.includes(t) ? t : 'system', false);
 })();
-$$('[data-theme-set]').forEach(b => b.addEventListener('click', () => { setTheme(b.dataset.themeSet); markTheme(); }));
+$$('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
 function markTheme(){ const cur = document.documentElement.dataset.theme || 'system';
   $$('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === cur))); }
 markTheme();
@@ -36,18 +36,10 @@ if (_tc) _tc.addEventListener('click', () => {
 });
 
 /* ── surfaces ─────────────────────────────────────────────── */
-const TITLES = { home: 'My apps', account: 'My account', activity: 'Activity', create: 'Create', registry: 'Register', log: 'Audit log', policy: 'Policy', settings: 'Configuration', groups: 'Groups', apis: 'APIs' };
 function show(surface) {
-  $$('.surface').forEach(s => { s.hidden = s.id !== 'surface-' + surface; });
+  const target = surface === 'log' ? 'registry' : surface;
+  $$('.surface').forEach(s => { s.hidden = s.id !== 'surface-' + target; });
   $$('[data-surface]').forEach(b => b.classList.toggle('is-on', b.dataset.surface === surface));
-  const tb = $('#tb-title'); if (tb) tb.textContent = TITLES[surface] || 'Ingato Studio';
-  const dock = $('#dock');
-  if (dock) {
-    /* four slots: Home, Create, Register, More — Log, Policy and Settings live behind More */
-    const slot = { home: 0, create: 1, registry: 2, account: 3, activity: 3, log: 3, policy: 3, settings: 3, groups: 3, apis: 3 }[surface];
-    if (slot >= 0) dock.style.setProperty('--i', slot);
-    [...dock.querySelectorAll('.dock-item')].forEach((b, i) => b.classList.toggle('is-on', i === slot));
-  }
   window.scrollTo({ top: 0, behavior: 'instant' });
   history.replaceState(null, '', '#' + surface);
   if (typeof syncFade === 'function') setTimeout(syncFade, 0);
@@ -65,96 +57,26 @@ function syncFade() {
 addEventListener('resize', syncFade);
 setTimeout(syncFade, 80);
 
-/* ── dock: hide on scroll down, return on any upward scroll ──
-   One switch. It now defaults to false because HIG tab bars say "Make sure the tab bar is
-   visible when people navigate to different sections of your app. If you hide the tab bar,
-   people can forget which area of the app they're in." Set it to true to get the
-   hide-on-scroll behaviour back; nothing else changes. */
-const DOCK_HIDE_ON_SCROLL = false;
+/* ── dock: hide on scroll down, return on any upward scroll ── */
 (() => {
   const dock = $('#dock');
-  if (!dock || !DOCK_HIDE_ON_SCROLL) return;
-  let last = window.scrollY, hidden = false;
+  if (!dock) return;
+  let last = window.scrollY, ticking = false, hidden = false;
   const typing = () => {
     const a = document.activeElement;
     return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable);
   };
-  const show = () => { if (hidden) { dock.classList.remove('is-hidden'); document.body.classList.remove('dock-away'); hidden = false; } };
-  const hide = () => { if (!hidden) { dock.classList.add('is-hidden'); document.body.classList.add('dock-away'); hidden = true; } };
-  /* Direction is taken from each scroll event's own delta, not from a value read
-     inside a rAF: a jump (anchor, restored scroll, script) can fire two events
-     before the frame runs, and reading scrollY there made a downward jump followed
-     by an upward one stay hidden. */
-  addEventListener('scroll', () => {
-    const y = window.scrollY, d = y - last;
+  const apply = () => {
+    ticking = false;
+    const y = window.scrollY;
+    if (typing() || y < 40) { if (hidden) { dock.classList.remove('is-hidden'); hidden = false; } last = y; return; }
+    if (y > last + 6 && !hidden) { dock.classList.add('is-hidden'); hidden = true; }
+    else if (y < last - 6 && hidden) { dock.classList.remove('is-hidden'); hidden = false; }
     last = y;
-    if (Math.abs(d) < 6) return;
-    if (typing() || y < 40) { show(); return; }
-    if (d > 0) hide(); else show();
-  }, { passive: true });
-  addEventListener('focusin', show);
-  addEventListener('resize', () => { if (window.innerHeight < 480) show(); });
-})();
-
-/* ── More sheet: Log, Policy, Settings behind the pill's fourth slot ── */
-(() => {
-  const dock = $('#dock'), more = $('#dock-more'), sheet = $('#dock-sheet'), scrim = $('#dock-scrim');
-  if (!dock || !more || !sheet || !scrim) return;
-  const rows = [...sheet.querySelectorAll('.dock-row')];
-  const isOpen = () => !sheet.hidden;
-  function open() {
-    sheet.hidden = false; scrim.hidden = false;
-    requestAnimationFrame(() => { sheet.classList.add('is-open'); scrim.classList.add('is-open'); });
-    more.setAttribute('aria-expanded', 'true');
-    dock.classList.remove('is-hidden');
-    const panel = sheet.querySelector('.dock-sheet-panel');
-    if (panel) panel.focus({ preventScroll: true });
-  }
-  function close(refocus) {
-    sheet.classList.remove('is-open'); scrim.classList.remove('is-open');
-    more.setAttribute('aria-expanded', 'false');
-    setTimeout(() => { sheet.hidden = true; scrim.hidden = true; }, 180);
-    if (refocus) more.focus({ preventScroll: true });
-  }
-  more.addEventListener('click', () => { isOpen() ? close(true) : open(); });
-  scrim.addEventListener('click', () => close(true));
-  rows.forEach(r => r.addEventListener('click', () => { show(r.dataset.surface); close(false); }));
-  addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) { e.preventDefault(); close(true); } });
-  /* a tap outside the sheet panel, inside the sheet box, closes it too */
-  sheet.addEventListener('click', e => { if (e.target === sheet) close(true); });
-
-  /* HIG sheets: "Support swiping to dismiss a sheet. People expect to swipe vertically to
-     dismiss a sheet instead of tapping a dismiss button." A downward drag on the panel follows
-     the finger and closes past 72px, or on a short fast flick; anything less springs back. */
-  const panel = sheet.querySelector('.dock-sheet-panel');
-  if (panel) {
-    let y0 = null, dy = 0, t0 = 0, dragged = false;
-    const setY = v => { sheet.style.transition = 'none'; sheet.style.transform = `translateY(${Math.max(0, v)}px)`; };
-    const reset = () => { sheet.style.transition = ''; sheet.style.transform = ''; };
-    panel.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'mouse') return;      /* a mouse drags selections, not sheets */
-      y0 = e.clientY; dy = 0; dragged = false; t0 = Date.now();
-    });
-    addEventListener('pointermove', e => {
-      if (y0 === null) return;
-      dy = e.clientY - y0;
-      if (dy > 8) dragged = true;
-      if (dragged) setY(dy);
-    }, { passive: true });
-    const endDrag = () => {
-      if (y0 === null) return;
-      const fast = dy > 24 && Date.now() - t0 < 260;
-      y0 = null;
-      if (dy > 72 || fast) { reset(); close(true); }
-      else reset();
-      if (dragged) {           /* a drag must not also activate the row under the finger */
-        panel.addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true });
-      }
-      dy = 0; dragged = false;
-    };
-    addEventListener('pointerup', endDrag);
-    addEventListener('pointercancel', endDrag);
-  }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(apply); } }, { passive: true });
+  addEventListener('focusin', () => { if (hidden) { dock.classList.remove('is-hidden'); hidden = false; } });
+  addEventListener('resize', () => { if (hidden && window.innerHeight < 480) { dock.classList.remove('is-hidden'); hidden = false; } });
 })();
 
 /* ── toast ────────────────────────────────────────────────── */
@@ -181,7 +103,11 @@ $('#banner-x').addEventListener('click', () => banner(null));
 const POLICY = { maxAgeDays: 90, reminderDays: 14, maxOverlapHours: 72, defaultOverlapHours: 24, pingPerMinute: 5 };
 const DAY = 864e5;
 const GENESIS = '0'.repeat(64);
+const activeLike = st => st === 'active' || st === 'due_soon';
 const status = (k, now) => {
+  /* A key from the register carries its own status and lifecycle, computed from the clock on every
+     read there. A cached or local key has neither, so it is derived here from the same timestamps. */
+  if (k.status && typeof k.status === 'string') return k.status;
   if (k.revoked_at != null && k.revoked_at <= now) return 'revoked';
   if (k.retire_at != null) return k.retire_at <= now ? 'revoked' : 'retiring';
   if (k.rotate_by <= now) return 'overdue';
@@ -222,9 +148,6 @@ function seed() {
   return { keys, log, seq: log.length, head: GENESIS, mode: 'sample' };
 }
 async function chainNow() {
-  /* When a register is behind this page it owns the chain: its rows carry seq, ts, event, fp, site,
-     note and hash, with no prev (prev exists only in the export), and its head is the truth. */
-  if (LIVE.on) { save(); return; }
   /* recompute the chain after every write, so head/prev stay honest */
   let prev = GENESIS;
   for (const r of REG.log) { r.prev = prev; r.hash = await rowHash(prev, r); prev = r.hash; }
@@ -242,55 +165,6 @@ const API = {
     try { const r = await fetch('/api/registry/mode', { cache: 'no-store' }); if (r.ok) return await r.json(); } catch {}
     return { mode: 'local', reason: 'no backend' };
   },
-  /* A rotation is two calls: the studio mints the replacement, then this posts the new digest.
-     If this call fails the value is still on screen and the same button retries it; a retry after
-     a success answers 409 already registered, which is the safe outcome and is treated as done. */
-  async rotate(p) {
-    /* Body: fp is the 8-character display fingerprint of the OLD key; the new side is new_fp (8) or
-       new_fp_full (64, preferred). label, scope, token_id and account_id are optional and inherit.
-       Answer: { ok, mode, old, new, old_stops_at, key }. code is always null, so branch on status
-       and on the text: 404 unknown fingerprint, 409 already revoked or already on file, 422 a field
-       is wrong, 403 origin, 503 the log row failed and the rotation was undone. */
-    let r, raw;
-    try {
-      r = await fetch('/api/registry/rotate', {
-        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(p),
-      });
-      raw = await r.text();
-    } catch { return { ok: false, offline: true, mode: 'local', error: 'no backend' }; }
-    let j = null; try { j = JSON.parse(raw); } catch { j = null; }
-    if (!j) return { ok: false, offline: true, mode: 'local', error: 'no backend' };
-    if (r.ok) return { ok: true, mode: 'ingato', ...j };
-    const msg = j.error || `rotate refused (${r.status})`;
-    if (r.status === 404 && /not found/i.test(msg)) return { ok: false, offline: true, mode: 'local', error: 'no backend' };
-    if (r.status === 409 && /already (on file|registered)/i.test(msg)) return { ...j, ok: true, mode: 'ingato', already: true };
-    return { ok: false, mode: 'ingato', status: r.status, error: msg };
-  },
-  /* The register's own view: { now, policy, statuses, keys, counts, reminders, log, chain }.
-     Anything that is not that shape means there is no register behind this deployment. */
-  async state() {
-    let r, raw;
-    try { r = await fetch('/api/registry/state', { cache: 'no-store' }); raw = await r.text(); }
-    catch { return { ok: false, offline: true, error: 'no register connected' }; }
-    let j = null; try { j = JSON.parse(raw); } catch { j = null; }
-    if (!j || !Array.isArray(j.keys)) return { ok: false, offline: true, error: (j && j.error) || 'no register connected' };
-    if (!r.ok) return { ok: false, status: r.status, error: j.error || 'state refused' };
-    return { ok: true, state: j };
-  },
-  async ping(fp) {
-    try {
-      const r = await fetch('/api/registry/ping', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fp }) });
-      const j = await r.json().catch(() => ({}));
-      return { ...j, ok: r.ok && j.ok !== false, status: j.status, http: r.status };
-    } catch { return { ok: false, error: 'no register connected' }; }
-  },
-  async chain() {
-    try {
-      const r = await fetch('/api/registry/log/verify', { cache: 'no-store' });
-      const j = await r.json().catch(() => ({}));
-      return { ...j, http: r.status };
-    } catch { return { ok: false, error: 'no register connected' }; }
-  },
   async register(payload) {
     try {
       const r = await fetch('/api/registry/register', {
@@ -301,79 +175,6 @@ const API = {
     return localRegister(payload);
   },
 };
-
-/* ── the register is the truth, the browser copy is its cache ── */
-const LIVE = { on: false, reason: 'reading the register', at: 0 };
-
-function adoptState(st) {
-  const keys = (st.keys || []).map(k => ({ ...k,
-    rotate_by: Number(k.rotate_by) || 0, created_at: Number(k.created_at) || 0,
-    revoked_at: k.revoked_at ?? null, retire_at: k.retire_at ?? null, replaced_by: k.replaced_by ?? null }));
-  REG.keys = keys;
-  if (Array.isArray(st.log) && st.log.length) {
-    /* Seven fields, exactly: seq, ts, event, fp, site, note, hash. ts is epoch milliseconds. */
-    REG.log = st.log.slice()
-      .sort((a, b) => (a.seq || 0) - (b.seq || 0))
-      .map(r => ({ seq: r.seq, ts: Number(r.ts) || 0, event: r.event, fp: r.fp, site: r.site,
-                   note: r.note || '', hash: r.hash }));
-  }
-  REG.mode = 'ingato';
-  REG.counts = st.counts || null;
-  REG.chain = st.chain || null;
-  REG.policy = st.policy || null;
-  REG.serverNow = Number(st.now) || Date.now();
-  if (st.chain && st.chain.head) REG.head = st.chain.head;
-  LIVE.on = true; LIVE.reason = ''; LIVE.at = Date.now();
-  save();   /* the browser copy is now a cache of what the register said */
-}
-
-function sigOf() {
-  return (REG.keys || []).map(k => [k.fp, k.revoked_at || 0, k.retire_at || 0, k.rotate_by || 0].join(':')).join('|')
-    + '#' + (REG.head || '');
-}
-
-async function refresh() {
-  const r = await API.state();
-  if (r.ok) adoptState(r.state);
-  else { LIVE.on = false; LIVE.reason = r.error || 'register unreachable'; }
-  paintSource(); renderRegistry(); renderLog();
-  return r;
-}
-
-function startReconcile() {
-  if (startReconcile.timer) clearInterval(startReconcile.timer);
-  startReconcile.timer = setInterval(async () => {
-    if (document.hidden) return;
-    const before = sigOf();
-    const r = await API.state();
-    if (r.ok) {
-      adoptState(r.state);
-      if (sigOf() !== before) { paintSource(); renderRegistry(); renderLog(); }  /* only when it changed */
-      else paintSource();
-    } else if (LIVE.on) {
-      LIVE.on = false; LIVE.reason = r.error || 'register unreachable'; paintSource();
-    }
-  }, 60000);
-}
-
-function paintSource(sample) {
-  const el = $('#registry-source'); if (!el) return;
-  const local = sample === undefined
-    ? (REG.mode === 'sample' || !REG.keys.some(k => k.source === 'studio'))
-    : sample;
-  if (MODE && MODE.mode === 'ingato' && MODE.reachable !== false) {
-    /* provider is mock, live or locked: locked is the live flag set without the authorisation flag,
-       so it must never read as live. */
-    const p = MODE.provider === 'live' ? 'live' : MODE.provider === 'locked' ? 'locked' : 'mock';
-    el.textContent = [p, MODE.store].filter(Boolean).join(' · ') + (LIVE.on ? '' : ' · cache');
-    el.dataset.stale = LIVE.on ? '0' : '1';
-    el.title = LIVE.on ? 'Read from the register just now' : 'The register did not answer: ' + (LIVE.reason || 'unreachable') + '. This is the cached copy in this browser.';
-  } else {
-    el.textContent = local ? 'sample register' : 'local register (this browser)';
-    el.dataset.stale = '0';
-    el.title = 'No register behind this deployment. Keys live in this browser only.';
-  }
-}
 
 async function localRegister({ fp, site, rotate_by, note, label }) {
   const now = Date.now();
@@ -391,32 +192,8 @@ async function localRegister({ fp, site, rotate_by, note, label }) {
   return { ok: true, mode: 'local', key, log: REG.log.length };
 }
 
-async function applyRotate(rot, t, res) {
-  const now = Date.now();
-  const newFp = res.new || t.fp;
-  const old = REG.keys.find(x => x.fp === rot.old);
-  /* old_stops_at is the register's own answer in epoch ms; the local estimate only stands in when
-     there was no register to ask. */
-  const stops = Number.isFinite(res.old_stops_at) ? res.old_stops_at : now + (rot.overlapHours || 0) * 36e5;
-  if (old) { old.retire_at = stops; old.replaced_by = newFp; }
-  if (res.key && res.key.fp) {
-    if (!REG.keys.some(x => x.fp === res.key.fp)) REG.keys.push({ ...res.key, source: res.key.source || 'studio' });
-  } else if (!REG.keys.some(x => x.fp === newFp)) {
-    REG.keys.push({ id: 'k-' + newFp, site: t.site, fp: newFp, created_at: now,
-      rotate_by: Date.parse(t.expires_on) || now + POLICY.maxAgeDays * DAY,
-      revoked_at: null, retire_at: null, label: t.name || (old && old.label) || '', source: 'studio' });
-  }
-  append('rotate', newFp, t.site, `replaces ${rot.old}; old key works for ${rot.overlapHours || 0}h`);
-  await chainNow();
-}
-
 /* ── studio state ────────────────────────────────────────── */
 const S = { bootstrap: '', accounts: [], account: null, perms: [], need: '', token: null, relay: false };
-/* Cloudflare account ids are 32 hex characters and the relay refuses anything else. This is the
-   sample account the mock's GET /api/cf/accounts returns; a real one replaces it on connect. */
-const SAMPLE_ACCOUNT = '031a915f0c89229cace77490743ba4d4';
-let ROT = null;
-let MODE = null;   /* the register's own answer: mode, store, provider */   /* set while a rotation is in flight: the key being replaced and its overlap */
 
 /* Names are Cloudflare's own permission-group names, because that is what the account
    returns and what the create call has to reference. Edit and Write are the same verb there. */
@@ -493,7 +270,7 @@ $('#btn-accounts').addEventListener('click', async () => {
 });
 
 $('#btn-demo').addEventListener('click', () => {
-  S.account = { id: SAMPLE_ACCOUNT, name: 'Instinct (sample)' };
+  S.account = { id: '31a915f0c89229cace77490743ba4d4', name: 'Instinct (sample)' };
   S.accounts = [S.account];
   $('#review-account').textContent = S.account.name;
   step(2); reveal('#card-need');
@@ -502,15 +279,13 @@ $('#btn-demo').addEventListener('click', () => {
 
 /* ── steps ───────────────────────────────────────────────── */
 function step(n) {
-  const head = $('#surface-create .surface-head');
-  if (head) head.classList.toggle('is-compact', n > 1);
   $$('#steps li').forEach(li => {
     const i = +li.dataset.step;
     li.classList.toggle('is-on', i === n);
     li.classList.toggle('is-done', i < n);
   });
 }
-function reveal(sel) { $$('#surface-create .card').forEach(c => { c.hidden = '#' + c.id !== sel; }); }
+function reveal(sel) { $$('#surface-create .card').forEach(c => { if ('#' + c.id !== sel && c.id !== 'card-connect') c.hidden = true; }); $(sel).hidden = false; }
 
 $$('#need-chips .chip').forEach(c => c.addEventListener('click', () => {
   const needs = {
@@ -603,7 +378,7 @@ async function permissionIds(names) {
 function demoToken(name, days, site) {
   const fake = 'demo_' + Array.from(crypto.getRandomValues(new Uint8Array(18))).map(b => b.toString(16).padStart(2, '0')).join('');
   fingerprint(fake).then(fp => {
-    S.token = { id: 'demo-' + fp, value: fake, name, site, fp, expires_on: new Date(Date.now() + days * DAY).toISOString(), account: S.account || { id: SAMPLE_ACCOUNT, name: 'Sample' }, demo: true };
+    S.token = { id: 'demo-' + fp, value: fake, name, site, fp, expires_on: new Date(Date.now() + days * DAY).toISOString(), account: S.account || { id: 'sample', name: 'Sample' }, demo: true };
     showToken();
   });
 }
@@ -621,9 +396,7 @@ async function showToken() {
   const strip = $('#register-strip'), note = $('#register-note'), btn = $('#btn-register');
   strip.classList.remove('is-ok');
   note.textContent = 'not registered yet';
-  btn.disabled = false;
-  btn.textContent = ROT ? 'Rotate in the register' : 'Register in Ingato';
-  if (ROT) note.textContent = `replacement for ${ROT.old} — not registered yet`;
+  btn.disabled = false; btn.textContent = 'Register in Ingato';
   step(4); reveal('#card-token');
   if (t.demo) note.textContent = 'sample token — registering writes to the local register only';
 }
@@ -637,35 +410,17 @@ $('#btn-register').addEventListener('click', async () => {
   const t = S.token; if (!t) return;
   const btn = $('#btn-register');
   btn.disabled = true; btn.textContent = 'Registering…';
-  const wasRot = ROT ? { ...ROT } : null;
-  const payload = {
+  const res = await API.register({
     fp: t.fp, site: t.site, rotate_by: t.expires_on,
     label: t.name, token_id: t.id, account_id: t.account?.id,
-    scope: S.perms.map(p => p.group).join(', ').slice(0, 120),
     note: `${t.name} · ${t.account?.name || ''}`.trim(),
-  };
-  const full = await hex(t.value);
-  const res = wasRot
-    ? await API.rotate({ fp: wasRot.old, new_fp: t.fp, new_fp_full: full,
-        overlap_hours: wasRot.overlapHours, rotate_by: t.expires_on,
-        label: t.name, scope: S.perms.map(p => p.group).join(', ').slice(0, 120),
-        token_id: t.id, account_id: t.account?.id })
-    : await API.register({ ...payload, fp_full: full });
-  const local = wasRot && !res.ok && res.offline;
-  if ((res.ok || local) && wasRot) { await applyRotate(wasRot, t, res); ROT = null; $('#rotate-banner').hidden = true; }
-  if (res.ok || local) {
+  });
+  if (res.ok) {
     $('#register-strip').classList.add('is-ok');
-    $('#register-note').textContent = wasRot
-      ? `rotated · ${t.site} · ${wasRot.old} retires in ${wasRot.overlapHours} h`
-      : `registered · ${t.site} · rotate by ${new Date(t.expires_on).toLocaleDateString()}`;
-    btn.textContent = wasRot ? 'Rotated' : 'Registered';
-    toast(res.already ? 'Already registered. Nothing to retry.'
-      : local ? 'Rotated in the local register. Ingato is not wired to this deployment.'
-      : wasRot ? 'Rotated. The old fingerprint is retiring.'
-      : res.mode === 'ingato' ? 'Registered in Ingato' : 'Registered in the local register');
+    $('#register-note').textContent = `registered · ${t.site} · rotate by ${new Date(t.expires_on).toLocaleDateString()}`;
+    btn.textContent = 'Registered';
+    toast(res.mode === 'ingato' ? 'Registered in Ingato' : 'Registered in the local register');
     renderRegistry();
-    await refresh();
-    if (typeof afterRegister === 'function') afterRegister(t);
   } else {
     btn.disabled = false; btn.textContent = 'Try again';
     toast(res.error || 'Could not register');
@@ -678,7 +433,6 @@ $('#btn-goto-registry').addEventListener('click', () => show('registry'));
 
 /* ── registry surface ────────────────────────────────────── */
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-const when = ts => new Date(typeof ts === 'number' ? ts : (Date.parse(ts) || 0)).toLocaleString();
 const fmtDate = ms => new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: '2-digit' });
 const daysLeft = (ms, now) => Math.ceil((ms - now) / DAY);
 
@@ -686,24 +440,11 @@ let FILTER = 'all', SEARCH = '';
 
 function matches(k, now) {
   const st = status(k, now);
-  const dueSoon = st === 'active' && k.rotate_by - now <= POLICY.reminderDays * DAY;
+  const dueSoon = st === 'due_soon' || (st === 'active' && k.rotate_by - now <= POLICY.reminderDays * DAY);
   const f = FILTER === 'all' ? true : FILTER === 'soon' ? dueSoon : FILTER === 'overdue' ? st === 'overdue' : st === 'revoked' || st === 'retiring';
   const q = SEARCH.trim().toLowerCase();
   const s = !q || k.site.includes(q) || (k.label || '').toLowerCase().includes(q) || k.fp.includes(q);
   return f && s;
-}
-
-function renderLog() {
-  const list = $('#log-list'); if (!list) return;
-  const rows = [...REG.log].sort((a, b) => b.seq - a.seq);
-  list.innerHTML = rows.map(r => `
-    <div class="logrow"><span class="ev">${esc(r.event)}</span><span class="ts">${when(r.ts)}</span><span>${esc(r.site || '')} ${r.fp ? '· ' + esc(r.fp) : ''} ${esc(r.note || '')}</span><span class="mono hash">${esc(String(r.hash || '').slice(0, 10))}</span></div>`).join('')
-    || '<p class="hint">No entries yet. Registering a fingerprint writes the first one.</p>';
-  const le = $('#lf-entries'), lh = $('#lf-head');
-  if (le) le.textContent = REG.log.length;
-  if (lh) lh.textContent = String(REG.head || '').slice(0, 6);
-  const ls = $('#log-source');
-  if (ls) ls.textContent = (REG.mode === 'sample' || !REG.keys.some(k => k.source === 'studio')) ? 'sample log' : 'local log (this browser)';
 }
 
 const KEY_ICON = '<svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-key"/></svg>';
@@ -741,14 +482,14 @@ function renderRegistry() {
   const counts = { active: 0, soon: 0, overdue: 0 };
   for (const k of keys) {
     const s = status(k, now);
-    if (s === 'active') { counts.active++; if (k.rotate_by - now <= POLICY.reminderDays * DAY) counts.soon++; }
+    if (activeLike(s)) { counts.active++; if (s === 'due_soon' || k.rotate_by - now <= POLICY.reminderDays * DAY) counts.soon++; }
     else if (s === 'overdue') counts.overdue++;
   }
-  const nc = $('#nav-count'); if (nc) nc.textContent = keys.length;
-  const dc = $('#dock-count'); if (dc) dc.textContent = keys.length;
-  const hk = $('#hf-keys'), hs = $('#hf-soon');
-  if (hk) hk.textContent = keys.length;
-  if (hs) hs.textContent = counts.soon + counts.overdue;
+  if (LIVE.on && REG.counts) {
+    counts.active = Number(REG.counts.active) || 0;
+    counts.soon = Number(REG.counts.due_soon) || 0;
+    counts.overdue = Number(REG.counts.overdue) || 0;
+  }
   $('#stat-active').textContent = counts.active;
   $('#stat-soon').textContent = counts.soon;
   $('#stat-overdue').textContent = counts.overdue;
@@ -774,15 +515,37 @@ function renderRegistry() {
     list.append(b);
   }
   renderHome(keys, counts, now);
-  renderLog();
   const sample = REG.mode === 'sample' || !REG.keys.some(k => k.source === 'studio');
-  paintSource(sample);
+  $('#registry-source').textContent = sample ? 'sample register' : 'local register (this browser)';
   { const rs = $('#rail-sample'); if (rs) rs.hidden = !sample; }
-  $('#settings-register-state').textContent = sample ? 'sample' : 'local';
-  $('#settings-register-mode').textContent = sample
-    ? 'Sample data in this browser. No backend is wired in this build.'
-    : 'Local register in this browser. No backend is wired in this build.';
-  verifyChain(true);
+  /* Settings tells the truth about where the keys come from, without repeating a heading or
+     showing a raw key name. */
+  const st = $('#settings-register-state');
+  if (st) st.textContent = LIVE.on ? 'live' : (sample ? 'defaults' : 'cache');
+  const url = $('#settings-register-url'); if (url) url.textContent = location.host;
+  const store = $('#settings-register-store');
+  if (store) store.textContent = LIVE.on
+    ? 'D1, its own database'
+    : sample ? 'none here, sample set'
+    : 'cached copy';
+  const mode = $('#settings-register-mode');
+  if (mode) {
+    const provider = MODE && MODE.provider;
+    mode.textContent = provider === 'live'
+      ? 'Cloudflare, live'
+      : provider === 'locked'
+        ? 'Cloudflare, locked, no real token minted'
+        : provider === 'mock'
+          ? 'sample data, no real token minted'
+          : 'not answering yet';
+  }
+  const chain = $('#settings-register-chain');
+  if (chain) chain.textContent = LIVE.on
+    ? (REG.chain ? (REG.chain.ok ? `ok · ${REG.chain.count} rows` : 'broken') : 'unchecked')
+    : 'cached copy';
+  if (LIVE.on && REG.chain) $('#stat-chain').textContent = REG.chain.ok ? 'ok' : 'broken';
+  else verifyChain(true);
+  renderReminders();
 }
 
 $$('#filter-seg button').forEach(b => b.addEventListener('click', () => {
@@ -797,15 +560,47 @@ $$('[data-goto]').forEach(b => b.addEventListener('click', () => show(b.dataset.
 $$('.rail-search').forEach(b => b.addEventListener('click', () => { show('registry'); setTimeout(() => $('#search')?.focus(), 60); }));
 $('#btn-empty-create').addEventListener('click', () => show('create'));
 
+function fmtSpan(ms) {
+  if (!Number.isFinite(ms)) return '';
+  const h = Math.max(0, Math.round(ms / 36e5));
+  return h >= 48 ? `${Math.round(h / 24)} days` : `${h} h`;
+}
+
+function renderReminders() {
+  const el = $('#reminders'); if (!el) return;
+  const list = (REG.reminders || []).filter(r => r && r.kind);
+  if (!LIVE.on || !list.length) { el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false;
+  el.innerHTML = list.slice(0, 5).map(r => {
+    const kind = String(r.kind);
+    const word = kind === 'retiring' ? 'retiring' : kind === 'overdue' ? 'overdue' : 'due soon';
+    const when = kind === 'retiring' ? `stops in ${fmtSpan(r.stops_in_ms)}`
+      : kind === 'overdue' ? 'past its rotate-by date' : `due in ${fmtSpan(r.due_in_ms)}`;
+    return `<button class="reminder" type="button" data-fp="${esc(r.fp)}"><span class="pill ${kind === 'retiring' ? 'retiring' : kind === 'overdue' ? 'overdue' : 'soon'}">${word}</span><span class="r-site">${esc(r.site || '')}</span><span class="mono">${esc(r.fp)}</span><span class="hint">${when}</span></button>`;
+  }).join('');
+  el.querySelectorAll('.reminder').forEach(b => b.addEventListener('click', () => {
+    const k = REG.keys.find(x => x.fp === b.dataset.fp);
+    if (k) { show('registry'); openDetail(k); }
+  }));
+}
+
 function openDetail(k) {
   const now = Date.now();
   $('#detail').hidden = false;
   $('#detail-title').textContent = k.site;
+  const st = status(k, now);
+  /* A retiring key is judged by when it stops, not by its rotate-by date, and a replaced key says
+     which fingerprint replaced it. Both come from the register. */
+  const stops = k.stops_at ?? k.retire_at ?? null;
+  const statusLine = st === 'retiring' && stops ? `retiring · stops ${when(stops)}`
+    : st === 'revoked' && stops ? `revoked · stopped ${when(stops)}`
+    : `${st} · ${daysLeft(k.rotate_by, now)} days to rotate-by`;
   $('#detail-facts').innerHTML = `
     <dt>Fingerprint</dt><dd class="mono">${k.fp}</dd>
-    <dt>Status</dt><dd>${status(k, now)} · ${daysLeft(k.rotate_by, now)} days to rotate-by</dd>
+    <dt>Status</dt><dd>${statusLine}</dd>
     <dt>Created</dt><dd>${fmtDate(k.created_at)}</dd>
     <dt>Rotate by</dt><dd>${fmtDate(k.rotate_by)}</dd>
+    ${k.replaced_by ? `<dt>Replaced by</dt><dd class="mono">${esc(k.replaced_by)}</dd>` : ''}
     <dt>Source</dt><dd>${esc(k.label || k.source || 'studio')}</dd>`;
   const log = REG.log.filter(r => r.fp === k.fp || r.site === k.site).slice(-12).reverse();
   $('#detail-log').innerHTML = log.map(r => `
@@ -827,14 +622,6 @@ $('#btn-ping').addEventListener('click', async () => {
   const ok = s === 'active' || s === 'retiring';
   append(ok ? 'ping-ok' : 'ping-denied', fp, k.site, s);
   await chainNow();
-  if (LIVE.on) {
-    const pr = await API.ping(k.fp);
-    renderRegistry(); openDetail(k);
-    $('#ping-result').textContent = pr.ok
-      ? `Ping ok · ${pr.status || 'active'}${pr.site ? ' · ' + pr.site : ''}. The register answered by date; it holds no value.`
-      : `Ping refused · ${pr.status || pr.error}. Rotate the key before it is used again.`;
-    return;
-  }
   const answer = ok
     ? `Ping ok · ${s}. Fingerprint on file, value not held — the register can only answer by date.`
     : `Ping refused · ${s}. Rotate the key before it is used again.`;
@@ -843,23 +630,6 @@ $('#btn-ping').addEventListener('click', async () => {
 });
 
 $('#btn-rotate').addEventListener('click', () => { $('#revoke-panel').hidden = true; $('#rotate-panel').hidden = false; });
-
-$('#btn-rotate-studio').addEventListener('click', () => {
-  const fp = $('#detail').dataset.fp;
-  const k = REG.keys.find(x => x.fp === fp); if (!k) return;
-  const now = Date.now();
-  if (['revoked', 'retiring'].includes(status(k, now))) return toast('Key is already ' + status(k, now));
-  ROT = { old: fp, site: k.site, label: k.label || k.site, overlapHours: Number($('#overlap').value) };
-  $('#rotate-panel').hidden = true;
-  show('create');
-  $('#rotate-banner').hidden = false;
-  $('#rotate-banner-text').textContent =
-    `Rotating ${fp} on ${k.site}. Mint the replacement below, then register it: ${fp} keeps working for ${ROT.overlapHours} h after that and then stops.`;
-  $('#need').value = k.label || k.site;
-  $('#token-name').value = k.label || k.site;
-  $('#reg-site').value = k.site;
-  step(1); reveal('#card-connect');
-});
 $('#btn-rotate-cancel').addEventListener('click', () => { $('#rotate-panel').hidden = true; });
 
 $('#btn-rotate-confirm').addEventListener('click', async () => {
@@ -867,7 +637,6 @@ $('#btn-rotate-confirm').addEventListener('click', async () => {
   const k = REG.keys.find(x => x.fp === fp); if (!k) return;
   const now = Date.now();
   if (['revoked', 'retiring'].includes(status(k, now))) return toast('Key is already ' + status(k, now));
-  if (LIVE.on) return toast('The register is live: rotate through the studio so the register sees the new key.');
   const overlapHours = Number($('#overlap').value);
   const newFp = Array.from(crypto.getRandomValues(new Uint8Array(4))).map(b => b.toString(16).padStart(2, '0')).join('');
   const retire = now + overlapHours * 36e5;
@@ -876,8 +645,7 @@ $('#btn-rotate-confirm').addEventListener('click', async () => {
   append('rotate', newFp, k.site, `replaces ${fp}; old key works for ${overlapHours}h`);
   await chainNow();
   toast(overlapHours ? `Rotated. Old key stops in ${overlapHours} h.` : 'Rotated. Old key stops now.');
-  renderRegistry();
-  await refresh(); openDetail(k);
+  renderRegistry(); openDetail(k);
 });
 
 $('#btn-revoke').addEventListener('click', () => { $('#rotate-panel').hidden = true; $('#revoke-panel').hidden = false; });
@@ -892,17 +660,10 @@ $('#btn-revoke-confirm').addEventListener('click', async () => {
   append('revoke', fp, k.site, 'immediate');
   await chainNow();
   toast('Revoked.');
-  renderRegistry();
-  await refresh(); openDetail(k);
+  renderRegistry(); openDetail(k);
 });
 
 async function verifyChain(quiet) {
-  if (LIVE.on) {
-    const c = await API.chain();
-    $('#stat-chain').textContent = c.ok ? 'ok' : 'broken';
-    if (!quiet) toast(c.ok ? `Chain ok · ${c.count} rows, verified by the register` : `Chain broken at row ${c.brokenAt ?? '?'}${c.reason ? ' · ' + c.reason : ''}`);
-    return;
-  }
   let prev = GENESIS, broken = null;
   for (const r of REG.log) {
     const h = await rowHash(prev, r);
@@ -915,52 +676,15 @@ async function verifyChain(quiet) {
 }
 
 $('#btn-verify').addEventListener('click', () => verifyChain(false));
-const _ex2 = $('#btn-export-2');
-if (_ex2) _ex2.addEventListener('click', () => $('#btn-export').click());
 $('#btn-export').addEventListener('click', () => {
-  if (LIVE.on) { location.href = '/api/registry/log/export?format=json'; return; }
   const blob = new Blob([JSON.stringify({ keys: REG.keys, log: REG.log, head: REG.head }, null, 1)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'ingato-log.json'; a.click();
   URL.revokeObjectURL(a.href);
 });
 
-/* ── deep links used for review shots and demos ──────────── */
-(async function demoRoute() {
-  const view = new URLSearchParams(location.search).get('demo');
-  if (!view) return;
-  S.account = { id: SAMPLE_ACCOUNT, name: 'Instinct (sample)' };
-  $('#review-account').textContent = S.account.name;
-  step(2); reveal('#card-need');
-  $('#need').value = 'Deploy a Pages site from CI and read its build logs';
-  if (view === 'need') return;
-  $('#btn-suggest').click();
-  if (view === 'review') return;
-  await demoToken('ci-deploy-pages', 90, 'ci-deploy-pages');
-  if (view === 'token') return;
-  if (view === 'registered') { await new Promise(r => setTimeout(r, 60)); $('#btn-register').click(); }
-  if (view === 'detail') { show('registry'); await new Promise(r => setTimeout(r, 80)); document.querySelector('#keylist .key')?.click(); }
-  if (view === 'rotate') { show('registry'); await new Promise(r => setTimeout(r, 80)); document.querySelector('#keylist .key')?.click(); $('#btn-rotate').click(); }
-  if (view === 'revoke') { show('registry'); await new Promise(r => setTimeout(r, 80)); document.querySelector('#keylist .key')?.click(); $('#btn-revoke').click(); }
-  if (view === 'empty') { REG = { keys: [], log: [], seq: 0, head: GENESIS, mode: 'sample' }; save(); renderRegistry(); show('registry'); }
-  if (view === 'error') { banner('Cloudflare refused the create: 9109 Unauthorized. Check that the bootstrap token still has Account API Tokens: Edit.', 'error'); }
-})();
-
 /* ── boot ────────────────────────────────────────────────── */
-const hostEl = $('#foot-host'); if (hostEl) hostEl.textContent = location.host;
-
-async function boot() {
-  /* Nothing claims to be a key until the register has answered. */
-  const src = $('#registry-source');
-  if (src) { src.textContent = 'reading the register…'; src.dataset.stale = '1'; }
-  const kl = $('#keylist');
-  if (kl) kl.innerHTML = '<p class="hint" id="keys-loading">Reading the register…</p>';
-  const [m, st] = await Promise.all([API.mode(), API.state()]);
-  MODE = m;
-  if (st.ok) adoptState(st.state);
-  else { LIVE.on = false; LIVE.reason = st.error || 'register unreachable'; }
-  await chainNow();
-  paintSource(); renderRegistry(); renderLog();
-  startReconcile();
-}
-boot();
+chainNow().then(() => renderRegistry());
+API.mode().then(m => {
+  if (m.mode === 'ingato') $('#registry-source').textContent = 'live · ingato.pages.dev';
+});
