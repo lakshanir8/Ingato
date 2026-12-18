@@ -1,6 +1,6 @@
-# Ingato Studio
+# Ingato+
 
-Working name, not final. Two products in one shell: **Token Studio** creates a Cloudflare API
+Two products in one shell: **Token Studio** creates a Cloudflare API
 token from a plain-words need and shows the value once; **Ingato** keeps the register
 (fingerprint, site, rotate-by date, status from the clock, hash-chained log). The register never
 receives the token value — only `sha256(value)[0:8]` crosses over.

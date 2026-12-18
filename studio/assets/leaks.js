@@ -69,7 +69,7 @@ function renderDecoys() {
     <div class="key" role="listitem">
       <div class="key-top">
         <span class="key-site">${esc(d.label)}</span>
-        <span class="chip ${d.status === 'watching' ? 'chip-ok' : 'chip-quiet'}">${esc(d.status)}</span>
+        <span class="chip ${d.status === 'watching' ? 'chip-accent' : 'chip-quiet'}">${esc(d.status)}</span>
       </div>
       <div class="key-meta">
         <span class="t-mono">${esc(d.fp)}</span>

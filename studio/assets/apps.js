@@ -475,7 +475,7 @@ for (const b of document.querySelectorAll('#log-seg button')) {
 function exportAll() {
   const payload = {
     exported_at: new Date().toISOString(),
-    app: 'Ingato Studio (sample build)',
+    app: 'Ingato+ (sample build)',
     register: { keys: REG.keys, log: REG.log, head: REG.head, mode: REG.mode },
     apps: APPS,
     policy: POLICY,

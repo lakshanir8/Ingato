@@ -37,10 +37,13 @@ if (_tc) _tc.addEventListener('click', () => {
 
 /* ── surfaces ─────────────────────────────────────────────── */
 const TITLES = { home: 'My apps', account: 'My account', activity: 'Activity', create: 'Create', registry: 'Register', log: 'Audit log', policy: 'Policy', settings: 'Configuration', groups: 'Groups', apis: 'APIs', leaks: 'Leak scanner', decoys: 'Decoy keys' };
+/* The product name, in one place: the page title, the brand and the document title all read it here. */
+const PRODUCT = 'Ingato+';
 function show(surface) {
   $$('.surface').forEach(s => { s.hidden = s.id !== 'surface-' + surface; });
   $$('[data-surface]').forEach(b => b.classList.toggle('is-on', b.dataset.surface === surface));
-  const tb = $('#tb-title'); if (tb) tb.textContent = TITLES[surface] || 'Ingato Studio';
+  const tb = $('#tb-title'); if (tb) tb.textContent = TITLES[surface] || PRODUCT;
+  document.title = surface === 'home' ? PRODUCT : TITLES[surface] + ' · ' + PRODUCT;
   const dock = $('#dock');
   if (dock) {
     /* four slots: Home, Create, Register, More — Log, Policy and Settings live behind More */
