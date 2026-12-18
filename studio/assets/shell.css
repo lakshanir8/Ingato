@@ -794,3 +794,36 @@ body.rail .nav{margin:0;padding:12px 4px}
   padding: 2px 9px;
   color: var(--fg-muted);
 }
+
+/* -- alerts: one switch per channel -------------------------
+   A real switch, 44px wide inside a 44px hit region, drawn from the same tokens as every other
+   control here. Off is the default and reads as off: no colour, no thumb to the right. */
+.field .tgl,.alert-channel .tgl{appearance:none;-webkit-appearance:none;position:relative;flex:0 0 44px;
+  width:44px;min-width:44px;max-width:44px;height:26px;padding:0;margin:0;
+  border-radius:999px;background:var(--fill-muted);border:1px solid var(--border-strong);cursor:pointer;transition:background .18s}
+.tgl::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
+  background:var(--fg-muted);transition:transform .18s,background .18s}
+.tgl:checked{background:var(--primary-control);border-color:var(--primary-control)}
+.tgl:checked::after{transform:translateX(18px);background:var(--primary-control-fg)}
+.tgl:focus-visible{outline:none;box-shadow:0 0 0 3px var(--ring-halo)}
+.alert-channel{padding:14px 20px 6px;border-top:1px solid var(--border)}
+.alert-channel:first-of-type{border-top:0;padding-top:6px}
+.alert-channel .field-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
+.alert-channel[data-on="on"] .field-label{font-weight:600}
+.alert-channel .input{margin-top:6px}
+
+/* the new tables carry three, four or five cells, so each names its own columns instead of
+   inheriting the three-column permission table */
+.trow.cols-2{grid-template-columns:minmax(0,1fr) auto}
+.trow.cols-4{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 110px 100px}
+#import-dupes .trow.cols-3{grid-template-columns:52px 96px minmax(0,1fr)}
+#import-errors .trow.cols-4{grid-template-columns:52px 96px minmax(0,1.3fr) minmax(0,1.7fr)}
+#alerts-log .trow.cols-4{grid-template-columns:170px 90px minmax(0,1fr) minmax(0,1fr)}
+#scan-table .trow.cols-4{grid-template-columns:minmax(0,1.4fr) 110px 110px 100px}
+@media (max-width:680px){
+  #import-create .trow,#import-dupes .trow,#import-errors .trow,#alerts-log .trow,#scan-table .trow{grid-template-columns:minmax(0,1fr)}
+  #import-create .trow span:empty,#import-dupes .trow span:empty,#import-errors .trow span:empty,#alerts-log .trow span:empty{display:none}
+}
+.alert-channel .field-row{align-items:center}
+#surface-alerts .row,#surface-import .row{align-items:center}
+#surface-alerts .row .btn,#surface-import .row .btn{width:auto}
