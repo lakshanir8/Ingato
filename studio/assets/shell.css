@@ -794,3 +794,8 @@ body.rail .nav{margin:0;padding:12px 4px}
   padding: 2px 9px;
   color: var(--fg-muted);
 }
+
+/* ── leak scanner and decoy keys (18 Dec) ──────────────────
+   A row of actions inside a list row: the list row already carries the card's padding, so the
+   action row must not add it again. */
+.key .row{padding:0;margin-top:10px}
