@@ -820,7 +820,11 @@ html{scroll-padding-top:12px}
 .ctl input:focus-visible,.ctl select:focus-visible{outline:2px solid var(--focus-ring, var(--fg));outline-offset:2px}
 .ctl input:disabled,.ctl select:disabled{opacity:.55;cursor:not-allowed}
 .ctl .unit{font-size:var(--text-caption);color:var(--fg-muted);min-width:16px}
-.ctl .btn{height:34px;padding:0 12px}
+/* a save button is anchored to the field it saves: one size at every width, never stretched */
+.ctl .btn{height:34px;padding:0 12px;width:auto;min-width:64px;justify-self:start;align-self:center}
+/* the theme control reads as one button: a single icon in a bordered tap target */
+.theme-btn{border:1px solid var(--border);border-radius:var(--radius-sm);width:32px;height:32px;display:grid;place-items:center}
+.theme-btn:hover{border-color:var(--border-strong)}
 .card>.row{padding:16px 20px 20px}
 #settings-apps .appline{display:flex;align-items:center;gap:12px;margin:10px 20px 0;padding:10px 12px;
   border:1px solid var(--border);border-radius:var(--radius-sm)}
