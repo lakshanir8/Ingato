@@ -9,7 +9,10 @@
   "scripts": {
     "start": "node server/server.mjs",
     "test": "node --test --test-concurrency=1 test/*.test.mjs",
-    "test:all": "./dev/test-all.sh"
+    "test:all": "./dev/test-all.sh",
+    "scan": "node scripts/secret-scan.mjs",
+    "scan:history": "node scripts/secret-scan.mjs --history",
+    "scan:baseline": "node scripts/secret-scan.mjs --history --update-baseline"
   },
   "dependencies": {},
   "optionalDependencies": { "pg": "8.13.1", "mysql2": "3.11.3" }
