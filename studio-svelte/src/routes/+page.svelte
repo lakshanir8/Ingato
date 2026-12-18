@@ -96,7 +96,7 @@
       {#if apps.length}
         <div class="app-grid">
           {#each apps as app (app.fp)}
-            <AppTile {app} size={ui.tile.size} radius={ui.tile.radius} />
+            <AppTile {app} size={ui.tile.size} radius={ui.tile.radius} placement={ui.icon.placement} />
           {/each}
         </div>
       {:else}
