@@ -52,26 +52,33 @@ Two surfaces, both local to the tab: **Leak scanner** and **Decoy keys**.
 
 ## 4. In the repository, for free
 
-`.github/workflows/secret-scan.yml` runs on every push, once a day at 03:17 UTC, and on demand:
+`.github/workflows/secret-scan.yml` runs on every push, once a day at 03:17 UTC, and on demand. Scope is deliberate:
 
-```yaml
-- uses: actions/checkout@v4
-  with: { fetch-depth: 0 }      # the scan reads every commit, not just the tip
-- run: node scripts/scan.mjs . --history --out secret-scan-report.json
-```
+| Trigger | Command | What it reads |
+| --- | --- | --- |
+| push, manual | `node scripts/scan.mjs . --history` | the working tree and the history of the branch being built |
+| schedule | `node scripts/scan.mjs . --history --all-refs` | the working tree and every ref in the repository |
 
-No `npm ci`, no third-party action beyond checkout and the artifact upload, so it fits the public-repo free tier.
+A push judges the branch it is building. The repo-wide sweep is the daily run, so a leak on a quiet branch is found there
+and does not fail someone else's pull request. `--all-refs` is available by hand for the same sweep.
+
+No `npm ci`, no third-party action beyond checkout and the artifact upload, so it fits the public-repo free tier. When a
+run fails, the report is printed to the log and each new finding is also an annotation on the run page (rule, file, line,
+fingerprint), so a red run says what it found without anyone needing the log.
 
 ```bash
-node scripts/scan.mjs .                     # the working tree
-node scripts/scan.mjs . --history           # every commit's added lines, with the commit and file
-node scripts/scan.mjs . --history --update-baseline   # accept what is in the repository now
+node scripts/scan.mjs .                              # the working tree
+node scripts/scan.mjs . --history                    # this branch's commits, with the commit and file
+node scripts/scan.mjs . --history --all-refs         # every branch, every commit
+node scripts/scan.mjs . --history --all-refs --update-baseline   # accept what is in the repository now
 ```
 
-- **Baseline.** `.ingato-baseline.json` lists `{ rule, fp, file }` for findings that were already there. A finding whose
-  rule, fingerprint and file are in the baseline does not fail the run. Matching ignores the line number, so an edit above
-  a known finding does not resurrect it. This repository's baseline holds three old test fixtures, all in files that are
-  not in the working tree.
+- **Baseline.** `.ingato-baseline.json` lists `{ rule, fp, file }` for findings that were already there. Matching is on
+  **rule and fingerprint only**: the file is recorded for reading, not for matching, so a rename, a copied fixture or the
+  same value on another branch cannot resurrect an accepted finding, and an edit above it cannot either. This repository's
+  baseline holds nine key-shaped values, all test fixtures: three from older branches (`test/studio.test.mjs`,
+  `test/features.test.mjs`, `test/roles.test.mjs`) and six from the sibling `feat/rotation-runner` branch's tests. None is
+  in the working tree, and none is a key.
 - **Exit codes.** 0 clean or fully baselined, 1 something new, 2 a usage error.
 - **Report.** `--out` writes the whole run as JSON: rule, name, severity, file, line, `fp`, commit, baselined, and the
   decoy label when the decoys file named it. Fingerprints only, so a report is safe to attach to a run and safe to import.

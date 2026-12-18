@@ -59,6 +59,12 @@ test('baseline hides known findings and flags new ones; history is scanned with 
 
   assert.equal(run(['.', '--history'], d).status, 0, 'a known finding is quiet');
 
+  /* The baseline matches on rule and fingerprint, not on the path: the same accepted value moved somewhere else is
+     still accepted, so a rename or a copied fixture cannot resurrect it. */
+  writeFileSync(join(d, 'moved.txt'), 'k=' + GL + '\n');
+  g('add', '.'); g('commit', '-qm', 'move');
+  assert.equal(run(['.', '--history'], d).status, 0, 'the same value at another path is still known');
+
   writeFileSync(join(d, 'new.txt'), 'n=' + NPM + '\n');
   r = run(['.', '--history'], d);
   assert.equal(r.status, 1);
@@ -89,6 +95,25 @@ test('a decoy found where it was planted passes; anywhere else it fails and is n
   assert.equal(r.status, 1, 'the same decoy somewhere else is a use nobody made');
   assert.match(r.stdout, /DECOY "staging canary"/);
   assert.ok(!r.stdout.includes(decoy));
+});
+
+test('a push scans this branch only; --all-refs sweeps every branch', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'base.txt'), 'clean\n'); g('add', '.'); g('commit', '-qm', 'base');
+  /* another branch carries the value, this one does not */
+  g('checkout', '-q', '-b', 'other');
+  writeFileSync(join(d, 'other.env'), 'TOKEN=' + NPM + '\n'); g('add', '.'); g('commit', '-qm', 'other');
+  g('checkout', '-q', '-');
+  writeFileSync(join(d, 'mine.txt'), 'clean too\n'); g('add', '.'); g('commit', '-qm', 'mine');
+
+  let r = run(['.', '--history'], d);
+  assert.equal(r.status, 0, "another branch's commit must not fail this branch");
+  assert.ok(!r.stdout.includes(NPM));
+
+  r = run(['.', '--history', '--all-refs'], d);
+  assert.equal(r.status, 1, 'the repo-wide sweep finds it');
+  assert.match(r.stdout, /npm-access-token/);
+  assert.ok(!r.stdout.includes(NPM));
 });
 
 test('a value in the working tree is found without --history', () => {

@@ -1,9 +1,45 @@
 {
   "version": 1,
   "tool": "ingato-scan",
-  "generated": "2026-12-18T17:35:30.167Z",
-  "note": "Findings that were already in this repository when the scan was adopted. The scan fails only on a finding whose rule, fingerprint and file are not listed here. Fingerprints only: no value is stored, and none can be recovered from one.",
+  "generated": "2026-12-18T17:41:54.542Z",
+  "note": "Findings that were already in this repository when the scan was adopted. The scan fails only on a finding whose rule and fingerprint are not listed here; the file is recorded for reading, not for matching, so a move or another branch cannot bring an accepted value back. Fingerprints only: no value is stored, and none can be recovered from one.",
   "findings": [
+    {
+      "rule": "bearer-token",
+      "fp": "fbe65262",
+      "file": "rotation-runner/test/cloudflare.test.mjs",
+      "commit": "b73753838f25190797c3e5b5a2d6e1d8606e9084"
+    },
+    {
+      "rule": "private-key-block",
+      "fp": "3021d90e",
+      "file": "rotation-runner/test/config-log.test.mjs",
+      "commit": "b73753838f25190797c3e5b5a2d6e1d8606e9084"
+    },
+    {
+      "rule": "assigned-secret",
+      "fp": "97159d87",
+      "file": "rotation-runner/test/github.test.mjs",
+      "commit": "b73753838f25190797c3e5b5a2d6e1d8606e9084"
+    },
+    {
+      "rule": "bearer-token",
+      "fp": "97159d87",
+      "file": "rotation-runner/test/github.test.mjs",
+      "commit": "b73753838f25190797c3e5b5a2d6e1d8606e9084"
+    },
+    {
+      "rule": "assigned-secret",
+      "fp": "2fdc7f55",
+      "file": "rotation-runner/test/ingato.test.mjs",
+      "commit": "b73753838f25190797c3e5b5a2d6e1d8606e9084"
+    },
+    {
+      "rule": "bearer-token",
+      "fp": "2fdc7f55",
+      "file": "rotation-runner/test/ingato.test.mjs",
+      "commit": "b73753838f25190797c3e5b5a2d6e1d8606e9084"
+    },
     {
       "rule": "assigned-secret",
       "fp": "7edbc4e9",

@@ -13,6 +13,12 @@ All notable changes are listed here. Format follows [Keep a Changelog](https://k
 - 96 new tests: `test/scan`, `test/scanner`, `test/decoy`, `test/leaks-store`, `test/decoys`.
 - Docs: [LEAKS](docs/LEAKS.md).
 
+### Fixed
+- The Secret scan workflow scanned every branch's history on a push, so a sibling branch's test fixtures failed an
+  unrelated branch's run (first red run: 50351568264 on `feat/leak-decoy`). A push now scans the branch it is building and
+  the daily run sweeps every ref with `--all-refs`; the baseline matches on rule and fingerprint instead of rule,
+  fingerprint and file; and a failing run prints its report and annotates each new finding on the run page.
+
 ### Brought across
 - The scanner, the CLI with `--history` and its baseline, the decoy table and endpoints, `decoy-tripped`, `leak/report`
   and the alert sender come from the earlier console branch (`ui/console`, commits 06f8862 and 5b7bfd2). They were adapted
