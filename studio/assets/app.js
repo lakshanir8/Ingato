@@ -27,7 +27,13 @@ function setTheme(t, persist = true) {
 })();
 $$('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
 function markTheme(){ const cur = document.documentElement.dataset.theme || 'system';
-  $$('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === cur))); }
+  $$('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === cur)));
+  /* one control, and the icon says which mode it is in: sun, moon, or the device for system */
+  const use = document.querySelector('#theme-cycle use');
+  if (use) use.setAttribute('href', '/assets/icons.svg#ic-' + (cur === 'dark' ? 'moon' : cur === 'light' ? 'sun' : 'device'));
+  const btn = document.getElementById('theme-cycle');
+  if (btn) { btn.setAttribute('aria-label', 'Theme: ' + cur); btn.title = 'Theme: ' + cur; }
+}
 markTheme();
 const _tc = $('#theme-cycle');
 if (_tc) _tc.addEventListener('click', () => {

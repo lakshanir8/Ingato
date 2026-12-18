@@ -4,6 +4,9 @@
    Fill tokens are not in the token file; they are derived from the measured overlays
    (6% and 12% of the foreground, light and dark) and marked as derived. */
 
+/* A hidden element is hidden: a class that sets display must never out-vote the attribute. */
+[hidden]{display:none!important}
+
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:var(--canvas)}
 body{
@@ -103,7 +106,8 @@ html[data-theme="dark"]{
 .nav-group{margin:12px 0 4px;padding:0 16px 8px;font-size:13px;line-height:18px;font-weight:600;color:var(--fg-muted)}
 .nav-group:first-child{margin-top:0}
 .nav-item{
-  display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:var(--radius-sm);
+  display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border:0;border-radius:var(--radius-sm);
+  width:100%;background:none;font:inherit;text-align:left;cursor:pointer;
   color:var(--fg-muted);text-decoration:none;font-size:var(--text-control);
   transition:background var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out);
 }
