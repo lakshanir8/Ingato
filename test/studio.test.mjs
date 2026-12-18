@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 /* Ingato Studio register: the rules, the clock, the chain, and the four proofs the owner will check.
    Runs on SQLite always, and on Postgres and MySQL when PGK_TEST_PG / PGK_TEST_MYSQL are set. */
 import test, { describe, before, after } from 'node:test';

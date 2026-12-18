@@ -35,54 +35,34 @@
 </script>
 
 <svelte:head>
-  <link rel="stylesheet" href="/assets/tokens.css" />
-  <link rel="stylesheet" href="/assets/shell.css" />
   <title>Register · Ingato+</title>
 </svelte:head>
 
-<div class="app">
-  <aside class="sidebar" aria-label="Sections">
-    <div class="side-top">
-      <a class="brand" href="/">
-        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="15" height="15" aria-hidden="true"><circle cx="16" cy="16" r="5.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M16 3.5v7M16 21.5v7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
-        <span class="brand-name">Ingato<span>+</span></span>
-      </a>
-    </div>
-    <nav class="nav">
-      <p class="nav-group">Keys</p>
-      <a class="nav-item" href="/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-home"/></svg><span>My apps</span></a>
-      <a class="nav-item is-on" href="/registry"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-key"/></svg><span>Register</span></a>
-    </nav>
-  </aside>
+<div class="greet">
+  <div>
+    <h1>Register</h1>
+    <p class="lede">Every key you track, its fingerprint, and when it is due.</p>
+  </div>
+  <div class="greet-tools">
+    <label class="search"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-search"/></svg><input type="search" placeholder="Search keys…" aria-label="Search keys" bind:value={q} /></label>
+  </div>
+</div>
 
-  <main class="main" id="main">
-    <div class="greet">
-      <div>
-        <h1>Register</h1>
-        <p class="lede">Every key you track, its fingerprint, and when it is due.</p>
-      </div>
-      <div class="greet-tools">
-        <label class="search"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-search"/></svg><input type="search" placeholder="Search keys…" aria-label="Search keys" bind:value={q} /></label>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-head"><h2>Keys</h2><span class="hint">{state}</span></div>
-      {#if rows.length}
-        <div class="rows">
-          {#each rows as k (k.fp)}
-            <div class="row">
-              <div class="who">
-                <b>{k.site}</b>
-                <span>{k.label || 'no label'} · fp {k.fp} · rotates {day(k.rotate_by)}</span>
-              </div>
-              <span class="pill" data-state={k.s}>{STATUS_LABEL[k.s] || k.s}</span>
-            </div>
-          {/each}
+<div class="card">
+  <div class="card-head"><h2>Keys</h2><span class="hint">{state}</span></div>
+  {#if rows.length}
+    <div class="rows">
+      {#each rows as k (k.fp)}
+        <div class="row">
+          <div class="who">
+            <b>{k.site}</b>
+            <span>{k.label || 'no label'} · fp {k.fp} · rotates {day(k.rotate_by)}</span>
+          </div>
+          <span class="pill" data-state={k.s}>{STATUS_LABEL[k.s] || k.s}</span>
         </div>
-      {:else}
-        <p class="body" style="margin:12px 20px 20px">{ok ? 'No keys yet. A key is a site with a fingerprint behind it.' : 'The register is not answering, so there is nothing to show.'}</p>
-      {/if}
+      {/each}
     </div>
-  </main>
+  {:else}
+    <p class="body" style="margin:12px 20px 20px">{ok ? 'No keys yet. A key is a site with a fingerprint behind it.' : 'The register is not answering, so there is nothing to show.'}</p>
+  {/if}
 </div>

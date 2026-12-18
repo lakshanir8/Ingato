@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 /* The Studio register and Ingato's own core are the same register, not two. They share the pgk_*
    tables, the same canonical row string and the same hash, so a row written by one verifies under the
    other, and the two status functions cannot drift apart without this failing. */

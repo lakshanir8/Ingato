@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 /* The findings store: list, filter, resolve, and the decoy watch that turns a hit into an alert with the time, the place
    and the label. No backend, no value kept. */
 

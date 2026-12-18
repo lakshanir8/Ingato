@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 /* The scanner: every rule fires on its own shape, the value never comes back, and the things that look like keys but are
    not stay out. Fixtures are built at run time from a seeded generator, so no key-shaped literal sits in this file: the
    repository's own secret scan reads this file too, and a fixture that tripped it would be noise in every run. */

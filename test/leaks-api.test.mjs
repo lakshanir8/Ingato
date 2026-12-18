@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 /* Findings and decoys in the register, as the leak and decoy pages call them.
    The property that matters: a finding is a fingerprint, a rule and a place. Nothing here can hold a value. */
 import test, { describe, before, after, beforeEach } from 'node:test';

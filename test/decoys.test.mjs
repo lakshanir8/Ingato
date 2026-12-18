@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 /* The engine half of gaps 3 and 4: decoy keys in the register, a decoy answering a ping exactly like an unknown key while
    logging decoy-tripped, the leak report endpoint, and the alert pipeline that carries a decoy trip to the owner.
    Ported from test/features.test.mjs on the console branch, adapted to this branch's core (no owner column here), and run

@@ -20,3 +20,4 @@ async function call(path, { method = 'GET', body } = {}) {
 export const getUI = () => call('/api/studio/ui');
 export const saveUI = (patch) => call('/api/studio/ui', { method: 'POST', body: patch });
 export const getState = () => call('/api/registry/state');
+export const getPolicy = () => call('/api/registry/policy');

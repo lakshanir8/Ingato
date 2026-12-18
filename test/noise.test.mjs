@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { sqliteAdapter } from '../adapters/sqlite.mjs'; import * as C from '../functions/_lib/core.js';
 const T0 = Date.parse('2026-12-06T00:00:00Z'), hx = n => n.toString(16).padStart(8, '0');

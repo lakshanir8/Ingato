@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 /* The HTTP layer, tested as the pages call it: a Request in, a Response out.
 
    These hold the gates that matter more than the happy path — a test send needs the phrase, a run
@@ -127,7 +128,7 @@ test('import commit refuses to write with no register', async () => {
 
 test('import commit refuses a file with a value column before it touches the register', async () => {
   const body = { text: 'site,label,rotate_by,fingerprint,value\napp.example.com,Deploy,2027-01-31,3f9a1c2d,secret\n' };
-  const r = await importer({ request: req('/api/import/commit', { method: 'POST', body }), env: {}, params: { path: ['commit'] } });
+  const r = await importer({ request: req('/api/import/commit', { method: 'POST', body }), env: NO_REGISTER, params: { path: ['commit'] } });
   assert.equal(r.status, 422);
   assert.match((await r.json()).error, /nothing was written/);
 });

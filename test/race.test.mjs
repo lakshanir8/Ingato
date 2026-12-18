@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 /* Two separate connections (like two server processes) fire the same rule-checked writes at the same time. */
 import test, { describe, before, after } from 'node:test'; import assert from 'node:assert/strict';
 import { sqliteAdapter } from '../adapters/sqlite.mjs'; import * as C from '../functions/_lib/core.js';

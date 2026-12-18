@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 /* The Studio API as the interface calls it: the register behind PageGate, and the Cloudflare relay in
    front of the mock. Proves the four checks the owner will make through HTTP, plus the one property
    that matters most: no secret is ever stored. */

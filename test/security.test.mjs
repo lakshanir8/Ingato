@@ -1,3 +1,4 @@
+import './_no-network.mjs';
 /* Hostile-input probes against the running server. Written by the author of the code, not an independent audit. */
 import test from 'node:test'; import assert from 'node:assert/strict'; import net from 'node:net'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
 import { createServer } from '../server/server.mjs';
