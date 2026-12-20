@@ -265,6 +265,15 @@ function renderLauncher() {
   const pin = document.getElementById('home-pinned');
   const all = document.getElementById('home-all');
   if (!pin || !all) return;
+  /* An empty register shows the three ways in, not two empty sections. This is the renderer that
+     actually runs on home (it replaces app.js's renderHome), so the toggle lives here. */
+  const first = document.getElementById('home-first');
+  const pinTitle = document.getElementById('home-pinned-title');
+  const allTitle = document.getElementById('home-all-title');
+  const empty = !APPS.length;
+  if (first) first.hidden = !empty;
+  if (pinTitle) pinTitle.hidden = empty;
+  if (allTitle) allTitle.hidden = empty;
   const q = APPSEARCH.trim().toLowerCase();
   const list = sortApps(APPS.filter(a => !q || a.name.toLowerCase().includes(q) || (a.site || '').toLowerCase().includes(q)));
   const pinned = list.filter(a => a.pinned);
