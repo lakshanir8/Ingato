@@ -41,16 +41,15 @@ export async function runnerSchedule(db, now) {
 export async function onRequest({ request, env, params }) {
   const db = env && env.DB;
   if (!db) return J({ ok: false, error: 'no database bound' }, 503);
-  const route = segments(params).join('/');
+  const route = segments(params);
   const now = nowOf(env);
 
-  /* The token is checked before anything else, so an unauthenticated caller learns nothing about
-     the register, not even whether a route exists. */
-  if (!(await runnerTokenOk(env, request.headers.get('authorization')))) {
-    return J({ ok: false, error: 'runner token required' }, 401);
-  }
-
   try {
+    /* The token is checked before anything else, so an unauthenticated caller learns nothing
+       about the register, not even whether a route exists. */
+    if (!(await runnerTokenOk(env, request.headers.get('authorization')))) {
+      return J({ ok: false, error: 'runner token required' }, 401);
+    }
     await S.init(db);
     if (request.method === 'GET') {
       if (route === 'schedule') return J(await runnerSchedule(db, now));
