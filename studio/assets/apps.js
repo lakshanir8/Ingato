@@ -327,7 +327,7 @@ function renderLauncher() {
     })));
   });
 })();
-renderHome = renderLauncher;
+window.renderHome = renderLauncher;
 
 /* ── app dialog: name, site, logo, pin, delete ───────────────────────────── */
 function openAppDialog(app) {
