@@ -184,7 +184,11 @@ const overlap = h => {
   return n;
 };
 const rotateByOf = (b, now) => {
-  const t = b.rotate_by == null ? now + POLICY.maxAgeDays * DAY : Date.parse(b.rotate_by);
+  /* a caller may hand us a date string (the pages) or epoch milliseconds (the importer, which has
+     already parsed and checked the date): both are a date, so both are accepted here */
+  const raw = b.rotate_by;
+  const numeric = typeof raw === 'number' ? raw : (/^\d{10,14}$/.test(String(raw == null ? '' : raw).trim()) ? Number(String(raw).trim()) : null);
+  const t = raw == null ? now + POLICY.maxAgeDays * DAY : (numeric == null ? Date.parse(raw) : numeric);
   if (!Number.isFinite(t)) throw new Err(422, 'rotate_by must be a date');
   if (t <= now) throw new Err(422, 'rotate_by must be in the future');
   if (t > now + POLICY.maxAgeDays * DAY) throw new Err(422, 'Max key age policy: rotate_by is more than ' + POLICY.maxAgeDays + ' days away');
