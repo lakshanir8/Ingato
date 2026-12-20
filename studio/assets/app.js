@@ -546,7 +546,8 @@ function renderRegistry() {
     list.append(b);
   }
   renderHome(keys, counts, now);
-  const sample = REG.mode === 'sample' || !REG.keys.some(k => k.source === 'studio');
+  /* Only a page actually running on sample data says so. An empty register is empty, not sample. */
+  const sample = REG.mode === 'sample';
   $('#registry-source').textContent = sample ? 'sample register' : 'local register (this browser)';
   { const rs = $('#rail-sample'); if (rs) rs.hidden = !sample; }
   /* Settings tells the truth about where the keys come from, without repeating a heading or

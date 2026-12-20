@@ -280,6 +280,8 @@ function renderLauncher() {
   if (firstCard) firstCard.hidden = !nothing;
   if (pinHead) pinHead.hidden = nothing;
   if (allHead) allHead.hidden = nothing;
+  /* nothing to list means no list at all, not an empty one with a placeholder line */
+  if (nothing) { pin.innerHTML = ''; all.innerHTML = ''; }
   const pinned = list.filter(a => a.pinned);
   pin.innerHTML = '';
   if (!pinned.length) {
