@@ -885,3 +885,7 @@ html{scroll-padding-top:12px}
    A row of actions inside a list row: the list row already carries the card's padding, so the
    action row must not add it again. */
 .key .row{padding:0;margin-top:10px}
+
+/* the first-run card's rows are choices, so they read as controls, not as links */
+.card-cta.btn.ghost{background:var(--fill-muted);border:1px solid var(--fill-hover);color:var(--fg)}
+.card-cta.btn.ghost:hover{background:var(--fill-hover)}

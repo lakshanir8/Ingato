@@ -284,8 +284,9 @@ function renderLauncher() {
   if (nothing) { pin.innerHTML = ''; all.innerHTML = ''; }
   const pinned = list.filter(a => a.pinned);
   pin.innerHTML = '';
-  if (!pinned.length) {
-    pin.innerHTML = `<p class="lede">${APPS.length ? 'Nothing pinned yet. Use the pin on a tile or in the app menu.' : 'No apps yet.'}</p>`;
+  /* an empty launcher has already been cleared above: do not write a placeholder line back into it */
+  if (!pinned.length && !nothing) {
+    pin.innerHTML = `<p class="lede">Nothing pinned yet. Use the pin on a tile or in the app menu.</p>`;
   }
   for (const a of pinned) {
     const el = document.createElement('div');
