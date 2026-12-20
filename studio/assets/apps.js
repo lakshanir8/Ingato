@@ -494,7 +494,8 @@ function logRows() {
   const want = LOG_GROUPS[LOGFILTER] || [];
   return rows.filter(r => want.some(w => String(r.event).startsWith(w)));
 }
-const _renderLog = renderLog;
+/* app.js may not define renderLog in this build; wrapping an undefined name aborted the script. */
+const _renderLog = typeof renderLog === 'function' ? renderLog : function () {};
 renderLog = function () {
   _renderLog();
   const list = document.getElementById('log-list');
