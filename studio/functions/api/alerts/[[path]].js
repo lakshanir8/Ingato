@@ -22,6 +22,9 @@ export async function onRequest({ request, env, params }) {
 
   try {
     if (route === 'settings' && method === 'GET') {
+      /* The table is created on first use. A read that came before any write answered
+         "no such table: alert_settings", which a first-time visitor would see as a broken page. */
+      await ensureSchema(env);
       const stored = await loadSettings(env);
       const { settings, errors, warnings } = validateSettings(stored || defaultSettings());
       return json({ ok: true, settings: publicSettings(settings), errors, warnings, armed: armedChannels(settings), limits: { maxPerDay: LIMITS.maxPerDay, gapHours: LIMITS.gapHours, attempts: LIMITS.attempts } });
