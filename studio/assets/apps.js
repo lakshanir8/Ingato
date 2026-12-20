@@ -265,17 +265,17 @@ function renderLauncher() {
   const pin = document.getElementById('home-pinned');
   const all = document.getElementById('home-all');
   if (!pin || !all) return;
-  /* An empty register shows the three ways in, not two empty sections. This is the renderer that
-     actually runs on home (it replaces app.js's renderHome), so the toggle lives here. */
-  const first = document.getElementById('home-first');
-  const pinTitle = document.getElementById('home-pinned-title');
-  const allTitle = document.getElementById('home-all-title');
-  const empty = !APPS.length;
-  if (first) first.hidden = !empty;
-  if (pinTitle) pinTitle.hidden = empty;
-  if (allTitle) allTitle.hidden = empty;
   const q = APPSEARCH.trim().toLowerCase();
   const list = sortApps(APPS.filter(a => !q || a.name.toLowerCase().includes(q) || (a.site || '').toLowerCase().includes(q)));
+  /* An empty launcher shows the three ways in, not two empty sections. Decided from the list this
+     renderer is about to draw, not from a binding read earlier in the boot. */
+  const firstCard = document.getElementById('home-first');
+  const pinHead = document.getElementById('home-pinned-title');
+  const allHead = document.getElementById('home-all-title');
+  const nothing = !list.length && !q;
+  if (firstCard) firstCard.hidden = !nothing;
+  if (pinHead) pinHead.hidden = nothing;
+  if (allHead) allHead.hidden = nothing;
   const pinned = list.filter(a => a.pinned);
   pin.innerHTML = '';
   if (!pinned.length) {
