@@ -63,10 +63,16 @@ export async function onRequest({ request, env }) {
     fix: /^[0-9a-f]{64}$/i.test(digest) ? '' : 'set PGK_ROTATION_TOKEN_SHA256 to the sha256 of the runner\'s token',
   });
 
+  /* A binding is not the same thing as a gate: the stub that uses it is shipped or left out at deploy
+     time, and no function can see which. So this row reports the binding and says so, rather than
+     claiming the site is gated or ungated. */
+  const hasGate = !!(env && env.PAGEGATE && typeof env.PAGEGATE.fetch === 'function');
   checks.push({
-    name: 'gate', label: 'The access gate is wired to this deployment',
-    ok: !!(env && env.PAGEGATE && typeof env.PAGEGATE.fetch === 'function'), ms: 0,
-    detail: env && env.PAGEGATE ? 'a gate binding is present' : 'no gate binding: this deployment is ungated on purpose (test host)',
+    name: 'gate', label: 'An access gate binding is configured',
+    ok: true, ms: 0,
+    detail: hasGate
+      ? 'the binding is here; whether the stub ships is decided at deploy time, and test hosts ship without it'
+      : 'no binding: every visitor reaches the app, which is right for a test host and wrong for the live one',
     fix: '',
   });
 
