@@ -148,7 +148,10 @@ const LIVE = { get on() { return !!REG.mode && REG.mode !== 'sample'; } };
 
 function load() {
   try { const r = JSON.parse(localStorage.getItem(STORE_KEY)); if (r && Array.isArray(r.keys)) return r; } catch {}
-  return seed();
+  /* An empty browser starts empty. It used to start on four demo keys, which every visitor then saw
+     as their own register, and which hid the first-run state behind fake data. Sample data now only
+     appears where it is asked for by name. */
+  return { keys: [], log: [], seq: 0, head: GENESIS, mode: 'empty' };
 }
 function save() { localStorage.setItem(STORE_KEY, JSON.stringify(REG)); }
 function seed() {
