@@ -273,6 +273,9 @@ function renderLauncher() {
   const pinHead = document.getElementById('home-pinned-title');
   const allHead = document.getElementById('home-all-title');
   const nothing = !list.length && !q;
+  /* a marker the deploy check reads, so "is the first run showing" is answered by the page itself */
+  document.documentElement.dataset.homeEmpty = String(nothing);
+  document.documentElement.dataset.homeApps = String(list.length);
   if (firstCard) firstCard.hidden = !nothing;
   if (pinHead) pinHead.hidden = nothing;
   if (allHead) allHead.hidden = nothing;
