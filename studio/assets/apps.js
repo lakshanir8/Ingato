@@ -37,9 +37,10 @@ function closeDialog() {
   if (DLG.onClose) { const f = DLG.onClose; DLG.onClose = null; f(); }
   if (DLG.last && DLG.last.focus) DLG.last.focus({ preventScroll: true });
 }
-document.getElementById('dlg-scrim').addEventListener('click', e => {
-  if (e.target.id === 'dlg-scrim') closeDialog();
-});
+{
+  const scrim = document.getElementById('dlg-scrim');
+  if (scrim) scrim.addEventListener('click', e => { if (e.target.id === 'dlg-scrim') closeDialog(); });
+}
 
 /* ── menu: one popover, anchored to the control that opened it ───────────── */
 const MENU = { el: null, anchor: null };

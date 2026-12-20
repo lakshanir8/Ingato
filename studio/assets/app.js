@@ -141,6 +141,10 @@ const fingerprint = async (value) => (await hex(value)).slice(0, 8);
 /* ── register store ──────────────────────────────────────── */
 const STORE_KEY = 'ingato-studio-register-v1';
 let REG = load();
+/* Whether the register behind this page is real. It is not when the page is running on sample data;
+   every stat, chain badge and live control is gated on this. Declared here because app.js used it
+   before anything defined it, which threw at boot and left the home surface unrendered. */
+const LIVE = { get on() { return !!REG.mode && REG.mode !== 'sample'; } };
 
 function load() {
   try { const r = JSON.parse(localStorage.getItem(STORE_KEY)); if (r && Array.isArray(r.keys)) return r; } catch {}

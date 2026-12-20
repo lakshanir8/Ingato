@@ -205,5 +205,5 @@ export function createLeakStore({ storage = null, key = LEAKS_KEY, now = () => D
   const raw = () => JSON.parse(JSON.stringify(state));
   function clear() { state = blank(); persist(); }
 
-  return { addScan, findings, resolve, reopen, resolveAll, addDecoy, retireDecoy, decoys, scanDecoys, watchFor, alerts, ackAlert, stats, importReport, exportDecoys, raw, clear };
+  return { addScan, findings, resolve, reopen, resolveAll, addDecoy, retireDecoy, decoys, scanDecoys, watchFor, alerts, ackAlert, stats, importReport, exportDecoys, raw, clear, hydrate };
 }
