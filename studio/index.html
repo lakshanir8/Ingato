@@ -120,7 +120,7 @@
     <section class="surface" id="surface-home" aria-labelledby="home-h">
       <div class="greet">
         <div>
-          <h1 id="home-h" id="reg-h">Good evening</h1>
+          <h1 id="home-h">Good evening</h1>
           <p class="lede" id="home-lede">Where do you want to go? Fingerprints only, status computed from the clock.</p>
         </div>
         <div class="greet-tools">
@@ -130,10 +130,30 @@
         </div>
       </div>
 
-      <h2 class="section-title">Pinned</h2>
+      <!-- First run: a register with nothing in it used to show two empty sections and no way
+           forward. Every product this sits beside offers the three ways in up front. -->
+      <div class="card" id="home-first" hidden>
+        <div class="card-head"><h2>Nothing to track yet</h2><span class="hint">three ways in</span></div>
+        <div class="rows">
+          <div class="row">
+            <div class="who"><b>Make a token</b><span>The studio creates it on your Cloudflare account, shows the value once, and registers the fingerprint.</span></div>
+            <button class="btn primary" type="button" data-goto="create">Create</button>
+          </div>
+          <div class="row">
+            <div class="who"><b>Register one you already have</b><span>Site, label, rotate-by date and fingerprint. The value is never stored.</span></div>
+            <button class="btn ghost" type="button" data-goto="registry">Register</button>
+          </div>
+          <div class="row">
+            <div class="who"><b>Import a list</b><span>A CSV or JSON of keys you already track, previewed before anything is written.</span></div>
+            <button class="btn ghost" type="button" data-goto="import">Import</button>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="section-title" id="home-pinned-title">Pinned</h2>
       <div class="pinned" id="home-pinned"></div>
 
-      <h2 class="section-title">All keys</h2>
+      <h2 class="section-title" id="home-all-title">All keys</h2>
       <div class="allkeys" id="home-all"></div>
     </section>
 

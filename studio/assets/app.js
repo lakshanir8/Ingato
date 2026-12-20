@@ -469,10 +469,16 @@ const KEY_ICON = '<svg class="ic" aria-hidden="true"><use href="/assets/icons.sv
 function renderHome(keys, counts, now) {
   const pin = $('#home-pinned'), all = $('#home-all');
   if (!pin || !all) return;
+  /* An empty register shows the three ways in, not two empty sections. */
+  const first = $('#home-first'), pinTitle = $('#home-pinned-title'), allTitle = $('#home-all-title');
+  const empty = keys.length === 0;
+  if (first) first.hidden = !empty;
+  if (pinTitle) pinTitle.hidden = empty;
+  if (allTitle) allTitle.hidden = empty;
   const recent = [...keys].sort((a, b) => b.created_at - a.created_at).slice(0, 3);
   pin.innerHTML = '';
   if (recent.length === 0) {
-    pin.innerHTML = '<p class="lede">No keys yet. Create one to see it pinned here.</p>';
+    pin.innerHTML = '';
   }
   for (const k of recent) {
     const b = document.createElement('button');
