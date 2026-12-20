@@ -360,7 +360,7 @@ function openAppDialog(app) {
     document.getElementById('draft-logo').innerHTML = logoMarkup(draft);
     document.getElementById('logo-clear').disabled = !draft.logo;
   };
-  document.getElementById('logo-input').addEventListener('change', async e => {
+  (document.getElementById('logo-input') || { addEventListener() {} }).addEventListener('change', async e => {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
     if (f.size > 4 * 1024 * 1024) { toast('That image is over 4 MB'); return; }
@@ -370,13 +370,13 @@ function openAppDialog(app) {
       draft.logo = out.data; draft.lum = out.lum; refresh();
     } catch (err) { toast(err.message || 'Could not read that image'); }
   });
-  document.getElementById('logo-clear').addEventListener('click', () => { draft.logo = null; draft.lum = null; refresh(); });
-  document.getElementById('app-pin-switch').addEventListener('click', e => {
+  (document.getElementById('logo-clear') || { addEventListener() {} }).addEventListener('click', () => { draft.logo = null; draft.lum = null; refresh(); });
+  (document.getElementById('app-pin-switch') || { addEventListener() {} }).addEventListener('click', e => {
     draft.pinned = !draft.pinned;
     e.currentTarget.setAttribute('aria-checked', String(draft.pinned));
   });
-  document.getElementById('app-name').addEventListener('input', e => { draft.name = e.target.value; });
-  document.getElementById('app-site').addEventListener('input', e => { draft.site = e.target.value; });
+  (document.getElementById('app-name') || { addEventListener() {} }).addEventListener('input', e => { draft.name = e.target.value; });
+  (document.getElementById('app-site') || { addEventListener() {} }).addEventListener('input', e => { draft.site = e.target.value; });
 }
 function saveAppDraft(draft, isNew) {
   const name = (document.getElementById('app-name').value || '').trim();
@@ -398,8 +398,8 @@ function confirmDeleteApp(app) {
     ],
   });
 }
-document.getElementById('btn-add-app').addEventListener('click', () => openAppDialog(null));
-document.getElementById('btn-add-app-2').addEventListener('click', () => openAppDialog(null));
+(document.getElementById('btn-add-app') || { addEventListener() {} }).addEventListener('click', () => openAppDialog(null));
+(document.getElementById('btn-add-app-2') || { addEventListener() {} }).addEventListener('click', () => openAppDialog(null));
 
 /* ── register: add, edit, row actions (rotate and revoke already existed) ── */
 function addKeyDialog() {
@@ -478,7 +478,7 @@ document.addEventListener('click', e => {
   const k = REG.keys.find(x => x.fp === btn.dataset.keyActs);
   if (k) keyActions(btn, k);
 });
-document.getElementById('btn-add-key').addEventListener('click', addKeyDialog);
+(document.getElementById('btn-add-key') || { addEventListener() {} }).addEventListener('click', addKeyDialog);
 
 /* ── log: filters, export and verify, on both surfaces ───────────────────── */
 let LOGFILTER = 'all';
@@ -557,7 +557,7 @@ function bindPolicy() {
     ? `Due soon starts ${POLICY.reminderDays} days before the rotate-by date.`
     : 'No due-soon warning. Keys only show as active, overdue or revoked.';
 }
-document.getElementById('sw-remind').addEventListener('click', e => {
+(document.getElementById('sw-remind') || { addEventListener() {} }).addEventListener('click', e => {
   POLICY.reminderDays = POLICY.reminderDays > 0 ? 0 : 14;
   e.currentTarget.setAttribute('aria-checked', String(POLICY.reminderDays > 0));
   localStorage.setItem('ingato-studio-reminder', String(POLICY.reminderDays));
@@ -568,7 +568,7 @@ if (savedReminder !== null) POLICY.reminderDays = Number(savedReminder) || 0;
 bindPolicy();
 
 /* ── configuration: reset to sample data ────────────────────────────────── */
-document.getElementById('btn-settings-reset').addEventListener('click', () => {
+(document.getElementById('btn-settings-reset') || { addEventListener() {} }).addEventListener('click', () => {
   openDialog({
     title: 'Clear this browser\'s copy?',
     body: 'This browser forgets its cached copy of the register, the apps and their logos, then reloads and asks the register again. The register\'s database is not touched.',
