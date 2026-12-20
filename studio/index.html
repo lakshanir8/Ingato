@@ -642,6 +642,16 @@
         </div>
       </div>
 
+      <div class="card" id="card-diagnostics">
+        <div class="card-head"><h2>Diagnostics</h2><span class="hint" id="diag-state">checking</span></div>
+        <!-- Each row is a question the server answered itself, with the time it took and what to do when
+             it failed. The page never guesses: an unanswered check reads as unanswered. -->
+        <div id="diag-list" class="facts-list"></div>
+        <div class="row">
+          <button class="btn ghost" id="diag-run" type="button">Run the checks again</button>
+        </div>
+      </div>
+
       <div class="card" id="card-roles">
         <div class="card-head"><h2>Who may rotate</h2><span class="hint">the gate decides today</span></div>
         <dl class="facts">

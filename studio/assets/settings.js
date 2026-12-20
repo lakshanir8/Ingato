@@ -291,10 +291,54 @@
   });
 
   /* ── start ─────────────────────────────────────────────────────────────── */
+  /* ── diagnostics ───────────────────────────────────────────────────────── */
+  /* The server answers each check itself, so a green row here means the thing behind it answered, not
+     that the page thinks it should have. */
+  async function loadDiagnostics() {
+    const box = document.getElementById('diag-list');
+    const state = document.getElementById('diag-state');
+    if (!box) return;
+    if (state) state.textContent = 'checking';
+    let data = null;
+    try { data = await api('/api/diagnostics'); }
+    catch (e) {
+      box.innerHTML = '';
+      const p = document.createElement('p');
+      p.className = 'body';
+      p.textContent = 'The checks could not run: ' + errText(e);
+      box.append(p);
+      if (state) state.textContent = 'unreachable';
+      return;
+    }
+    box.innerHTML = '';
+    for (const c of (data.checks || [])) {
+      const row = document.createElement('div');
+      row.className = 'fact-row';
+      const name = document.createElement('span');
+      name.className = 'fact-name';
+      name.textContent = c.label || c.name;
+      const value = document.createElement('span');
+      value.className = 'fact-value';
+      value.textContent = (c.ok ? 'ok' : 'failed') + (c.ms ? ' · ' + c.ms + ' ms' : '') + (c.detail ? ' · ' + c.detail : '');
+      row.append(name, value);
+      if (!c.ok && c.fix) {
+        const fix = document.createElement('span');
+        fix.className = 'fact-fix';
+        fix.textContent = c.fix;
+        row.append(fix);
+      }
+      box.append(row);
+    }
+    if (state) state.textContent = data.failed ? data.failed + ' failing' : 'all clear';
+  }
+
   function start() {
     loadStudio();
     loadApps();
     loadPolicy();
+    loadDiagnostics();
+    const run = document.getElementById('diag-run');
+    if (run) run.addEventListener('click', loadDiagnostics);
     /* roles and alerts are values on purpose: no control exists until there is something to write */
     const owner = $('#role-owner');
     if (owner) owner.textContent = 'the PageGate operator · you';

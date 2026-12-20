@@ -889,3 +889,12 @@ html{scroll-padding-top:12px}
 /* the first-run card's rows are choices, so they read as controls, not as links */
 .card-cta.btn.ghost{background:var(--fill-muted);border:1px solid var(--fill-hover);color:var(--fg)}
 .card-cta.btn.ghost:hover{background:var(--fill-hover)}
+
+/* Diagnostics: one row per question the server answered, with the time it took and the fix when it failed. */
+.facts-list{display:grid;gap:0;margin:8px 20px 0}
+.fact-row{display:grid;grid-template-columns:minmax(140px,1fr) auto;gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--border);font-size:var(--text-control)}
+.fact-row:last-child{border-bottom:0}
+.fact-row .fact-name{font-weight:500}
+.fact-row .fact-value{color:var(--fg-muted);font-variant-numeric:tabular-nums;text-align:right}
+.fact-row .fact-fix{grid-column:1/-1;font-size:var(--text-caption);color:var(--fg-muted)}
+@media (max-width:600px){ .facts-list{margin-left:16px;margin-right:16px} .fact-row{grid-template-columns:minmax(0,1fr)} .fact-row .fact-value{text-align:left} }
