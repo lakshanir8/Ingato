@@ -611,8 +611,15 @@ for (const b of document.querySelectorAll('#act-seg button')) {
 }
 
 /* every register change refreshes the launcher and the activity feed too */
-const _renderRegistry = renderRegistry;
-renderRegistry = function () { _renderRegistry(); renderLauncher(); renderActivity(); };
+/* app.js owns renderRegistry. Reassigning it aborts this whole script when the binding is not
+   writable, which is what left the launcher and the first-run card unrendered. Wrap the hand-over and
+   keep going either way: the launcher still renders on its own at boot. */
+try {
+  const _renderRegistry = renderRegistry;
+  renderRegistry = function () { _renderRegistry(); renderLauncher(); renderActivity(); };
+} catch (e) {
+  window.__registryHookErr = String(e && e.message || e);
+}
 
 /* the account page's appearance control behaves like the one on Configuration */
 for (const b of document.querySelectorAll('#theme-seg-account button, #theme-seg button')) {
