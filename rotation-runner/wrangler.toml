@@ -6,10 +6,11 @@ main = "src/index.mjs"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
-# Hourly, at 17 past: one pass reads the schedule, finishes any overlap that has run out, and starts at most
-# one rotation per site. A rotation that is half done is picked up by the next pass; see README.md.
-[triggers]
-crons = ["17 * * * *"]
+# No cron trigger here on purpose. This account's free plan allows five cron triggers and all five are
+# already used by other Workers, so the hourly pass is driven from outside: a GitHub Actions schedule
+# (.github/workflows/rotation.yml) posts to /run with the runner's own bearer token. One pass reads the
+# schedule, finishes any overlap that has run out, and starts at most one rotation per site. A rotation
+# that is half done is picked up by the next pass; see README.md.
 
 [vars]
 INGATO_URL = "https://test-ingato.pages.dev"
@@ -23,6 +24,7 @@ SITES = "[]"
 
 # Secrets, set with `wrangler secret put <NAME>`, never written here:
 #   INGATO_ROTATION_TOKEN     the runner's token; Ingato stores only its SHA-256 (PGK_ROTATION_TOKEN_SHA256)
+#   RUNNER_RUN_TOKEN          opens POST /run, which the scheduled GitHub Actions job calls
 #   CF_API_TOKEN              the Cloudflare credential that can mint and delete tokens on the account
 #   GITHUB_APP_ID             github provider only
 #   GITHUB_APP_PRIVATE_KEY    github provider only (the App's PEM key)

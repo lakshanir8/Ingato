@@ -21,9 +21,23 @@ test('an unconfigured Worker says what is missing and answers 503, without echoi
   assert.ok(!JSON.stringify(body).includes('shop.example'));
 });
 
-test('anything else is a 404, and a POST never starts a pass', async () => {
-  assert.equal((await worker.fetch(new Request('https://runner.example/run'), good)).status, 404);
+test('anything else is a 404, and the run route is closed without its own token', async () => {
+  assert.equal((await worker.fetch(new Request('https://runner.example/run'), good)).status, 404, 'a GET on the run route is not a pass');
   assert.equal((await worker.fetch(new Request('https://runner.example/health', { method: 'POST' }), good)).status, 404);
+  const post = () => new Request('https://runner.example/run', { method: 'POST' });
+  assert.equal((await worker.fetch(post(), good)).status, 401, 'no token');
+  assert.equal((await worker.fetch(post(), { ...good, RUNNER_RUN_TOKEN: 'r'.repeat(40) })).status, 401, 'the run token is separate from the rotation token');
+  const wrong = new Request('https://runner.example/run', { method: 'POST', headers: { authorization: 'Bearer ' + 'w'.repeat(40) } });
+  assert.equal((await worker.fetch(wrong, { ...good, RUNNER_RUN_TOKEN: 'r'.repeat(40) })).status, 401, 'a wrong token');
+});
+
+test('the run route runs nothing while the runner is unconfigured, and says so', async () => {
+  const req = new Request('https://runner.example/run', { method: 'POST', headers: { authorization: 'Bearer ' + 'r'.repeat(40) } });
+  const res = await worker.fetch(req, { RUNNER_RUN_TOKEN: 'r'.repeat(40) });
+  assert.equal(res.status, 503);
+  const body = await res.json();
+  assert.equal(body.ok, false);
+  assert.ok(body.problems.some(p => /INGATO_URL/.test(p)));
 });
 
 test('a broken configuration makes a scheduled pass do nothing at all', async () => {
