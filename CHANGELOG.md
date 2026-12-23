@@ -17,6 +17,13 @@ All notable changes are listed here. Format follows [Keep a Changelog](https://k
 - **`mysql2` 3.11.3 to 3.27.0.** The pinned version was inside a high-severity advisory range (auth-plugin downgrade, unbounded zlib inflate). `npm audit` reports 0.
 - **HSTS** added to both `_headers` files.
 - Tests: *the relay refuses a write with no origin*, *a status answer that can fail*, *the interface settings survive a fresh database*.
+- **`/api/health` did not reach the Worker host.** `studio/worker/test-host.mjs` routes by an explicit table, so a
+  handler that Pages routes from `functions/api/` is unreachable there until it is listed; the first deploy of this
+  pass answered `/api/health` with the app shell. It is in the table now, `/api/diagnostics` moved out of its special
+  case into the same table, and `test/worker-routes.test.mjs` fails if any handler has no route.
+- **The deploy scripts said "Nothing was deployed" after an upload that had happened.** A check that fails after
+  the upload now prints `FAILED AFTER UPLOAD` and says the host is serving it.
+- **`revoke` takes an optional note**, so a revocation can say why. No note keeps the old words (`immediate`).
 
 ### Changed
 - `revoke` now records the stop for a key the clock has already stopped (its rotate-by overlap has run out) instead of answering `409 already revoked`. A key that was revoked before is still refused. This is what lets the runner retire a key for good; without it the row would stay in the schedule for ever.

@@ -15,9 +15,15 @@ import * as scan from '../functions/api/scan/[[path]].js';
 import * as studio from '../functions/api/studio/[[path]].js';
 import * as runner from '../functions/api/runner/[[path]].js';
 import * as diagnostics from '../functions/api/diagnostics.js';
+import * as health from '../functions/api/health.js';
 
-/* Longest prefix first: /api/runner must win over a bare /api. */
-const ROUTES = [
+/* Longest prefix first: /api/runner must win over a bare /api.
+   Every handler the Pages build routes automatically has to be listed here by hand. A new file under
+   functions/api/ is reachable on Pages the moment it exists and unreachable on this host until it is
+   added below, which is how /api/health first shipped to a host that answered it with the app shell. */
+export const ROUTES = [
+  ['/api/health', health],
+  ['/api/diagnostics', diagnostics],
   ['/api/registry', registry],
   ['/api/alerts', alerts],
   ['/api/import', imports],
@@ -33,10 +39,6 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
-
-    if (path === '/api/diagnostics') {
-      return diagnostics.onRequest({ request, env, params: {}, next: () => env.ASSETS.fetch(request), data: {} });
-    }
 
     for (const [prefix, mod] of ROUTES) {
       if (path === prefix || path.startsWith(prefix + '/')) {

@@ -308,7 +308,9 @@ export async function revokeNow(db, now, b, fp) {
   const stop = ov && k.retire_at != null ? Math.min(Number(k.retire_at), at) : at; /* the stop time always shows the real stop */
   await db.prepare('UPDATE pgk_keys SET revoked_at=?, retire_at=? WHERE fp=?').bind(at, stop, fp).run();
   try {
-    await append(db, now, 'revoke', fp, k.site, ov ? 'overlap ' + ov + 'h' : 'immediate');
+    /* The register takes a note; revoke did not, so a revocation could never say why. Same field,
+       same column, and the words are the caller's rather than a constant. */
+    await append(db, now, 'revoke', fp, k.site, text(b.note, 120) || (ov ? 'overlap ' + ov + 'h' : 'immediate'));
   } catch {
     await db.prepare('UPDATE pgk_keys SET revoked_at=?, retire_at=? WHERE fp=?').bind(k.revoked_at, k.retire_at, fp).run();
     throw new Err(503, 'The log could not be written, so the revocation was undone');

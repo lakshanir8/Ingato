@@ -24,6 +24,7 @@ find . -name '*.sqlite*' -delete 2>/dev/null || true
 find . -name '*.db' -delete 2>/dev/null || true
 
 refuse() { echo "REFUSED: $1" >&2; echo "Nothing was deployed." >&2; exit 1; }
+failed_after_upload() { echo "FAILED AFTER UPLOAD: $1" >&2; echo "The upload happened and the host is now serving it; the check above is what failed." >&2; exit 1; }
 if [ -f functions/_middleware.js ]; then refuse "functions/_middleware.js is still in the tree; that is the gate stub and a test host must not ship it"; fi
 if [ -f functions/_worker.js ] || [ -f _worker.js ]; then refuse "a worker stub is in the tree; it would ship with the site"; fi
 if [ -f _middleware.js ]; then refuse "_middleware.js is in the tree"; fi
@@ -46,11 +47,11 @@ sleep 4
 HEALTH=$(curl -s --max-time 15 "$HOST/api/health" || true)
 case "$HEALTH" in
   *'"ok":true'*) : ;;
-  *) refuse "$HOST/api/health answered '$(printf %.120s "$HEALTH")' - the site is up but the register is not" ;;
+  *) failed_after_upload "$HOST/api/health answered '$(printf %.120s "$HEALTH")' - the site is up but the register is not" ;;
 esac
 MODE=$(curl -s --max-time 15 "$HOST/api/registry/mode" || true)
 case "$MODE" in
   *'"mode"'*) : ;;
-  *) refuse "$HOST/api/registry/mode answered '$(printf %.60s "$MODE")' - Functions did not ship" ;;
+  *) failed_after_upload "$HOST/api/registry/mode answered '$(printf %.60s "$MODE")' - Functions did not ship" ;;
 esac
 echo "live and ungated: $HOST"

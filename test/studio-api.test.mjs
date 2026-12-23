@@ -361,3 +361,22 @@ describe('the interface settings survive a fresh database', () => {
     assert.equal(after.json.ui.theme, 'dark');
   });
 });
+
+/* A revocation could not say why: register took a note, revoke wrote a constant. */
+describe('a revocation can carry its reason', () => {
+  test('the note given is the note logged, and no note still reads as before', async () => {
+    const a = await reg('register', { method: 'POST', body: { site: 'note-one.example', fp: 'aaaabbbb' } });
+    assert.equal(a.status, 200);
+    const withNote = await reg('revoke', { method: 'POST', body: { fp: 'aaaabbbb', note: 'probe by the readiness audit; not a real key' } });
+    assert.equal(withNote.status, 200);
+    const b = await reg('register', { method: 'POST', body: { site: 'note-two.example', fp: 'ccccdddd' } });
+    assert.equal(b.status, 200);
+    assert.equal((await reg('revoke', { method: 'POST', body: { fp: 'ccccdddd' } })).status, 200);
+    const log = await reg('log?limit=10');
+    const rows = log.json.rows || [];
+    const one = rows.find(r => r.fp === 'aaaabbbb' && r.event === 'revoke');
+    const two = rows.find(r => r.fp === 'ccccdddd' && r.event === 'revoke');
+    assert.equal(one.note, 'probe by the readiness audit; not a real key');
+    assert.equal(two.note, 'immediate', 'no note keeps the old words');
+  });
+});

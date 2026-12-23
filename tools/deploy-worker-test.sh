@@ -19,6 +19,9 @@ TREE="$(mktemp -d)"
 trap 'rm -rf "$TREE"' EXIT
 
 refuse() { echo "REFUSED: $*" >&2; echo "Nothing was deployed." >&2; exit 1; }
+# After the upload, "Nothing was deployed" is false. The upload is real and the host is wrong, and
+# the message has to say which, or the next person reads it as a clean failure.
+failed_after_upload() { echo "FAILED AFTER UPLOAD: $*" >&2; echo "The upload happened and the host is now serving it; the check above is what failed." >&2; exit 1; }
 
 [ -n "${CLOUDFLARE_API_TOKEN:-}" ] || refuse "set CLOUDFLARE_API_TOKEN"
 [ -d "$SRC/functions" ] || refuse "no functions/ in $SRC"
@@ -69,14 +72,14 @@ URL="https://$NAME.kstudio-logs.workers.dev"
 sleep 2
 HTML_OK=$(curl -s -o /dev/null -w '%{http_code}' "$URL/" || true)
 JSON_OK=$(curl -s "$URL/api/registry/mode" | head -c 1 || true)
-[ "$HTML_OK" = "200" ] || refuse "the host answered $HTML_OK at /"
-[ "$JSON_OK" = "{" ] || refuse "the API path did not answer JSON"
+[ "$HTML_OK" = "200" ] || failed_after_upload "the host answered $HTML_OK at /"
+[ "$JSON_OK" = "{" ] || failed_after_upload "the API path did not answer JSON"
 # The health answer is earned: it queries the register's database. A host that serves the page but
 # cannot reach its store is not a working deploy, and this is the check that says so.
 HEALTH=$(curl -s --max-time 15 "$URL/api/health" || true)
 case "$HEALTH" in
   *'"ok":true'*) : ;;
-  *) refuse "$URL/api/health answered '$(printf %.120s "$HEALTH")' - the page is up but the register is not" ;;
+  *) failed_after_upload "$URL/api/health answered '$(printf %.120s "$HEALTH")' - the page is up but the register is not" ;;
 esac
 case "$HEALTH" in
   *'"demo":true'*) echo "note: the token provider is a mock; nothing real is minted on this host" ;;

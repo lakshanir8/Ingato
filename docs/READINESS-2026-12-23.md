@@ -4,7 +4,8 @@ What was checked, what was found, what was changed, and what is still open. Ever
 from a command run against this tree or a request made to the test host at 19:50–19:52 IST on
 23 December 2026. Where something was not verified, it says so.
 
-Base: `feat/visual-fix` at `0c84b91`. This pass is the branch `readiness/ingato-plus` on top of it.
+Base: `feat/visual-fix` at `0c84b91`. This pass is the branch `readiness/ingato-plus` on top of it, and
+the second commit answers what the first one's deploy proved.
 
 ## 1. The standard applied
 
@@ -40,6 +41,21 @@ standard. Where the two could disagree, the saved rules win, because those are t
    `503` with the reason otherwise. Both deploy scripts require `"ok":true` and print a note when the
    token provider is a mock.
 6. **No HSTS.** Added to both `_headers` files (`max-age=31536000`).
+7. **The health endpoint did not reach the only host we deploy to.** `studio/worker/test-host.mjs`
+   routes by an explicit table, so a handler that Pages picks up from `functions/api/` is unreachable
+   on the Worker until it is listed. The first deploy of this pass shipped `/api/health` that way: the
+   file existed, and the host answered the path with the app shell (`307` to `/`). `/api/health` is now
+   in the table, `/api/diagnostics` was a special case outside the table and moved into it, and a test
+   now fails if any file under `functions/api/` has no route. That test caught the diagnostics case
+   the moment it was written.
+8. **The deploy script lied about its own failure.** It uploaded, then ran its checks, then printed
+   "Nothing was deployed" when a check failed, with the upload already live. Both scripts now print
+   `FAILED AFTER UPLOAD` with the check that failed, and say the host is serving it. The pre-upload
+   refusals keep the old wording, because there the upload really has not happened.
+9. **A revocation could not carry a reason.** `register` records a free-text note; `revoke` wrote
+   `immediate` or `overlap Nh` and ignored one. It now uses the caller's note when given, and the old
+   words when not: same field, same column, no change to what is stored. Test: *a revocation can
+   carry its reason*.
 
 ### Verified as already sound
 
@@ -69,9 +85,6 @@ standard. Where the two could disagree, the saved rules win, because those are t
 - **The live provider path is unexercised.** `CF_PROVIDER=live` with `CF_LIVE_AUTHORISED=1` relays to
   `api.cloudflare.com` with the caller's own bearer. No Cloudflare credential exists in this
   environment, so this is read, not run.
-- **A revocation cannot carry a note.** `register` records a free-text note; `revoke` writes
-  `immediate` or `overlap Nh` and ignores one. Left as is: the field is the same, so this is a small
-  product decision rather than a defect to guess at.
 - **The PageGate proxy test is skipped in CI.** `test/pagegate-proxy.test.mjs` needs `PAGEGATE_DIR`
   pointing at a checkout of the PageGate repo; without it the only test that exercises the gate in
   front of the app does not run. Named as a gap; not fixed here because it needs that checkout.
@@ -86,6 +99,7 @@ This was the fault of the day, so it was looked for deliberately.
 | `tools/deploy-test.sh` | health check passed | the path did not exist | checks `/api/health`, which queries the database |
 | `POST /api/studio/ui` | `502 could not save` | the table was missing on any fresh database | table created; save lands |
 | mock provider | mints a token that looks real | nothing real is minted | the page already says "sample data, no real token minted"; `mode` and `health` now carry `demo:true` |
+| `GET /api/health`, first deploy | the route existed | the Worker host had no route for it and answered with the app shell, so the endpoint that exists to stop a false green was itself unreachable | in the Worker route table, with a test that fails when a handler has no route |
 
 Still open: a key row created from a mock-provider token is stored with `source: 'studio'`, the same as
 a real one. Changing that changes stored data semantics and the row label, so it is proposed rather
@@ -96,11 +110,13 @@ says explicitly that a binding is not a gate.
 
 ## 4. The suite
 
-`npm test` on this branch: **288 tests, 287 pass, 0 fail, 1 skipped** (node 22.24).
+`npm test` on this branch: **294 tests, 293 pass, 0 fail, 1 skipped** (node 22.24).
 
-The skip is `test/pagegate-proxy.test.mjs`: *PageGate proxy in front: anonymous blocked, login opens
-page and API, view role cannot write* — skipped when `PAGEGATE_DIR` is unset. It is not hiding a
-failure; it is hiding the gate integration from CI entirely.
+**The skip is the gap, and it is the gate.** `test/pagegate-proxy.test.mjs` is the only test that puts
+PageGate in front of this app (anonymous blocked, login opens page and API, view role cannot write),
+and it is skipped whenever `PAGEGATE_DIR` is unset, which is every run here and in CI. So read the 293
+passing as "the app is covered", never as "the gate is covered": the gate is the security boundary and
+no automated test in this repository exercises it.
 
 ## 5. Rules audit
 
@@ -130,6 +146,10 @@ After `tools/deploy-worker-test.sh` runs on this commit:
 1. `GET /api/health` answers `200` with `"ok":true` and the same commit's code.
 2. `GET /api/registry/mode` answers `reachable:true`, `demo:true`.
 3. `GET /api/registry/state` counts the register (one revoked probe row, no real keys).
-4. The new code is live. `demo` in `mode` and the whole `/api/health` route exist only in this
-   commit, so either proves it. An `index.html` hash would pass trivially: this commit does not
-   change the page.
+4. The new code is live. `demo` in `mode` exists only in this pass, so it proves the first commit;
+   `/api/health` answering `200` with `ok:true` proves the second, because before it the host answered
+   that path with the app shell. An `index.html` hash would pass trivially: this pass does not change
+   the page.
+5. The failure case, tested rather than assumed: with the database unbound, or a database that throws,
+   `/api/health` answers `503` with `ok:false` and the reason. Covered by *`/api/health` fails loudly
+   when the register cannot answer* against the Worker's own dispatch.
