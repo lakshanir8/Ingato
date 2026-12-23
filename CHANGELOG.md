@@ -16,6 +16,9 @@ All notable changes are listed here. Format follows [Keep a Changelog](https://k
 - **`POST /api/studio/ui`** now needs the site's own origin, like every other write in the app.
 - **`mysql2` 3.11.3 to 3.27.0.** The pinned version was inside a high-severity advisory range (auth-plugin downgrade, unbounded zlib inflate). `npm audit` reports 0.
 - **HSTS** added to both `_headers` files.
+- **The register drew its zeros and stopped.** `renderLauncher` sets `.hidden` on `#apps-empty`, which is not in
+  this build's page, and it was the one element in that function without a guard. Every registry render threw there,
+  so the Keys page showed `— keys` and `0 active` even with a key in the register. Guarded.
 - **CI: the MySQL suite could not authenticate.** `mysql2` 3.26.0 and later refuse `caching_sha2_password` full auth
   over an insecure connection (`PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`), which is the fix for a real advisory. The CI
   DSN now carries `allowPublicKeyRetrieval=true` on the throwaway loopback service container only, with the reasoning

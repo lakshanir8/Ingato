@@ -313,7 +313,11 @@ function renderLauncher() {
     row.querySelector('.app-pin').addEventListener('click', () => { a.pinned = !a.pinned; saveApps(); renderLauncher(); toast(a.pinned ? 'Pinned' : 'Unpinned'); });
     all.append(row);
   }
-  document.getElementById('apps-empty').hidden = APPS.length > 0;
+  /* Every other element in this function is guarded; this one was not, and the element is not in
+     this build's page, so renderLauncher threw on every registry render and the register drew its
+     zeros and stopped. One missing element, and the page reported an empty register. */
+  const empty = document.getElementById('apps-empty');
+  if (empty) empty.hidden = APPS.length > 0;
   const count = document.getElementById('apps-count');
   if (count) count.textContent = APPS.length ? `${APPS.length}` : '';
   const label = document.getElementById('sort-label');
