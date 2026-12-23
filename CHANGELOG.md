@@ -10,6 +10,17 @@ All notable changes are listed here. Format follows [Keep a Changelog](https://k
 - `ARCHITECTURE.md`, `README.md`, `docs/ROADMAP.md` and `docs/COMPARISON.md` say what the runner does and what is still unproven.
 
 ### Fixed
+- **The More sheet was drawn and wired to nothing.** The pill holds three surfaces, so the other eleven live
+  behind More: the sheet, its scrim and its button were markup with no listener anywhere, so nothing opened it
+  and the button's `aria-expanded` could never change. It now opens on the button, closes on the scrim, on Escape
+  and on choosing a section, keeps `aria-expanded` and `aria-hidden` true to its state, moves the keyboard to the
+  first section on open and back to the button on close, keeps Tab inside it, and stops the page behind it from
+  scrolling. `test/studio-layout.test.mjs` holds the wiring.
+- **The account page said the theme was System whatever was chosen.** `#acc-theme-mode` and `#acc-theme-hint`
+  were static text, so the page reported the default while it was rendering dark. Both are written from the
+  current theme now.
+- **A class nothing set.** `body.dock-away` was styled but never applied; the ground fade already switches off
+  through `no-fade`.
 - **The phone's More menu had its own order.** The pill holds Home, Create, Keys and More, so the rest of
   the sections live behind More - and that sheet listed them Groups, APIs, Alerts, Import, My account, Activity,
   Audit log, Policy, Leak scanner, Decoy keys, Configuration, which is not the rail's order. It now opens them in

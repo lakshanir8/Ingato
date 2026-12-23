@@ -73,3 +73,47 @@ describe('the phone menu', () => {
     assert.deepEqual([...dockItems, ...sheet].sort(), [...rail].sort());
   });
 });
+
+/* The sheet behind More was drawn in the markup, in the right order, and wired to nothing: nothing
+   opened it, and the button carried aria-expanded that could never change. A dialog has three states
+   worth checking, so this holds the wiring rather than the markup. */
+describe('the More sheet', () => {
+  const app = read('studio/assets/app.js');
+  const sheetBlock = app.slice(app.indexOf('const btn = $(\'#dock-more\')'), app.indexOf('const btn = $(\'#dock-more\')') + 3000);
+
+  test('the button, the sheet and the scrim are all there', () => {
+    for (const id of ['dock-more', 'dock-sheet', 'dock-scrim']) assert.ok(html.includes(`id="${id}"`), id);
+  });
+
+  test('the button opens it and the scrim, Escape and a chosen row close it', () => {
+    assert.ok(sheetBlock.includes("btn.addEventListener('click'"), 'the button toggles');
+    assert.ok(sheetBlock.includes("scrim.addEventListener('click'"), 'the scrim closes');
+    assert.ok(sheetBlock.includes("e.key === 'Escape'"), 'Escape closes');
+    assert.ok(sheetBlock.includes("closest('.dock-row')"), 'choosing a row closes');
+  });
+
+  test('it reports its state and hands the keyboard back', () => {
+    assert.ok(sheetBlock.includes("setAttribute('aria-expanded'"), 'the button says whether it is open');
+    assert.ok(sheetBlock.includes("setAttribute('aria-hidden'"), 'the sheet says whether it is shown');
+    assert.ok(sheetBlock.includes('.focus()'), 'focus moves into the sheet and back');
+    assert.ok(sheetBlock.includes("e.key !== 'Tab'") || sheetBlock.includes("e.key === 'Tab'"), 'Tab stays inside');
+  });
+
+  test('the page behind it does not scroll', () => {
+    assert.ok(css.includes('body.dock-sheet-open{overflow:hidden}'), 'an open sheet owns the scroll');
+    assert.ok(sheetBlock.includes('dock-sheet-open'), 'the class is set while open');
+  });
+});
+
+/* The phone's clearance: the page reserves more at the bottom than the pill's footprint, so at the
+   true bottom nothing is permanently underneath it. */
+describe('the space under the pill', () => {
+  test('the page reserves the pill height plus its gap, and then some', () => {
+    const pad = css.match(/\.main\{padding:24px 16px (\d+)px/);
+    const pill = css.match(/\.app > \.dock\{[^}]*?height:(\d+)px/);
+    const gap = css.match(/\.app > \.dock\{[^}]*?bottom:calc\((\d+)px/);
+    assert.ok(pad && pill && gap, 'the three numbers are in the stylesheet');
+    const footprint = Number(pill[1]) + Number(gap[1]);
+    assert.ok(Number(pad[1]) >= footprint, `padding ${pad[1]}px covers a ${footprint}px pill`);
+  });
+});

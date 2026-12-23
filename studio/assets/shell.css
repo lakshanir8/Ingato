@@ -272,6 +272,8 @@ html[data-theme="dark"]{
 /* ── phone: header 52px + bottom pill (Ingato's own nav choice) ─ */
 .phone-bar{display:none}
 .dock,.dock-scrim,.dock-sheet{display:none}
+/* An open sheet owns the screen: the page behind it does not scroll under the thumb. */
+body.dock-sheet-open{overflow:hidden}
 
 @media (max-width:1023px){
   .app{display:block}
@@ -295,7 +297,7 @@ html[data-theme="dark"]{
     background:linear-gradient(to top,var(--page-ground) 0,var(--page-ground) 66%,rgba(0,0,0,0) 100%);
     transition:opacity var(--dur-base) var(--ease-out);
   }
-  body.dock-away::after,body.no-fade::after{opacity:0}
+  body.no-fade::after{opacity:0}
   .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
 

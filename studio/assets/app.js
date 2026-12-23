@@ -18,6 +18,7 @@ function setTheme(t, persist = true) {
   document.documentElement.dataset.theme = t;
   document.documentElement.style.colorScheme = t === 'system' ? 'light dark' : t;
   $$('[data-theme-set]').forEach(b => b.classList.toggle('is-on', b.dataset.themeSet === t));
+  markTheme();
 }
 (function initTheme() {
   const p = new URLSearchParams(location.search).get('theme');
@@ -33,6 +34,12 @@ function markTheme(){ const cur = document.documentElement.dataset.theme || 'sys
   if (use) use.setAttribute('href', '/assets/icons.svg#ic-' + (cur === 'dark' ? 'moon' : cur === 'light' ? 'sun' : 'device'));
   const btn = document.getElementById('theme-cycle');
   if (btn) { btn.setAttribute('aria-label', 'Theme: ' + cur); btn.title = 'Theme: ' + cur; }
+  /* The account page names the mode, and it said "System" whatever was chosen, because nothing wrote
+     it: a label that reported the default while the page was dark. */
+  const mode = document.getElementById('acc-theme-mode');
+  if (mode) mode.textContent = cur === 'dark' ? 'Dark' : cur === 'light' ? 'Light' : 'System';
+  const hint = document.getElementById('acc-theme-hint');
+  if (hint) hint.textContent = cur === 'system' ? 'follows the device' : 'set by hand, this browser';
 }
 markTheme();
 const _tc = $('#theme-cycle');
@@ -104,6 +111,62 @@ setTimeout(syncFade, 80);
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(apply); } }, { passive: true });
   addEventListener('focusin', () => { if (hidden) { dock.classList.remove('is-hidden'); hidden = false; } });
   addEventListener('resize', () => { if (hidden && window.innerHeight < 480) { dock.classList.remove('is-hidden'); hidden = false; } });
+})();
+
+/* ── the More sheet ──────────────────────────────────────────
+   The pill holds three surfaces, so the other eleven live behind More. The sheet, the scrim and the
+   button were drawn in the markup and wired to nothing: nothing opened it, nothing closed it, and the
+   button carried aria-expanded that could never change. It behaves like the dialog it says it is now. */
+(() => {
+  const btn = $('#dock-more'), sheet = $('#dock-sheet'), scrim = $('#dock-scrim');
+  if (!btn || !sheet || !scrim) return;
+  const panel = sheet.querySelector('.dock-sheet-panel');
+  const rows = () => [...sheet.querySelectorAll('.dock-row')];
+  let open = false, returnTo = null, hideTimer = 0;
+
+  function setOpen(next) {
+    if (next === open) return;
+    open = next;
+    clearTimeout(hideTimer);
+    btn.setAttribute('aria-expanded', String(open));
+    sheet.setAttribute('aria-hidden', String(!open));
+    if (open) {
+      returnTo = document.activeElement;
+      sheet.hidden = false; scrim.hidden = false;
+      requestAnimationFrame(() => { sheet.classList.add('is-open'); scrim.classList.add('is-open'); });
+      document.body.classList.add('dock-sheet-open');
+      /* the keyboard lands on the first section, not on the page behind the sheet */
+      const first = rows()[0] || panel;
+      if (first && typeof first.focus === 'function') first.focus();
+    } else {
+      sheet.classList.remove('is-open'); scrim.classList.remove('is-open');
+      document.body.classList.remove('dock-sheet-open');
+      /* hidden after the fade, so the sheet is seen closing instead of vanishing */
+      hideTimer = setTimeout(() => { if (!open) { sheet.hidden = true; scrim.hidden = true; } }, 240);
+      if (returnTo && document.contains(returnTo) && typeof returnTo.focus === 'function') returnTo.focus();
+      returnTo = null;
+    }
+  }
+
+  btn.setAttribute('aria-expanded', 'false');
+  sheet.setAttribute('aria-hidden', 'true');
+  btn.addEventListener('click', () => setOpen(!open));
+  scrim.addEventListener('click', () => setOpen(false));
+  /* choosing a section closes the sheet; the [data-surface] listener on the row does the navigation */
+  sheet.addEventListener('click', (e) => { if (e.target.closest('.dock-row')) setOpen(false); });
+  addEventListener('keydown', (e) => {
+    if (!open) return;
+    if (e.key === 'Escape') { e.preventDefault(); setOpen(false); return; }
+    if (e.key !== 'Tab') return;
+    const items = rows();
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (!sheet.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  /* a wider window has the rail back, so the sheet is not a place to keep focus in */
+  addEventListener('resize', () => { if (open && innerWidth > 1023) setOpen(false); });
 })();
 
 /* ── toast ────────────────────────────────────────────────── */
