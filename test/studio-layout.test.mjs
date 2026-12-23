@@ -49,3 +49,27 @@ describe('the phone pill', () => {
     assert.ok(media > -1 && css.slice(media, at).includes('max-width:1023px'), 'shown inside the phone breakpoint');
   });
 });
+
+/* The pill holds three surfaces and a More button, so it cannot hold the whole list. What it must not do
+   is reorder what is left: More opens the rest in the same order the rail uses. */
+const surfacesIn = (block) => [...block.matchAll(/data-surface="([a-z]+)"/g)].map((m) => m[1]);
+const between = (startMarker, endMarker) => {
+  const a = html.indexOf(startMarker);
+  const b = html.indexOf(endMarker, a);
+  return html.slice(a, b);
+};
+
+describe('the phone menu', () => {
+  const rail = surfacesIn(between('id="rail-nav"', '</nav>'));
+  const dockItems = surfacesIn(between('id="dock"', '</nav>'));
+  const sheet = surfacesIn(between('id="dock-sheet"', '</div>'));
+
+  test('More opens everything the pill does not hold, in the rail order', () => {
+    const expected = rail.filter((s) => !dockItems.includes(s));
+    assert.deepEqual(sheet, expected, `sheet ${sheet.join(', ')} vs rail ${expected.join(', ')}`);
+  });
+
+  test('nothing is lost between the two menus', () => {
+    assert.deepEqual([...dockItems, ...sheet].sort(), [...rail].sort());
+  });
+});

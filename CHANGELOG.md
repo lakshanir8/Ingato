@@ -10,6 +10,11 @@ All notable changes are listed here. Format follows [Keep a Changelog](https://k
 - `ARCHITECTURE.md`, `README.md`, `docs/ROADMAP.md` and `docs/COMPARISON.md` say what the runner does and what is still unproven.
 
 ### Fixed
+- **The phone's More menu had its own order.** The pill holds Home, Create, Keys and More, so the rest of
+  the sections live behind More - and that sheet listed them Groups, APIs, Alerts, Import, My account, Activity,
+  Audit log, Policy, Leak scanner, Decoy keys, Configuration, which is not the rail's order. It now opens them in
+  the rail's order, and `test/studio-layout.test.mjs` compares the two lists so a phone cannot drift from the
+  desktop rail again.
 - **A phone had no navigation.** Below 1024px the sidebar is hidden and the bottom pill is the whole
   navigation, but its display rule was scoped to `body > .dock` while the markup puts the dock inside `div.app`.
   The selector never matched, the base `.dock{display:none}` won, and the pill was invisible on every phone and
