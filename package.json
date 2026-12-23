@@ -20,6 +20,6 @@
   "dependencies": {},
   "optionalDependencies": {
     "pg": "8.13.1",
-    "mysql2": "3.11.3"
+    "mysql2": "3.27.0"
   }
 }

@@ -6,7 +6,7 @@
    CF_PROVIDER=mock (the default) answers from the mock in _lib/cf-mock.js, so the create and rotate
    flows run end to end with no account and no network. CF_PROVIDER=live with CF_LIVE_AUTHORISED=1
    relays to api.cloudflare.com. Without the second flag the live path refuses instead of guessing. */
-import { J, readBody, sameOrigin, segments } from '../../_lib/http.js';
+import { J, readBody, sameOrigin, originOk, segments } from '../../_lib/http.js';
 import { cfProvider, ALLOW } from '../../_lib/tokens.js';
 
 export async function onRequest({ request, env, params }) {
@@ -15,7 +15,11 @@ export async function onRequest({ request, env, params }) {
   const provider = cfProvider(env || {});
   if (path === '__ping') return J({ ok: true, relay: 'pages-function', provider: provider.kind });
 
-  if (!sameOrigin(request, u)) return J({ ok: false, error: 'relay_origin' }, 403);
+  /* A read may come from a client that sends neither Origin nor Referer (the gate stands in front, and a
+     server-side call has no origin to send). A write may not: every browser sends Origin on a non-GET
+     request, so a write without one is not a browser on this site. Failing open here was the one place a
+     header-less client could drive the relay. */
+  if (request.method === 'GET' ? !sameOrigin(request, u) : !originOk(request)) return J({ ok: false, error: 'relay_origin' }, 403);
   const full = path + (u.search || '');
   if (!ALLOW.some(r => r.test(full))) return J({ ok: false, error: 'relay_path' }, 403);
   if (!['GET', 'POST', 'PUT', 'DELETE'].includes(request.method)) return J({ ok: false, error: 'relay_method' }, 405);

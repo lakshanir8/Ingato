@@ -11,6 +11,8 @@
                          apple-touch-icon from the page's HTML, /apple-touch-icon.png, /favicon.ico.
                          Nothing found answers 404 and the page keeps its monogram. */
 
+import { originOk } from '../../_lib/http.js';
+
 const J = (o, s = 200) => new Response(JSON.stringify(o), {
   status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
 });
@@ -82,6 +84,9 @@ export async function onRequest({ request, env, params }) {
      Nothing but a mode name is accepted, and token-shaped field names are refused outright. */
   if (path === 'ui' && request.method === 'POST') {
     if (!db) return J({ ok: false, error: 'no database bound' }, 503);
+    /* Every other write in this app needs the site's own Origin. This one did not, which made it the
+       single write a page elsewhere could reach if the browser ever let the request through. */
+    if (!originOk(request, u)) return J({ ok: false, error: 'same-origin only' }, 403);
     let body = null;
     try { body = await request.json(); } catch { return J({ ok: false, error: 'body must be JSON' }, 422); }
     if (!body || typeof body !== 'object' || Array.isArray(body)) return J({ ok: false, error: 'body must be an object' }, 422);

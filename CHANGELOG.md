@@ -9,6 +9,15 @@ All notable changes are listed here. Format follows [Keep a Changelog](https://k
 - The register's four runner paths (`/api/runner/schedule`, `rotate`, `ping`, `revoke`) behind a rotation-only bearer token whose SHA-256 is the only form stored (`PGK_ROTATION_TOKEN_SHA256`). They open nothing else in the API, and `/api/runner/` is the one path the PageGate stub leaves ungated because a server cannot hold a gate session.
 - `ARCHITECTURE.md`, `README.md`, `docs/ROADMAP.md` and `docs/COMPARISON.md` say what the runner does and what is still unproven.
 
+### Fixed
+- **A status that could not fail.** `GET /api/registry/mode` answered `reachable: true` as a constant, and the deploy scripts asked `/auth/health`, a path this app does not have, so both could pass with no register behind them. `mode` now asks the database and reports what it answered, `GET /api/health` is new and answers `200` only after querying the register (`503` with the reason otherwise), and both deploy scripts require `"ok":true`. `mode` and `health` carry `demo:true` when the token provider is the mock.
+- **`pgk_meta` was never created.** The interface settings row lives in a table no schema made, so on a fresh database the save answered `502 could not save` and the read answered `source: defaults`. Created in `init()` for SQLite, Postgres and MySQL.
+- **The Cloudflare relay failed open on writes.** A write with no `Origin` header is now refused; reads are unchanged, so a server-side caller with no origin to send still works.
+- **`POST /api/studio/ui`** now needs the site's own origin, like every other write in the app.
+- **`mysql2` 3.11.3 to 3.27.0.** The pinned version was inside a high-severity advisory range (auth-plugin downgrade, unbounded zlib inflate). `npm audit` reports 0.
+- **HSTS** added to both `_headers` files.
+- Tests: *the relay refuses a write with no origin*, *a status answer that can fail*, *the interface settings survive a fresh database*.
+
 ### Changed
 - `revoke` now records the stop for a key the clock has already stopped (its rotate-by overlap has run out) instead of answering `409 already revoked`. A key that was revoked before is still refused. This is what lets the runner retire a key for good; without it the row would stay in the schedule for ever.
 - **Leak scanner.** Paste text or pick one file in the studio: 29 key shapes, and every finding is the rule, the line and `sha256(value)[0:8]`. The value is never shown, stored or sent. Findings list with filter, search and mark-resolved.

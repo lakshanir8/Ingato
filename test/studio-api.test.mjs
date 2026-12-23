@@ -10,6 +10,8 @@ import * as S from '../studio/functions/_lib/store.js';
 import { onRequest as registry } from '../studio/functions/api/registry/[[path]].js';
 import { onRequest as relay } from '../studio/functions/api/cf/[[path]].js';
 import { onRequest as gate } from '../studio/functions/_middleware.js';
+import { onRequest as health } from '../studio/functions/api/health.js';
+import { onRequest as studio } from '../studio/functions/api/studio/[[path]].js';
 import { mock } from '../studio/functions/_lib/tokens.js';
 
 const DAY = 864e5, H = 36e5, T0 = Date.parse('2026-12-18T00:00:00Z');
@@ -277,5 +279,85 @@ describe('the gate', () => {
     const r = await gate({ request: req('/api/registry/state'), env: { PAGEGATE }, next: async () => { called = true; return new Response('secret'); } });
     assert.equal(r.status, 401);
     assert.equal(called, false);
+  });
+});
+
+/* The fault this pair exists to catch: something that reports success while the thing it describes is
+   absent. mode used to say reachable:true as a constant, and the deploy scripts asked a health path
+   that does not exist, so both could pass with no register behind them. */
+describe('a status answer that can fail', () => {
+  test('mode says reachable only when the database answered, and names the mock', async () => {
+    const ok = await reg('mode');
+    assert.equal(ok.status, 200);
+    assert.equal(ok.json.reachable, true, 'the sqlite database in this test answers SELECT 1');
+    assert.equal(ok.json.demo, true, 'the provider here is the mock, and the answer has to say so');
+
+    const down = { prepare() { throw new Error('database is not answering'); } };
+    const bad = await reg('mode', { e: { DB: down, CF_PROVIDER: 'mock' } });
+    assert.equal(bad.status, 200, 'mode answers even when the store is down; a monitor needs an answer');
+    assert.equal(bad.json.reachable, false, 'and the answer is false, not a constant true');
+    assert.match(bad.json.error, /not answering/);
+  });
+
+  test('health is 200 only when the register queries, 503 when it cannot', async () => {
+    const req = new Request(BASE + '/api/health');
+    const up = await health({ request: req, env });
+    const upBody = await up.json();
+    assert.equal(up.status, 200);
+    assert.equal(upBody.ok, true);
+    assert.equal(upBody.demo, true, 'a mock provider is named in the health answer');
+    assert.equal(typeof upBody.keys, 'number', 'the count came from a real query');
+
+    const none = await health({ request: req, env: { CF_PROVIDER: 'mock' } });
+    const noneBody = await none.json();
+    assert.equal(none.status, 503, 'no database bound is not a healthy deploy');
+    assert.equal(noneBody.ok, false);
+    assert.match(noneBody.error, /no database bound/);
+
+    const broken = await health({ request: req, env: { DB: { prepare() { throw new Error('gone'); } } } });
+    assert.equal(broken.status, 503);
+    assert.equal((await broken.json()).ok, false);
+  });
+});
+
+/* The relay was the one place a header-less client could write: reads may come from a server that has
+   no origin to send, writes may not, because every browser sends one. */
+describe('the relay refuses a write with no origin', () => {
+  test('a write needs the site origin; a read does not', async () => {
+    const read = await cf('accounts', { origin: null });
+    assert.equal(read.status, 200, 'a read from a client with no origin is still a read');
+
+    const write = await cf('accounts/' + ACCOUNT + '/tokens', { method: 'POST', origin: null, body: { name: 't', policies: policy('c8fed203ed3043cba015a93ad1616f1f') } });
+    assert.equal(write.status, 403);
+    assert.equal(write.json.error, 'relay_origin');
+
+    const foreign = await cf('accounts/' + ACCOUNT + '/tokens', { method: 'POST', origin: 'https://elsewhere.example', body: { name: 't', policies: policy('c8fed203ed3043cba015a93ad1616f1f') } });
+    assert.equal(foreign.status, 403, 'another site cannot drive the relay either');
+
+    const own = await cf('accounts/' + ACCOUNT + '/tokens', { method: 'POST', body: { name: 't', policies: policy('c8fed203ed3043cba015a93ad1616f1f') } });
+    assert.notEqual(own.status, 403, 'the page itself is not refused by the origin rule');
+    assert.notEqual(own.json && own.json.error, 'relay_origin');
+  });
+});
+
+/* The settings row lived in a table nothing created, so on a fresh database the save answered 502 and
+   the read answered defaults. Both looked like an empty state rather than a broken one. */
+describe('the interface settings survive a fresh database', () => {
+  test('a theme saved on a new register reads back, and a write needs the site origin', async () => {
+    await db.prepare('DELETE FROM pgk_meta').run();
+    const call = async (method, origin, body) => {
+      const headers = { 'content-type': 'application/json' }; if (origin) headers.origin = origin;
+      const req = new Request(BASE + '/api/studio/ui', { method, headers, body: body ? JSON.stringify(body) : undefined });
+      const res = await studio({ request: req, env, params: { path: ['ui'] } });
+      return { status: res.status, json: await res.json() };
+    };
+    assert.equal((await call('GET')).json.source, 'defaults', 'a fresh register has no settings row');
+    assert.equal((await call('POST', null, { theme: 'dark' })).status, 403, 'no origin, no write');
+    const saved = await call('POST', BASE, { theme: 'dark' });
+    assert.equal(saved.status, 200, 'the table exists on a fresh database, so the save lands');
+    assert.equal(saved.json.ui.theme, 'dark');
+    const after = await call('GET');
+    assert.equal(after.json.source, 'register');
+    assert.equal(after.json.ui.theme, 'dark');
   });
 });

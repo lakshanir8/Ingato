@@ -71,4 +71,15 @@ HTML_OK=$(curl -s -o /dev/null -w '%{http_code}' "$URL/" || true)
 JSON_OK=$(curl -s "$URL/api/registry/mode" | head -c 1 || true)
 [ "$HTML_OK" = "200" ] || refuse "the host answered $HTML_OK at /"
 [ "$JSON_OK" = "{" ] || refuse "the API path did not answer JSON"
+# The health answer is earned: it queries the register's database. A host that serves the page but
+# cannot reach its store is not a working deploy, and this is the check that says so.
+HEALTH=$(curl -s --max-time 15 "$URL/api/health" || true)
+case "$HEALTH" in
+  *'"ok":true'*) : ;;
+  *) refuse "$URL/api/health answered '$(printf %.120s "$HEALTH")' - the page is up but the register is not" ;;
+esac
+case "$HEALTH" in
+  *'"demo":true'*) echo "note: the token provider is a mock; nothing real is minted on this host" ;;
+esac
 echo "live and ungated: $URL"
+echo "health: $HEALTH"

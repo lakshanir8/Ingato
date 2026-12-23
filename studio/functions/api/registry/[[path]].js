@@ -13,11 +13,20 @@ export async function onRequest({ request, env, params }) {
   const db = env && env.DB;
   if (!db) return J({ ok: false, mode: 'local', reachable: false, error: 'no database bound' }, 503);
   const path = segments(params), method = request.method, now = nowOf(env), u = new URL(request.url);
+  /* mode answers before anything is created or assumed. It is the one endpoint a monitor polls, so it
+     has to be true when the database is not: it asks the database a question and reports the answer,
+     rather than saying reachable and letting the caller find out otherwise. demo names a mock provider,
+     which mints nothing real, so a reader can tell a working register from a working register. */
+  if (method === 'GET' && path === 'mode') {
+    const provider = cfProvider(env || {}).kind;
+    let reachable = false, error = null;
+    try { await db.prepare('SELECT 1 AS ok').first(); reachable = true; } catch (e) { error = String((e && e.message) || e); }
+    return J({ mode: 'ingato', store: 'studio', reachable, provider, demo: provider === 'mock', ...(error ? { error } : {}), now });
+  }
   try {
     await S.init(db);
     await L.initLeaks(db);
     if (method === 'GET') {
-      if (path === 'mode') return J({ mode: 'ingato', store: 'studio', reachable: true, provider: cfProvider(env || {}).kind, now });
       if (path === 'state') return J(await S.state(db, now));
       if (path === 'policy') return J({ policy: POLICY, facts: POLICY_FACTS });
       if (path === 'leaks') return J(await L.listFindings(db, Object.fromEntries(u.searchParams)));

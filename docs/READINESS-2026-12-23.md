@@ -1,0 +1,135 @@
+# Ingato+ readiness pass — 23 December 2026
+
+What was checked, what was found, what was changed, and what is still open. Every claim below comes
+from a command run against this tree or a request made to the test host at 19:50–19:52 IST on
+23 December 2026. Where something was not verified, it says so.
+
+Base: `feat/visual-fix` at `0c84b91`. This pass is the branch `readiness/ingato-plus` on top of it.
+
+## 1. The standard applied
+
+The rules his agents are held to are the 28 Agentic rules (saved revision v2, 21 Dec 2026), read from
+the workboard's own store. `github.com/lakshanir/Directive` and `lakshanir8/Agent-Rules---100-` are both
+private and return 404 to the GitHub account this environment holds, so the repository documents
+(`SECURITY.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`) were read as well and are the second half of the
+standard. Where the two could disagree, the saved rules win, because those are the ones in force.
+
+## 2. Security
+
+### Fixed
+
+1. **`mysql2` carried a high-severity advisory.** `3.11.3` is inside the affected range (`<=3.24.6`):
+   an auth-plugin downgrade that can leak plaintext credentials, and an unbounded zlib inflate.
+   Bumped to `3.27.0`; `npm audit` now reports 0 vulnerabilities. The MySQL adapter path is exercised
+   only in CI's postgres-mysql job, so this bump is verified there, not here.
+2. **The Cloudflare relay failed open on writes.** `sameOrigin()` allows a request that sends neither
+   `Origin` nor `Referer`, which is right for a read from a server and wrong for a write: every browser
+   sends `Origin` on a non-GET request. A write with no origin is now refused (`relay_origin`, 403).
+   Reads are unchanged. Test: *the relay refuses a write with no origin*.
+3. **`POST /api/studio/ui` had no origin check at all.** It was the one write in the app without the
+   rule every other write follows. It now requires the site's own origin. Verified against a fresh
+   SQLite register: no origin 403, foreign origin 403, own origin 200.
+4. **`pgk_meta` was never created.** The settings row (name, tile, icon, nav order, theme) is stored in
+   `pgk_meta`, and no schema created that table. On a fresh database the save answered `502 could not
+   save`, and the read caught the error and answered `source: defaults` — a broken save that looked
+   like an empty state. The table is now created in `init()` for SQLite, Postgres and MySQL.
+   Test: *the interface settings survive a fresh database*.
+5. **No health endpoint existed.** `tools/deploy-test.sh` checked `/auth/health`, which is not a route
+   in this app, so the check was answered by the asset layer for an unknown path and could not fail.
+   `GET /api/health` now answers `200` with `ok:true` only after querying the register's database, and
+   `503` with the reason otherwise. Both deploy scripts require `"ok":true` and print a note when the
+   token provider is a mock.
+6. **No HSTS.** Added to both `_headers` files (`max-age=31536000`).
+
+### Verified as already sound
+
+- **Headers on the live test host** (`curl -sI`): CSP `default-src 'self'; script-src 'self'`, `X-Frame-Options: DENY`,
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`. HSTS was the gap.
+- **No inline script** in `studio/index.html` (6 external script tags, 0 inline handlers), so the strict CSP is real.
+- **Secrets:** `node scripts/scan.mjs . --history` reports **0 new findings, 17 known** across 140 commits.
+  The 17 are in `rotation-runner/test/*` and `test/studio.test.mjs` (fixtures); the decoy list is empty.
+- **Runner route:** `/api/runner/schedule` answers `401 runner token required` without the bearer; the
+  token is stored only as a SHA-256 and compared in constant time.
+- **Ping rate limit:** 5 per minute per key enforced server-side, with noise rows capped at 30/minute.
+- **SQL:** every statement is parameterised; the only template interpolation is a `WHERE` clause built
+  from fixed strings.
+- **Dependencies:** no runtime dependencies; `pg 8.13.1` carries no advisory.
+
+### Left, and why
+
+- **The app has no authentication of its own.** Its security boundary is PageGate, which is his design
+  ("PageGate as the only door"). On an ungated test host that means any client that sets the site's own
+  `Origin` header can write. Demonstrated: a POST to `/api/registry/register` with the site's origin
+  returned 200. Adding a second login inside the app would duplicate PageGate, so it was not added.
+  The correct control is that a test host holds nothing real — it held no keys, and the one row this
+  pass created was revoked, not deleted. Its log entry reads `revoke · immediate`, because the revoke
+  path records the stop and takes no free-text note, so the reason lives here rather than in the
+  register: it was `probe.example` / `deadbeef`, written to prove the write path was open and then
+  closed again. That a revocation cannot say why is noted below.
+- **The live provider path is unexercised.** `CF_PROVIDER=live` with `CF_LIVE_AUTHORISED=1` relays to
+  `api.cloudflare.com` with the caller's own bearer. No Cloudflare credential exists in this
+  environment, so this is read, not run.
+- **A revocation cannot carry a note.** `register` records a free-text note; `revoke` writes
+  `immediate` or `overlap Nh` and ignores one. Left as is: the field is the same, so this is a small
+  product decision rather than a defect to guess at.
+- **The PageGate proxy test is skipped in CI.** `test/pagegate-proxy.test.mjs` needs `PAGEGATE_DIR`
+  pointing at a checkout of the PageGate repo; without it the only test that exercises the gate in
+  front of the app does not run. Named as a gap; not fixed here because it needs that checkout.
+
+## 3. Anything that reported success without the thing
+
+This was the fault of the day, so it was looked for deliberately.
+
+| Where | What it said | What was true | Now |
+| --- | --- | --- | --- |
+| `GET /api/registry/mode` | `reachable: true` as a constant | it was only true because `init()` had run; a down store answered 500 instead of an answer | probes the database, answers `reachable:false` with the error, and carries `demo:true` when the provider is a mock |
+| `tools/deploy-test.sh` | health check passed | the path did not exist | checks `/api/health`, which queries the database |
+| `POST /api/studio/ui` | `502 could not save` | the table was missing on any fresh database | table created; save lands |
+| mock provider | mints a token that looks real | nothing real is minted | the page already says "sample data, no real token minted"; `mode` and `health` now carry `demo:true` |
+
+Still open: a key row created from a mock-provider token is stored with `source: 'studio'`, the same as
+a real one. Changing that changes stored data semantics and the row label, so it is proposed rather
+than done.
+
+`/api/diagnostics` was checked for the same fault: every check queries something real, and the gate row
+says explicitly that a binding is not a gate.
+
+## 4. The suite
+
+`npm test` on this branch: **288 tests, 287 pass, 0 fail, 1 skipped** (node 22.24).
+
+The skip is `test/pagegate-proxy.test.mjs`: *PageGate proxy in front: anonymous blocked, login opens
+page and API, view role cannot write* — skipped when `PAGEGATE_DIR` is unset. It is not hiding a
+failure; it is hiding the gate integration from CI entirely.
+
+## 5. Rules audit
+
+Applicable rules, and what this pass did:
+
+- **Honesty 1 (no guesses):** every statement here is from a run or a fetch; unverified items are labelled.
+- **Honesty 2 (walkthrough before "completed"):** not done for the new build. The walkthrough of the
+  branch was the 22 Dec one; a fresh one belongs after the deploy.
+- **Honesty 4 (no mimics, no fake results):** three found and fixed (section 3), one left and named.
+- **Builds 1 (test build first, production on his word):** production untouched, gate untouched.
+- **Builds 2 (commit before deploy):** the deploy follows this commit; nothing was deployed from here.
+- **Builds 5 (versioning):** CHANGELOG `[Unreleased]` updated; no release number claimed.
+- **Builds 6 (free and open source):** no paid dependency added; `mysql2` is MIT.
+- **Builds 7 (branches for work, main for release):** branch `readiness/ingato-plus`, `main` untouched.
+- **Design 4 (system default, one toggle):** the theme default is `system` in the server-side defaults.
+- **Communication 6 (records are never deleted):** the probe row was revoked with a note, not deleted.
+- **Logging 1 (append-only log):** the register's log is hash-chained and `verifyChain` passes on the
+  live test host; this pass adds no row that edits or deletes one.
+- Not applicable: money and approvals (1–5), images (Honesty 3), coming-soon page (Builds 3), lock
+  working code (Builds 4), design language 1–3 and 5 (no visual change made this pass), Communication
+  1–5 (no email, no screenshots owed yet, no credential in any message).
+
+## 6. What the deploy must prove
+
+After `tools/deploy-worker-test.sh` runs on this commit:
+
+1. `GET /api/health` answers `200` with `"ok":true` and the same commit's code.
+2. `GET /api/registry/mode` answers `reachable:true`, `demo:true`.
+3. `GET /api/registry/state` counts the register (one revoked probe row, no real keys).
+4. The new code is live. `demo` in `mode` and the whole `/api/health` route exist only in this
+   commit, so either proves it. An `index.html` hash would pass trivially: this commit does not
+   change the page.

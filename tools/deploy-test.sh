@@ -41,10 +41,12 @@ URL=$(echo "$OUT" | sed -n 's/.*https:\/\/\([a-z0-9]*\)\.'"$PROJECT"'\.pages\.de
 HOST="https://$URL.$PROJECT.pages.dev"
 
 sleep 4
-HEALTH=$(curl -s --max-time 15 "$HOST/auth/health" || true)
+# /api/health, not /auth/health: there is no /auth/ route in this app, so the old check was answered by
+# the asset layer for an unknown path and could not fail. This one queries the register's database.
+HEALTH=$(curl -s --max-time 15 "$HOST/api/health" || true)
 case "$HEALTH" in
-  '<!doctype html'*) : ;;
-  *) refuse "$HOST/auth/health answered '$(printf %.60s "$HEALTH")' - the site is gated or broken" ;;
+  *'"ok":true'*) : ;;
+  *) refuse "$HOST/api/health answered '$(printf %.120s "$HEALTH")' - the site is up but the register is not" ;;
 esac
 MODE=$(curl -s --max-time 15 "$HOST/api/registry/mode" || true)
 case "$MODE" in
