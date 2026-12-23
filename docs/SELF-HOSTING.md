@@ -17,6 +17,23 @@ PGK_DB=mysql    PGK_DB_URL='mysql://user:password@host:3306/pgkeys'    PGK_PASSW
 ```
 Create the empty database and a user first. The tables are created on first request. Tested on PostgreSQL 17 and MySQL 8.4.9.
 
+**Encrypt the database connection yourself.** The adapter passes the DSN as given and sets no TLS of its
+own, so a plain `postgres://` or `mysql://` URL connects in clear text and nothing warns you. Put TLS in
+the DSN:
+
+```
+PGK_DB=postgres PGK_DB_URL='postgres://user:password@host:5432/pgkeys?sslmode=verify-full'
+PGK_DB=mysql    PGK_DB_URL='mysql://user:password@host:3306/pgkeys?ssl={"rejectUnauthorized":true}'
+```
+
+On MySQL 8.4 this is not only about eavesdropping. `mysql2` 3.22 and later refuse to complete
+`caching_sha2_password` authentication over an insecure connection, because a server or a machine in the
+middle could otherwise hand over a key of its own and recover the password. Without TLS the connection
+fails with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`. The flag that would allow it (`allowPublicKeyRetrieval`)
+re-opens exactly that risk, which is why it is not a default here and not something this project sets for
+you. A unix socket (`?socketPath=/run/mysqld/mysqld.sock`) is also accepted by `mysql2` and is not a
+network path.
+
 ## 3. Docker
 `Dockerfile` and `docker-compose.yml` are written but were **not built or run**. Treat them as a starting point and check them.
 

@@ -16,6 +16,11 @@ All notable changes are listed here. Format follows [Keep a Changelog](https://k
 - **`POST /api/studio/ui`** now needs the site's own origin, like every other write in the app.
 - **`mysql2` 3.11.3 to 3.27.0.** The pinned version was inside a high-severity advisory range (auth-plugin downgrade, unbounded zlib inflate). `npm audit` reports 0.
 - **HSTS** added to both `_headers` files.
+- **CI: the MySQL suite could not authenticate.** `mysql2` 3.22 and later refuse `caching_sha2_password` full auth
+  over an insecure connection (`PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`), which is the fix for a real advisory. The CI
+  DSN now carries `allowPublicKeyRetrieval=true` on the throwaway loopback service container only, with the reasoning
+  in the workflow; it is deliberately not a default in the adapter. `docs/SELF-HOSTING.md` now documents TLS for both
+  databases, because the adapter sets none of its own.
 - **Audit log landed on the key list.** `show('log')` mapped the log onto the register surface, so the menu item
   opened the keys page and the log page (`#surface-log`, a complete page with the chain and the export) was
   markup nothing ever showed. It shows its own page now, with its entry count and head hash filled from the log.

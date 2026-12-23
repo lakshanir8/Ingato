@@ -210,3 +210,33 @@ Checking that each menu item lands on its surface, rather than trusting that it 
   host. It names the host the page is on.
 - The other seven items in his part of the list land on their own surface, and the rail order matches the
   file exactly, Home first, with no group heading left anywhere.
+
+## 9. Does the self-hosted database connection use TLS?
+
+Short answer: not by default, and nothing enforces it. The adapters pass `PGK_DB_URL` to `pg` or
+`mysql2` as given and set no TLS of their own; `adapters/postgres.mjs` accepts an `ssl` option that
+`adapters/index.mjs` never passes, and `adapters/mysql.mjs` has no such option at all. So:
+
+- **Cloudflare/D1 (what production runs today):** the connection to D1 is Cloudflare's own, over TLS,
+  and is not this question.
+- **Self-hosted Postgres:** TLS only if the DSN says so. `?sslmode=verify-full` gives a verified TLS
+  connection (`pg-connection-string` maps it to `ssl: {}`, verified); a bare `postgres://` is plaintext
+  and silent about it.
+- **Self-hosted MySQL:** TLS only if the DSN says so, as `?ssl={"rejectUnauthorized":true}`. `?ssl=true`
+  throws (`SSL profile must be an object`), which is a sharp edge worth knowing. A bare `mysql://` is
+  plaintext.
+- **What protects a plaintext DSN:** the network, and nothing else. There is no warning, no refusal and
+  no documentation until now; `docs/SELF-HOSTING.md` now states the two TLS DSN forms and says the
+  default is clear text.
+
+One consequence of the `mysql2` bump that matters to self-hosters rather than to CI: on MySQL 8.4 with
+`caching_sha2_password`, a plaintext connection now fails at authentication with
+`PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` rather than silently sending a password a rogue server could ask for.
+The honest routes are TLS in the DSN or a unix socket. `allowPublicKeyRetrieval` is set in the CI
+workflow only, on a loopback service container inside a throwaway job, with the reasoning written next to
+it; it is deliberately not a default in the adapter, because a deployment that inherited it would take
+back the risk the advisory was about.
+
+Proposed, not done: a `PGK_DB_SSL` setting (or honouring `sslmode` for MySQL) so a deployment can turn
+TLS on without hand-writing a DSN, and a startup refusal when `PGK_DB` is postgres or mysql and the DSN
+carries no TLS and the host is not loopback. That is a behaviour change and it is his call.
