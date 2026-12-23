@@ -97,7 +97,7 @@ until check_host; do
   n=$((n+1))
   sleep 2
 done
-[ "$n" -gt 1 ] && echo "note: the host took $n tries (about $(( (n-1)*2 ))s) to answer the new build"
+if [ "$n" -gt 1 ]; then echo "note: the host took $n tries (about $(( (n-1)*2 ))s) to answer the new build"; fi
 case "$HEALTH" in
   *'"demo":true'*) echo "note: the token provider is a mock; nothing real is minted on this host" ;;
 esac

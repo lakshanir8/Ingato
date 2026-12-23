@@ -41,6 +41,14 @@ All notable changes are listed here. Format follows [Keep a Changelog](https://k
 - 96 new tests: `test/scan`, `test/scanner`, `test/decoy`, `test/leaks-store`, `test/decoys`.
 - Docs: [LEAKS](docs/LEAKS.md).
 
+### Changed
+- **The left navigation is his order, his words, Home first.** The rail now reads Home, Keys, Decoy keys, Alerts,
+  Leak scanner, Import, Audit log, Policy, then the surfaces his Dec 8 list did not name (Create, My account, Groups,
+  APIs, Activity, Configuration) in their existing order. `Register` is `Keys` in the rail, in the phone dock and in
+  the page title, so one surface has one word. No route, icon or destination changed; the group headings went,
+  because a flat order is what his list describes. His list names one item with nothing behind it: `Test a key` is the
+  Ping inside a key's detail, not a page, so it is not a nav entry.
+
 ### Brought across
 - The scanner, the CLI with `--history` and its baseline, the decoy table and endpoints, `decoy-tripped`, `leak/report`
   and the alert sender come from the earlier console branch (`ui/console`, commits 06f8862 and 5b7bfd2). They were adapted

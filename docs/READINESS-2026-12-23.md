@@ -171,3 +171,24 @@ After `tools/deploy-worker-test.sh` runs on this commit:
 5. The failure case, tested rather than assumed: with the database unbound, or a database that throws,
    `/api/health` answers `503` with `ok:false` and the reason. Covered by *`/api/health` fails loudly
    when the register cannot answer* against the Worker's own dispatch.
+
+## 7. The navigation, corrected
+
+He opened the test host at 19:58 and asked where Home was. The rail was My account, My apps, Create,
+Register, Alerts, Import, Policy, Leak scanner, Decoy keys, Groups, APIs, Activity, Audit log,
+Configuration: four group headings over an order he had not asked for, and no Home entry on desktop at
+all. His Dec 8 list is Overview, Keys, Decoy keys, Alerts, Leak scanner, Import, Audit log, Policy,
+Test a key, and the rail matched none of it.
+
+The rail now reads, in this order: **Home, Keys, Decoy keys, Alerts, Leak scanner, Import, Audit log,
+Policy**, then the surfaces his list did not name (Create, My account, Groups, APIs, Activity,
+Configuration) in the order they already had. `Register` is `Keys` in the rail, in the phone dock and in
+the page title, so one surface has one word. No route, icon, destination or count badge changed. The
+group headings went: his list is one flat order, and a heading over Home would have repeated the fault.
+
+One item in his list has nothing behind it. `Test a key` is the Ping inside a key's detail, not a page,
+so it is not a nav entry. Making it one would be a new route, which is his call, not this pass's.
+
+This pass did not change the navigation before that: `git diff 0c84b91..a204a17 -- studio/index.html
+studio/assets/app.js` is empty, so the order he saw had been wrong since the shell was built, and
+tonight is when he first looked at it.

@@ -42,7 +42,7 @@ if (_tc) _tc.addEventListener('click', () => {
 });
 
 /* ── surfaces ─────────────────────────────────────────────── */
-const TITLES = { home: 'My apps', account: 'My account', activity: 'Activity', create: 'Create', registry: 'Register', alerts: 'Alerts', import: 'Import', log: 'Audit log', policy: 'Policy', settings: 'Configuration', groups: 'Groups', apis: 'APIs', leaks: 'Leak scanner', decoys: 'Decoy keys' };
+const TITLES = { home: 'Home', account: 'My account', activity: 'Activity', create: 'Create', registry: 'Keys', alerts: 'Alerts', import: 'Import', log: 'Audit log', policy: 'Policy', settings: 'Configuration', groups: 'Groups', apis: 'APIs', leaks: 'Leak scanner', decoys: 'Decoy keys' };
 /* The product name, in one place: the page title, the brand and the document title all read it here. */
 const PRODUCT = 'Ingato+';
 function show(surface) {
