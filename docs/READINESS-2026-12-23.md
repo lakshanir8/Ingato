@@ -192,3 +192,21 @@ so it is not a nav entry. Making it one would be a new route, which is his call,
 This pass did not change the navigation before that: `git diff 0c84b91..a204a17 -- studio/index.html
 studio/assets/app.js` is empty, so the order he saw had been wrong since the shell was built, and
 tonight is when he first looked at it.
+
+## 8. What the click-through found
+
+Checking that each menu item lands on its surface, rather than trusting that it reads right:
+
+- **Audit log opened the key list.** `show('log')` mapped `log` onto the `registry` surface, so the log
+  page (`#surface-log`, a complete page with the chain and the export) was markup nothing showed. It now
+  shows its own page, with its entry count and head hash filled from the log.
+- **The register page never read the register.** The shell wrote to `/api/registry/register` and never
+  asked for `/api/registry/state`, so the test host rendered "Nothing here yet", 0 active / 0 overdue and
+  a chain badge reading `ok`, while the API on the same host held one revoked key and a two-row log. The
+  page adopts the register on load now, and an unreachable register reads as unreachable rather than as
+  an empty one. This is the same fault as the rest of this document: a screen reporting success while the
+  thing it describes is absent.
+- **`live · ingato.pages.dev` was hardcoded** on the test host, naming production from a workers.dev
+  host. It names the host the page is on.
+- The other seven items in his part of the list land on their own surface, and the rail order matches the
+  file exactly, Home first, with no group heading left anywhere.

@@ -16,6 +16,13 @@ All notable changes are listed here. Format follows [Keep a Changelog](https://k
 - **`POST /api/studio/ui`** now needs the site's own origin, like every other write in the app.
 - **`mysql2` 3.11.3 to 3.27.0.** The pinned version was inside a high-severity advisory range (auth-plugin downgrade, unbounded zlib inflate). `npm audit` reports 0.
 - **HSTS** added to both `_headers` files.
+- **Audit log landed on the key list.** `show('log')` mapped the log onto the register surface, so the menu item
+  opened the keys page and the log page (`#surface-log`, a complete page with the chain and the export) was
+  markup nothing ever showed. It shows its own page now, with its entry count and head hash filled from the log.
+- **The register page never read the register.** The shell wrote to `/api/registry/register` but never asked for
+  `/api/registry/state`, so a register holding a key rendered as "Nothing here yet" with the chain badge reading
+  ok. It adopts the register on load; an unreachable register now says so instead of looking empty.
+- **"live · ingato.pages.dev" was hardcoded** on the test host. It names the host the page is actually on.
 - Tests: *the relay refuses a write with no origin*, *a status answer that can fail*, *the interface settings survive a fresh database*.
 - **`/api/health` did not reach the Worker host.** `studio/worker/test-host.mjs` routes by an explicit table, so a
   handler that Pages routes from `functions/api/` is unreachable there until it is listed; the first deploy of this

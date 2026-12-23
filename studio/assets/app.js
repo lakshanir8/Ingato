@@ -46,7 +46,9 @@ const TITLES = { home: 'Home', account: 'My account', activity: 'Activity', crea
 /* The product name, in one place: the page title, the brand and the document title all read it here. */
 const PRODUCT = 'Ingato+';
 function show(surface) {
-  const target = surface === 'log' ? 'registry' : surface;
+  /* The log has a page of its own. It was mapped onto the register surface, so Audit log landed on
+     the key list and the log page was markup nothing ever showed. */
+  const target = surface;
   $$('.surface').forEach(s => { s.hidden = s.id !== 'surface-' + target; });
   $$('[data-surface]').forEach(b => b.classList.toggle('is-on', b.dataset.surface === surface));
   const tb = $('#tb-title'); if (tb) tb.textContent = TITLES[surface] || PRODUCT;
@@ -60,6 +62,14 @@ function show(surface) {
   }
   window.scrollTo({ top: 0, behavior: 'instant' });
   history.replaceState(null, '', '#' + surface);
+  if (surface === 'log') {
+    try { if (typeof renderLog === 'function') renderLog(); } catch {}
+    const e = $('#lf-entries'); if (e) e.textContent = String(REG.log.length);
+    const h = $('#lf-head'); if (h) h.textContent = String(REG.head || '').slice(0, 10);
+    /* The card said "sample log" on a live register. */
+    const src = $('#log-source');
+    if (src) src.textContent = REG.mode === 'sample' ? 'sample log' : (REG.mode === 'ingato' ? 'the register log · ' + location.host : 'this browser');
+  }
   if (typeof syncFade === 'function') setTimeout(syncFade, 0);
 }
 $$('[data-surface]').forEach(b => b.addEventListener('click', () => show(b.dataset.surface)));
@@ -189,6 +199,16 @@ const API = {
   async mode() {
     try { const r = await fetch('/api/registry/mode', { cache: 'no-store' }); if (r.ok) return await r.json(); } catch {}
     return { mode: 'local', reason: 'no backend' };
+  },
+  /* What the register holds. The page kept its own copy and never asked, so a register with a key in
+     it rendered as "Nothing here yet" with the chain badge reading ok. */
+  async state() {
+    try {
+      const r = await fetch('/api/registry/state', { cache: 'no-store' });
+      if (!r.ok) return null;
+      const j = await r.json();
+      return j && Array.isArray(j.keys) ? j : null;
+    } catch { return null; }
   },
   async register(payload) {
     try {
@@ -718,7 +738,24 @@ $('#btn-export').addEventListener('click', () => {
 /* ── boot ────────────────────────────────────────────────── */
 chainNow().then(() => renderRegistry());
 API.mode().then(m => {
-  if (m.mode === 'ingato') $('#registry-source').textContent = 'live · ingato.pages.dev';
+  /* The host this page is actually on, not the one it used to be deployed to. */
+  if (m.mode === 'ingato') $('#registry-source').textContent = 'live · ' + location.host;
+});
+/* The register is the source of keys; this page's copy is a cache of it. Adopt what it answers, so a
+   key registered elsewhere shows here, and an unreachable register reads as unreachable rather than
+   as an empty one. */
+API.state().then(st => {
+  if (!st) { const n = $('#registry-source'); if (n) n.textContent = 'register unreachable · showing this browser copy'; return; }
+  REG = {
+    keys: st.keys, log: st.log || [], seq: (st.log || []).length,
+    head: (st.log && st.log[0] && st.log[0].hash) || GENESIS,
+    mode: 'ingato', counts: st.counts || null, policy: st.policy || null,
+  };
+  save();
+  renderRegistry();
+  try { if (typeof renderLog === 'function') renderLog(); } catch {}
+  const e = $('#lf-entries'); if (e) e.textContent = String(REG.log.length);
+  const h = $('#lf-head'); if (h) h.textContent = String(REG.head || '').slice(0, 10);
 });
 
 /* -- the two module surfaces (alerts, import) take four things from this file and nothing else, so
