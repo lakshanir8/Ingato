@@ -53,6 +53,9 @@ const TITLES = { home: 'Home', account: 'My account', activity: 'Activity', crea
 /* The product name, in one place: the page title, the brand and the document title all read it here. */
 const PRODUCT = 'Ingato+';
 function show(surface) {
+  /* A hash can name anything, and an unknown one used to hide every surface and leave the page blank.
+     Home is the honest fallback. */
+  if (!TITLES[surface]) surface = 'home';
   /* The log has a page of its own. It was mapped onto the register surface, so Audit log landed on
      the key list and the log page was markup nothing ever showed. */
   const target = surface;
@@ -80,6 +83,10 @@ function show(surface) {
 }
 $$('[data-surface]').forEach(b => b.addEventListener('click', () => show(b.dataset.surface)));
 show((location.hash || '#home').slice(1));
+/* The address bar is part of the navigation. A hash that changes without a reload - a typed link, a
+   link in the page, a bookmark - moved nothing before this, so the URL named one surface while the
+   page showed another. */
+addEventListener('hashchange', () => show((location.hash || '#home').slice(1)));
 { const q = new URLSearchParams(location.search); const sc = Number(q.get('scroll') || 0);
   if (sc > 0) setTimeout(() => window.scrollTo(0, sc), 120); }
 

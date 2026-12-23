@@ -117,3 +117,17 @@ describe('the space under the pill', () => {
     assert.ok(Number(pad[1]) >= footprint, `padding ${pad[1]}px covers a ${footprint}px pill`);
   });
 });
+
+/* The address bar is navigation too: a hash that changes without a reload has to move the page, and
+   an unknown one has to land somewhere real instead of hiding every surface. */
+describe('the address bar', () => {
+  const app = read('studio/assets/app.js');
+
+  test('a changed hash moves the page', () => {
+    assert.ok(app.includes("addEventListener('hashchange'"), 'the shell listens for a new hash');
+  });
+
+  test('an unknown surface falls back to Home rather than blanking the page', () => {
+    assert.ok(app.includes("if (!TITLES[surface]) surface = 'home';"), 'the fallback is in show()');
+  });
+});

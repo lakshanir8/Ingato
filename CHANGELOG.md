@@ -10,6 +10,10 @@ All notable changes are listed here. Format follows [Keep a Changelog](https://k
 - `ARCHITECTURE.md`, `README.md`, `docs/ROADMAP.md` and `docs/COMPARISON.md` say what the runner does and what is still unproven.
 
 ### Fixed
+- **The address bar did not move the page.** The shell read the hash once at boot and never listened for a
+  change, so a typed link, an in-page link or a bookmark that changed only the hash left the URL naming one
+  surface while the page showed another. It listens for `hashchange` now, and a hash that names no surface
+  falls back to Home instead of hiding every surface and leaving the page blank.
 - **The More sheet was drawn and wired to nothing.** The pill holds three surfaces, so the other eleven live
   behind More: the sheet, its scrim and its button were markup with no listener anywhere, so nothing opened it
   and the button's `aria-expanded` could never change. It now opens on the button, closes on the scrim, on Escape
