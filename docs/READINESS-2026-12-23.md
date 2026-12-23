@@ -52,7 +52,18 @@ standard. Where the two could disagree, the saved rules win, because those are t
    "Nothing was deployed" when a check failed, with the upload already live. Both scripts now print
    `FAILED AFTER UPLOAD` with the check that failed, and say the host is serving it. The pre-upload
    refusals keep the old wording, because there the upload really has not happened.
-9. **A revocation could not carry a reason.** `register` records a free-text note; `revoke` wrote
+9. **The app-shell fallback returned a redirect instead of the page.** `test-host.mjs` fell back to
+   `/index.html`, and the asset layer redirects that path to `/` with a 307, so a deep link and every
+   unknown page path answered 307. It now asks for `/`. And an `/api/` path with no handler answers a
+   JSON 404 instead of falling into the page fallback, because a caller told "here is the app" cannot
+   tell a handled path from an unhandled one. The test's asset stub was answering 200 for every path,
+   which is why the bug shipped; it now models the real layer (root 200, everything else 307 to `/`).
+10. **The post-upload check looked once.** `workers.dev` had not switched over two seconds after the
+   upload, so the check caught the previous worker's 307 and printed `FAILED AFTER UPLOAD` on a deploy
+   that was healthy thirty seconds later. A check that cries wolf teaches everyone to ignore the line
+   meant to catch a bad deploy. Both deploy scripts now look ten times across about twenty seconds, ask
+   all three questions on every look, and only the last one decides.
+11. **A revocation could not carry a reason.** `register` records a free-text note; `revoke` wrote
    `immediate` or `overlap Nh` and ignored one. It now uses the caller's note when given, and the old
    words when not: same field, same column, no change to what is stored. Test: *a revocation can
    carry its reason*.
@@ -110,11 +121,11 @@ says explicitly that a binding is not a gate.
 
 ## 4. The suite
 
-`npm test` on this branch: **294 tests, 293 pass, 0 fail, 1 skipped** (node 22.24).
+`npm test` on this branch: **295 tests, 294 pass, 0 fail, 1 skipped** (node 22.24).
 
 **The skip is the gap, and it is the gate.** `test/pagegate-proxy.test.mjs` is the only test that puts
 PageGate in front of this app (anonymous blocked, login opens page and API, view role cannot write),
-and it is skipped whenever `PAGEGATE_DIR` is unset, which is every run here and in CI. So read the 293
+and it is skipped whenever `PAGEGATE_DIR` is unset, which is every run here and in CI. So read the 294
 passing as "the app is covered", never as "the gate is covered": the gate is the security boundary and
 no automated test in this repository exercises it.
 
@@ -138,6 +149,13 @@ Applicable rules, and what this pass did:
 - Not applicable: money and approvals (1–5), images (Honesty 3), coming-soon page (Builds 3), lock
   working code (Builds 4), design language 1–3 and 5 (no visual change made this pass), Communication
   1–5 (no email, no screenshots owed yet, no credential in any message).
+
+## 5a. What the register holds tonight
+
+`/api/health` reports `keys: 1` on the test host. That one row is this pass's own probe,
+`probe.example` / `deadbeef`, written to prove the write path was open on an ungated host and revoked
+immediately after. It is not a real key, and there are no other keys on that register. A future reading
+of `keys: 1` should be read as one revoked probe row, not as one site's key.
 
 ## 6. What the deploy must prove
 

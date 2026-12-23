@@ -48,6 +48,12 @@ export default {
       }
     }
 
+    /* An API path with no handler is a 404 in JSON. Answering it with the app shell, or with a redirect
+       to one, tells a caller its path was handled when it was not, which is how /api/zzz came back 307. */
+    if (path === '/api' || path.startsWith('/api/')) {
+      return json({ ok: false, error: 'not found', path }, 404);
+    }
+
     /* Anything that is not an API path is a static asset. A path with no file behind it gets the app
        shell, the way a Pages site falls back to index.html, so a deep link still opens the app. */
     const asset = await env.ASSETS.fetch(request);
@@ -56,6 +62,8 @@ export default {
        gets the app shell, so a pasted URL opens the app instead of a 307. */
     const usable = asset.status !== 404 && !(asset.status >= 300 && asset.status < 400);
     if (looksLikeFile || usable) return asset;
-    return env.ASSETS.fetch(new Request(new URL('/index.html', url), request));
+    /* '/' rather than '/index.html': the asset layer redirects the file path to the root with a 307, so
+       asking for the file by name returns the redirect instead of the page. */
+    return env.ASSETS.fetch(new Request(new URL('/', url), request));
   },
 };

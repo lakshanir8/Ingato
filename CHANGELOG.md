@@ -24,6 +24,12 @@ All notable changes are listed here. Format follows [Keep a Changelog](https://k
 - **The deploy scripts said "Nothing was deployed" after an upload that had happened.** A check that fails after
   the upload now prints `FAILED AFTER UPLOAD` and says the host is serving it.
 - **`revoke` takes an optional note**, so a revocation can say why. No note keeps the old words (`immediate`).
+- **The app-shell fallback asked for `/index.html`**, which the asset layer redirects to `/` with a 307, so a deep
+  link and every unknown page path answered 307 instead of the app. It asks for `/` now, and an `/api/` path with
+  no handler answers a JSON 404 rather than falling into the page fallback.
+- **The post-upload check looked once, two seconds in**, and reported a healthy deploy as a failure while
+  workers.dev was still switching over. Both deploy scripts now look ten times across about twenty seconds and
+  only the last look decides.
 
 ### Changed
 - `revoke` now records the stop for a key the clock has already stopped (its rotate-by overlap has run out) instead of answering `409 already revoked`. A key that was revoked before is still refused. This is what lets the runner retire a key for good; without it the row would stay in the schedule for ever.

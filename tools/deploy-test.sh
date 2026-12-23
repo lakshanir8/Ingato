@@ -41,14 +41,26 @@ URL=$(echo "$OUT" | sed -n 's/.*https:\/\/\([a-z0-9]*\)\.'"$PROJECT"'\.pages\.de
 [ -n "$URL" ] || refuse "the upload printed no deployment host"
 HOST="https://$URL.$PROJECT.pages.dev"
 
-sleep 4
 # /api/health, not /auth/health: there is no /auth/ route in this app, so the old check was answered by
 # the asset layer for an unknown path and could not fail. This one queries the register's database.
-HEALTH=$(curl -s --max-time 15 "$HOST/api/health" || true)
-case "$HEALTH" in
-  *'"ok":true'*) : ;;
-  *) failed_after_upload "$HOST/api/health answered '$(printf %.120s "$HEALTH")' - the site is up but the register is not" ;;
-esac
+# Same retry window as the worker deploy: a new deployment takes a few seconds to answer, and a single
+# early look reports a healthy deploy as a failure.
+LAST=""
+check_health() {
+  HEALTH=$(curl -s --max-time 5 "$HOST/api/health" || true)
+  case "$HEALTH" in
+    *'"ok":true'*) return 0 ;;
+  esac
+  LAST="$HOST/api/health answered '$(printf %.120s "$HEALTH")' - the site is up but the register is not"
+  return 1
+}
+TRIES=10
+n=1
+until check_health; do
+  [ "$n" -ge "$TRIES" ] && failed_after_upload "$LAST (after $TRIES tries across about twenty seconds)"
+  n=$((n+1))
+  sleep 2
+done
 MODE=$(curl -s --max-time 15 "$HOST/api/registry/mode" || true)
 case "$MODE" in
   *'"mode"'*) : ;;

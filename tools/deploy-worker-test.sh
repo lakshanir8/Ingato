@@ -69,18 +69,35 @@ if ! wrangler deploy 2>&1 | tee /tmp/ingato-worker-deploy.log | tail -6; then
 fi
 
 URL="https://$NAME.kstudio-logs.workers.dev"
-sleep 2
-HTML_OK=$(curl -s -o /dev/null -w '%{http_code}' "$URL/" || true)
-JSON_OK=$(curl -s "$URL/api/registry/mode" | head -c 1 || true)
-[ "$HTML_OK" = "200" ] || failed_after_upload "the host answered $HTML_OK at /"
-[ "$JSON_OK" = "{" ] || failed_after_upload "the API path did not answer JSON"
-# The health answer is earned: it queries the register's database. A host that serves the page but
-# cannot reach its store is not a working deploy, and this is the check that says so.
-HEALTH=$(curl -s --max-time 15 "$URL/api/health" || true)
-case "$HEALTH" in
-  *'"ok":true'*) : ;;
-  *) failed_after_upload "$URL/api/health answered '$(printf %.120s "$HEALTH")' - the page is up but the register is not" ;;
-esac
+
+# workers.dev does not switch over the instant the upload returns: a single look two seconds in caught
+# the previous worker and reported a healthy deploy as a failure. That teaches everyone to ignore the
+# one line meant to catch a bad deploy. Ten looks across about twenty seconds, and only the last one
+# decides. Each look asks all three questions, because the page and the API flip at different moments.
+LAST=""
+check_host() {
+  HTML_OK=$(curl -s -o /dev/null -w '%{http_code}' "$URL/" || true)
+  [ "$HTML_OK" = "200" ] || { LAST="the host answered $HTML_OK at /"; return 1; }
+  JSON_OK=$(curl -s "$URL/api/registry/mode" | head -c 1 || true)
+  [ "$JSON_OK" = "{" ] || { LAST="the API path did not answer JSON"; return 1; }
+  # The health answer is earned: it queries the register's database. A host that serves the page but
+  # cannot reach its store is not a working deploy, and this is the check that says so.
+  HEALTH=$(curl -s --max-time 5 "$URL/api/health" || true)
+  case "$HEALTH" in
+    *'"ok":true'*) return 0 ;;
+  esac
+  LAST="$URL/api/health answered '$(printf %.120s "$HEALTH")' - the page is up but the register is not"
+  return 1
+}
+
+TRIES=10
+n=1
+until check_host; do
+  [ "$n" -ge "$TRIES" ] && failed_after_upload "$LAST (after $TRIES tries across about twenty seconds)"
+  n=$((n+1))
+  sleep 2
+done
+[ "$n" -gt 1 ] && echo "note: the host took $n tries (about $(( (n-1)*2 ))s) to answer the new build"
 case "$HEALTH" in
   *'"demo":true'*) echo "note: the token provider is a mock; nothing real is minted on this host" ;;
 esac
