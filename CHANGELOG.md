@@ -10,6 +10,11 @@ All notable changes are listed here. Format follows [Keep a Changelog](https://k
 - `ARCHITECTURE.md`, `README.md`, `docs/ROADMAP.md` and `docs/COMPARISON.md` say what the runner does and what is still unproven.
 
 ### Fixed
+- **A phone had no navigation.** Below 1024px the sidebar is hidden and the bottom pill is the whole
+  navigation, but its display rule was scoped to `body > .dock` while the markup puts the dock inside `div.app`.
+  The selector never matched, the base `.dock{display:none}` won, and the pill was invisible on every phone and
+  tablet width. Scoped to `.app > .dock`, and `test/studio-layout.test.mjs` now compares the selector to the
+  markup's actual parent so the two cannot drift apart again.
 - **A caption that named the wrong source.** The Keys card said "local register (this browser)" over rows the
   register had just sent: three writers fed one element (the render, a mode probe, and the state pull), so the last
   one to run decided the sentence rather than the state. The caption now comes from one derivation with three states

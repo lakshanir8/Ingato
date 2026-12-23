@@ -299,7 +299,10 @@ html[data-theme="dark"]{
   .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
 
-  body > .dock{
+  /* The pill lives inside .app in the markup, so a `body >` selector never matched it and the base
+     `.dock{display:none}` won: on a phone the sidebar is hidden too, which left the page with no
+     navigation at all. Scoped to its actual parent. */
+  .app > .dock{
     display:flex;align-items:stretch;position:fixed;left:14px;right:14px;
     bottom:calc(12px + env(safe-area-inset-bottom,0px));height:60px;padding:4px;gap:0;
     border:1px solid var(--border);border-radius:var(--radius-2xl);
@@ -307,7 +310,7 @@ html[data-theme="dark"]{
     z-index:60;
     transition:transform var(--dur-slow) var(--ease-out),opacity var(--dur-base) var(--ease-out);
   }
-  body > .dock.is-hidden{transform:translateY(130%);opacity:0;pointer-events:none}
+  .app > .dock.is-hidden{transform:translateY(130%);opacity:0;pointer-events:none}
   .dock-tint{
     position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);
     border-radius:calc(var(--radius-2xl) - 4px);background:var(--fill-selected);
