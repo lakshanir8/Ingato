@@ -595,9 +595,22 @@ function renderRegistry() {
   if (chain) chain.textContent = LIVE.on
     ? (REG.chain ? (REG.chain.ok ? `ok · ${REG.chain.count} rows` : 'broken') : 'unchecked')
     : 'cached copy';
-  if (LIVE.on && REG.chain) $('#stat-chain').textContent = REG.chain.ok ? 'ok' : 'broken';
+  const chainPill = $('#stat-chain');
+  if (LIVE.on && REG.chain && chainPill) chainPill.textContent = REG.chain.ok ? 'ok' : 'broken';
   else verifyChain(true);
   renderReminders();
+  renderFacts();
+}
+
+/* The headline facts and the two badges. They were literal dashes and a static zero: nothing wrote
+   them, so the page said "keys —" with a key in the register, and a badge of 0 that was never a count. */
+function renderFacts() {
+  const total = Number((REG.counts && REG.counts.total) ?? REG.keys.length);
+  const soon = Number((REG.counts && REG.counts.due_soon) ?? 0);
+  const hfKeys = $('#hf-keys'); if (hfKeys) hfKeys.textContent = String(total);
+  const hfSoon = $('#hf-soon'); if (hfSoon) hfSoon.textContent = String(soon);
+  const navCount = $('#nav-count'); if (navCount) navCount.textContent = String(total);
+  const dockCount = $('#dock-count'); if (dockCount) dockCount.textContent = String(total);
 }
 
 $$('#filter-seg button').forEach(b => b.addEventListener('click', () => {
@@ -716,15 +729,26 @@ $('#btn-revoke-confirm').addEventListener('click', async () => {
 });
 
 async function verifyChain(quiet) {
+  const pill = $('#stat-chain');
+  /* When the register has answered for its own chain, that answer is the one to show. The page used
+     to ignore it and recompute locally over rows that arrive newest first, so the walk started at the
+     newest row, mismatched immediately, and the pill read "broken" while the server said ok. */
+  if (REG.chain && typeof REG.chain.ok === 'boolean') {
+    if (pill) pill.textContent = REG.chain.ok ? 'ok' : 'broken';
+    if (!quiet) toast(REG.chain.ok ? `Chain ok · ${REG.chain.count} rows` : 'Chain broken at row ' + (REG.chain.brokenAt ?? '?'));
+    return;
+  }
+  /* A local walk is the fallback for a browser copy, and it has to run oldest first. */
+  const rows = [...REG.log].sort((a, b) => Number(a.seq) - Number(b.seq));
   let prev = GENESIS, broken = null;
-  for (const r of REG.log) {
+  for (const r of rows) {
     const h = await rowHash(prev, r);
     if (r.hash && r.hash !== h) { broken = r.seq; break; }
     prev = h;
   }
   const ok = !broken;
-  $('#stat-chain').textContent = ok ? 'ok' : 'broken';
-  if (!quiet) toast(ok ? `Chain ok · ${REG.log.length} rows` : `Chain broken at row ${broken}`);
+  if (pill) pill.textContent = ok ? 'ok' : 'broken';
+  if (!quiet) toast(ok ? `Chain ok · ${rows.length} rows` : `Chain broken at row ${broken}`);
 }
 
 $('#btn-verify').addEventListener('click', () => verifyChain(false));
@@ -736,6 +760,7 @@ $('#btn-export').addEventListener('click', () => {
 });
 
 /* ── boot ────────────────────────────────────────────────── */
+{ const fh = $('#foot-host'); if (fh) fh.textContent = location.host; }
 chainNow().then(() => renderRegistry());
 API.mode().then(m => {
   /* The host this page is actually on, not the one it used to be deployed to. */
@@ -750,6 +775,9 @@ API.state().then(st => {
     keys: st.keys, log: st.log || [], seq: (st.log || []).length,
     head: (st.log && st.log[0] && st.log[0].hash) || GENESIS,
     mode: 'ingato', counts: st.counts || null, policy: st.policy || null,
+    /* The server verifies its own chain and says so here. Keeping that answer is the difference
+       between the pill reporting the register's chain and the page guessing at it. */
+    chain: st.chain && typeof st.chain.ok === 'boolean' ? st.chain : null,
   };
   save();
   renderRegistry();

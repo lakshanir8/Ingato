@@ -16,6 +16,15 @@ All notable changes are listed here. Format follows [Keep a Changelog](https://k
 - **`POST /api/studio/ui`** now needs the site's own origin, like every other write in the app.
 - **`mysql2` 3.11.3 to 3.27.0.** The pinned version was inside a high-severity advisory range (auth-plugin downgrade, unbounded zlib inflate). `npm audit` reports 0.
 - **HSTS** added to both `_headers` files.
+- **The chain pill said broken while the chain verified.** The page never kept the register's own chain answer, so it
+  fell through to a local walk over rows that arrive newest first: the walk began at the newest row, mismatched on the
+  first step, and the pill read `broken` while `/api/registry/state` said `ok`. The pill now reports the server's
+  answer, and the local fallback sorts by seq before walking.
+- **Elements that rendered a plausible value because nothing wrote them.** `#hf-keys` and `#hf-soon` were literal
+  dashes, and `#nav-count` and `#dock-count` were a static zero, so the Keys page said "keys —" with a key in the
+  register and a badge that was never a count. All four are computed on every render now, and `#foot-host` names the
+  host the page is actually on instead of "this host". Every id left in the page is a container, an aria anchor, an
+  input or a static label: checked by scanning the markup for placeholder text and finding none.
 - **The register drew its zeros and stopped.** `renderLauncher` sets `.hidden` on `#apps-empty`, which is not in
   this build's page, and it was the one element in that function without a guard. Every registry render threw there,
   so the Keys page showed `— keys` and `0 active` even with a key in the register. Guarded.
