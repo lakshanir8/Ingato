@@ -26,7 +26,7 @@ PGK_DB=postgres PGK_DB_URL='postgres://user:password@host:5432/pgkeys?sslmode=ve
 PGK_DB=mysql    PGK_DB_URL='mysql://user:password@host:3306/pgkeys?ssl={"rejectUnauthorized":true}'
 ```
 
-On MySQL 8.4 this is not only about eavesdropping. `mysql2` 3.22 and later refuse to complete
+On MySQL 8.4 this is not only about eavesdropping. `mysql2` 3.26.0 and later refuse to complete
 `caching_sha2_password` authentication over an insecure connection, because a server or a machine in the
 middle could otherwise hand over a key of its own and recover the password. Without TLS the connection
 fails with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`. The flag that would allow it (`allowPublicKeyRetrieval`)

@@ -231,7 +231,8 @@ Short answer: not by default, and nothing enforces it. The adapters pass `PGK_DB
 
 One consequence of the `mysql2` bump that matters to self-hosters rather than to CI: on MySQL 8.4 with
 `caching_sha2_password`, a plaintext connection now fails at authentication with
-`PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` rather than silently sending a password a rogue server could ask for.
+`PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` (the guard arrived in 3.26.0: absent in 3.25.0, present in 3.26.0, checked
+against the published tarballs) rather than silently sending a password a rogue server could ask for.
 The honest routes are TLS in the DSN or a unix socket. `allowPublicKeyRetrieval` is set in the CI
 workflow only, on a loopback service container inside a throwaway job, with the reasoning written next to
 it; it is deliberately not a default in the adapter, because a deployment that inherited it would take

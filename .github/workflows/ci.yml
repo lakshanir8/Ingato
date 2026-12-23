@@ -50,7 +50,7 @@ jobs:
     env:
       PGK_TEST_PG: postgres://pgk:secretpw@127.0.0.1:5432/pgkeys
       # allowPublicKeyRetrieval is set HERE and only here, on a throwaway service container.
-      # mysql2 3.22 and later refuse caching_sha2_password full auth over an insecure connection unless
+      # mysql2 3.26.0 and later refuse caching_sha2_password full auth over an insecure connection unless
       # the server public key may be requested (PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED otherwise). That guard
       # is the fix for a real advisory: a rogue server or a machine in the middle can substitute its own
       # key and recover the password. The risk it accepts needs a network path to sit on. Here the MySQL
