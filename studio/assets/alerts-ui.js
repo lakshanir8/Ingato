@@ -51,7 +51,12 @@ function paint() {
   const label = armed.length ? `${armed.join(' · ')} on` : 'all channels off';
   el.state().textContent = label;
   el.state().dataset.on = armed.length ? '1' : '0';
-  el.store().textContent = S.mode === 'api' ? 'saved on the deployment' : 'this browser only';
+  /* Three states, not two: the settings can be on the deployment, in this browser, or not yet known,
+     and "this browser only" is a claim about the deployment that the page cannot make while it is
+     still asking. */
+  el.store().textContent = S.mode === 'api' ? 'saved on the deployment'
+    : S.mode === 'local' ? 'this browser only'
+    : 'checking where these are saved';
   el.store().dataset.stale = S.mode === 'api' ? '0' : '1';
   el.testBtn().disabled = S.mode !== 'api';
   el.testBtn().title = S.mode === 'api' ? '' : 'a test sends from the deployment, which is not wired in this build';
@@ -83,8 +88,8 @@ async function load() {
   S.settings = validateSettings(readLocal()).settings;
   S.errors = [];
   paint();
-  say('This build has no deployment behind it, so these channels are saved in this browser only. Nothing can send from a page: the clock is a cron Worker and the destinations are the deployment\u2019s.', 'info');
-  renderLogEmpty('the deployment keeps the log');
+  say('The deployment did not answer, so these channels are saved in this browser only. Nothing can send from a page: the clock is a cron Worker and the destinations are the deployment\u2019s.', 'info');
+  renderLogEmpty('the deployment is not answering, so there is no log to read');
 }
 
 async function save() {
@@ -132,13 +137,15 @@ async function test() {
 
 async function loadLog() {
   const t = el.log(); if (!t) return;
-  let rows = [];
+  let rows = [], logAnswered = false;
   try {
     const r = await fetch('/api/alerts/log', { cache: 'no-store' });
-    const j = await r.json();
-    rows = j.rows || [];
+    if (r.ok) { const j = await r.json(); rows = j.rows || []; logAnswered = true; }
   } catch { rows = []; }
-  if (!rows.length) return renderLogEmpty(S.mode === 'api' ? 'nothing sent yet' : 'the deployment keeps the log');
+  /* An empty table means "nothing sent" only when the log actually answered. If it did not, the table
+     says so rather than reporting an absence it has not seen. */
+  if (!rows.length) return renderLogEmpty(!logAnswered ? 'the log is not answering'
+    : S.mode === 'api' ? 'nothing sent yet' : 'the deployment keeps the log');
   if (el.logState()) el.logState().textContent = 'last 50';
   t.innerHTML = '<div class="trow head cols-4"><span>When</span><span>Channel</span><span>Key</span><span>Result</span></div>';
   for (const row of rows) {

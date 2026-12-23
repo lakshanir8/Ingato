@@ -606,7 +606,11 @@ function renderActivity() {
   if (ac) ac.textContent = rows.length;
   if (at) at.textContent = rows.filter(r => r.ts >= today.getTime()).length;
   const src = document.getElementById('act-source');
-  if (src) src.textContent = (REG.mode === 'sample' || !REG.keys.some(k => k.source === 'studio')) ? 'sample' : 'local (this browser)';
+  /* Same three states as the Keys card. These rows are the register's log, this browser's copy, or
+     sample data; the caption says which, instead of guessing "sample" from whether any key carries a
+     studio source field. */
+  if (src) src.textContent = REG.mode === 'ingato' ? 'the register · ' + location.host
+    : REG.mode === 'sample' ? 'sample data' : 'this browser';
   if (!shown.length) { list.innerHTML = '<p class="hint">Nothing of that kind yet.</p>'; return; }
   list.innerHTML = shown.map(r => `
     <div class="logrow"><span class="ev">${esc(r.event)}</span><span class="ts">${new Date(r.ts).toLocaleString()}</span><span>${esc(r.site || '')} ${r.fp ? '· ' + esc(r.fp) : ''} ${esc(r.note || '')}</span></div>`).join('');

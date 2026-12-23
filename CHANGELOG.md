@@ -10,6 +10,25 @@ All notable changes are listed here. Format follows [Keep a Changelog](https://k
 - `ARCHITECTURE.md`, `README.md`, `docs/ROADMAP.md` and `docs/COMPARISON.md` say what the runner does and what is still unproven.
 
 ### Fixed
+- **A caption that named the wrong source.** The Keys card said "local register (this browser)" over rows the
+  register had just sent: three writers fed one element (the render, a mode probe, and the state pull), so the last
+  one to run decided the sentence rather than the state. The caption now comes from one derivation with three states
+  (the register and its host, this browser, sample data) plus the pull's own state, so it says "asking the register"
+  until the register answers and "register unreachable" when it does not. The activity card had the same fault with
+  its own wording: it said "sample" over a register's log whenever no key carried a studio source field. The log card
+  and the alerts store line were fixed the same way, and the alerts table no longer reports an unanswered log as
+  "nothing sent yet".
+- **Two writers raced on the relay label.** `app.js` and `apps.js` both pinged `/api/cf/__ping` and both wrote
+  `#relay-state`, so whichever fetch resolved last decided whether the page said "relay offline" or "relay
+  reachable". `apps.js` owns the sentence now, because it is also the file that decides whether the build is on the
+  mock path.
+- **A settings block wrote five ids that are in no page.** `#settings-register-state`, `-url`, `-store`, `-mode` and
+  `-chain` exist nowhere in the markup, and the block read `MODE`, an identifier never declared anywhere in the
+  build: if that card ever came back, the first render would throw a `ReferenceError` and take the chain pill, the
+  reminders and the facts down with it. Removed. The settings card that does exist (`settings.js`) reads the
+  register and says "register not answering" when it cannot.
+- **A sentence about a capability the build does not have.** The appearance card said the theme choice "follows you
+  to another browser"; it is stored in this browser's `localStorage` and nowhere else. It now says so.
 - **A status that could not fail.** `GET /api/registry/mode` answered `reachable: true` as a constant, and the deploy scripts asked `/auth/health`, a path this app does not have, so both could pass with no register behind them. `mode` now asks the database and reports what it answered, `GET /api/health` is new and answers `200` only after querying the register (`503` with the reason otherwise), and both deploy scripts require `"ok":true`. `mode` and `health` carry `demo:true` when the token provider is the mock.
 - **`pgk_meta` was never created.** The interface settings row lives in a table no schema made, so on a fresh database the save answered `502 could not save` and the read answered `source: defaults`. Created in `init()` for SQLite, Postgres and MySQL.
 - **The Cloudflare relay failed open on writes.** A write with no `Origin` header is now refused; reads are unchanged, so a server-side caller with no origin to send still works.

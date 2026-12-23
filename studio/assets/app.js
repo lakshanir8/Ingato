@@ -66,9 +66,8 @@ function show(surface) {
     try { if (typeof renderLog === 'function') renderLog(); } catch {}
     const e = $('#lf-entries'); if (e) e.textContent = String(REG.log.length);
     const h = $('#lf-head'); if (h) h.textContent = String(REG.head || '').slice(0, 10);
-    /* The card said "sample log" on a live register. */
-    const src = $('#log-source');
-    if (src) src.textContent = REG.mode === 'sample' ? 'sample log' : (REG.mode === 'ingato' ? 'the register log · ' + location.host : 'this browser');
+    /* The card said "sample log" on a live register. One writer, three states, same as the Keys card. */
+    renderLogSource();
   }
   if (typeof syncFade === 'function') setTimeout(syncFade, 0);
 }
@@ -154,7 +153,37 @@ let REG = load();
 /* Whether the register behind this page is real. It is not when the page is running on sample data;
    every stat, chain badge and live control is gated on this. Declared here because app.js used it
    before anything defined it, which threw at boot and left the home surface unrendered. */
-const LIVE = { get on() { return !!REG.mode && REG.mode !== 'sample'; } };
+const LIVE = { get on() { return rowsFrom() === 'register'; } };
+
+/* Where the rows on this page came from, and whether the register has answered yet. One derivation
+   feeds every sentence that names a source, because those sentences used to be picked by a boolean:
+   the Keys card said "local register (this browser)" over rows the server had just sent, and the
+   activity card said "sample" over a register's own log. A caption names the register that answered,
+   or it says it is still asking. */
+const PULL = { state: 'pending' };  /* 'pending' | 'ok' | 'failed' */
+function rowsFrom() {
+  if (REG.mode === 'sample') return 'sample';
+  if (REG.mode === 'ingato') return 'register';
+  return 'browser';
+}
+function renderSource() {
+  const el = $('#registry-source'); if (!el) return;
+  const from = rowsFrom();
+  el.textContent =
+    from === 'sample' ? 'sample data, not a register'
+    : from === 'register' ? 'the register · ' + location.host
+    : PULL.state === 'failed' ? 'register unreachable · showing this browser copy'
+    : PULL.state === 'pending' ? 'this browser copy, asking the register'
+    : 'this browser copy';
+}
+function renderLogSource() {
+  const el = $('#log-source'); if (!el) return;
+  const from = rowsFrom();
+  el.textContent =
+    from === 'sample' ? 'sample log, not a register'
+    : from === 'register' ? 'the register log · ' + location.host
+    : 'this browser copy';
+}
 
 function load() {
   try { const r = JSON.parse(localStorage.getItem(STORE_KEY)); if (r && Array.isArray(r.keys)) return r; } catch {}
@@ -258,17 +287,17 @@ function suggest(need) {
 }
 
 /* ── relay ───────────────────────────────────────────────── */
+/* The relay sentence on this surface belongs to apps.js, which also decides whether the build is on
+   the mock path. Two writers raced on it and whichever fetch resolved last won. This one records what
+   the ping answered and writes no text. */
 async function relayPing() {
-  const el = $('#relay-state');
   try {
     const r = await fetch('/api/cf/__ping', { cache: 'no-store' });
     if (!r.ok) throw new Error('no relay');
     const j = await r.json();
     S.relay = !!j.ok;
-    el.textContent = 'relay: ' + (j.relay || 'ok');
   } catch {
     S.relay = false;
-    el.textContent = 'relay offline — sample mode';
   }
 }
 relayPing();
@@ -566,35 +595,10 @@ function renderRegistry() {
     list.append(b);
   }
   renderHome(keys, counts, now);
-  /* Only a page actually running on sample data says so. An empty register is empty, not sample. */
-  const sample = REG.mode === 'sample';
-  $('#registry-source').textContent = sample ? 'sample register' : 'local register (this browser)';
-  { const rs = $('#rail-sample'); if (rs) rs.hidden = !sample; }
-  /* Settings tells the truth about where the keys come from, without repeating a heading or
-     showing a raw key name. */
-  const st = $('#settings-register-state');
-  if (st) st.textContent = LIVE.on ? 'live' : (sample ? 'defaults' : 'cache');
-  const url = $('#settings-register-url'); if (url) url.textContent = location.host;
-  const store = $('#settings-register-store');
-  if (store) store.textContent = LIVE.on
-    ? 'D1, its own database'
-    : sample ? 'none here, sample set'
-    : 'cached copy';
-  const mode = $('#settings-register-mode');
-  if (mode) {
-    const provider = MODE && MODE.provider;
-    mode.textContent = provider === 'live'
-      ? 'Cloudflare, live'
-      : provider === 'locked'
-        ? 'Cloudflare, locked, no real token minted'
-        : provider === 'mock'
-          ? 'sample data, no real token minted'
-          : 'not answering yet';
-  }
-  const chain = $('#settings-register-chain');
-  if (chain) chain.textContent = LIVE.on
-    ? (REG.chain ? (REG.chain.ok ? `ok · ${REG.chain.count} rows` : 'broken') : 'unchecked')
-    : 'cached copy';
+  /* Only a page actually running on sample data says so. An empty register is empty, not sample, and
+     a register that answered is named as the register rather than as this browser. */
+  renderSource();
+  { const rs = $('#rail-sample'); if (rs) rs.hidden = rowsFrom() !== 'sample'; }
   const chainPill = $('#stat-chain');
   if (LIVE.on && REG.chain && chainPill) chainPill.textContent = REG.chain.ok ? 'ok' : 'broken';
   else verifyChain(true);
@@ -762,15 +766,14 @@ $('#btn-export').addEventListener('click', () => {
 /* ── boot ────────────────────────────────────────────────── */
 { const fh = $('#foot-host'); if (fh) fh.textContent = location.host; }
 chainNow().then(() => renderRegistry());
-API.mode().then(m => {
-  /* The host this page is actually on, not the one it used to be deployed to. */
-  if (m.mode === 'ingato') $('#registry-source').textContent = 'live · ' + location.host;
-});
 /* The register is the source of keys; this page's copy is a cache of it. Adopt what it answers, so a
    key registered elsewhere shows here, and an unreachable register reads as unreachable rather than
    as an empty one. */
 API.state().then(st => {
-  if (!st) { const n = $('#registry-source'); if (n) n.textContent = 'register unreachable · showing this browser copy'; return; }
+  /* The pull is the only thing that decides whether these rows are the register's or this browser's,
+     so it is the only thing that moves the caption. */
+  if (!st) { PULL.state = 'failed'; renderSource(); renderLogSource(); return; }
+  PULL.state = 'ok';
   REG = {
     keys: st.keys, log: st.log || [], seq: (st.log || []).length,
     head: (st.log && st.log[0] && st.log[0].hash) || GENESIS,
@@ -782,6 +785,7 @@ API.state().then(st => {
   save();
   renderRegistry();
   try { if (typeof renderLog === 'function') renderLog(); } catch {}
+  renderLogSource();
   const e = $('#lf-entries'); if (e) e.textContent = String(REG.log.length);
   const h = $('#lf-head'); if (h) h.textContent = String(REG.head || '').slice(0, 10);
 });
