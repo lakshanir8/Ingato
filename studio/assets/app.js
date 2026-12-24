@@ -7,6 +7,8 @@
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+/* Set by the drawer below: show() closes it when the address bar or a link moves the page. */
+let closeDrawer = null;
 
 /* ── appearance ───────────────────────────────────────────── */
 const THEMES = ['system', 'light', 'dark'];
@@ -29,11 +31,9 @@ function setTheme(t, persist = true) {
 $$('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
 function markTheme(){ const cur = document.documentElement.dataset.theme || 'system';
   $$('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === cur)));
-  /* one control, and the icon says which mode it is in: sun, moon, or the device for system */
-  const use = document.querySelector('#theme-cycle use');
-  if (use) use.setAttribute('href', '/assets/icons.svg#ic-' + (cur === 'dark' ? 'moon' : cur === 'light' ? 'sun' : 'device'));
-  const btn = document.getElementById('theme-cycle');
-  if (btn) { btn.setAttribute('aria-label', 'Theme: ' + cur); btn.title = 'Theme: ' + cur; }
+  /* every theme control says which mode it is in: sun, moon, or the device for system */
+  $$('.theme-btn use').forEach(use => use.setAttribute('href', '/assets/icons.svg#ic-' + (cur === 'dark' ? 'moon' : cur === 'light' ? 'sun' : 'device')));
+  $$('.theme-btn').forEach(btn => { btn.setAttribute('aria-label', 'Theme: ' + cur); btn.title = 'Theme: ' + cur; });
   /* The account page names the mode, and it said "System" whatever was chosen, because nothing wrote
      it: a label that reported the default while the page was dark. */
   const mode = document.getElementById('acc-theme-mode');
@@ -42,11 +42,10 @@ function markTheme(){ const cur = document.documentElement.dataset.theme || 'sys
   if (hint) hint.textContent = cur === 'system' ? 'follows the device' : 'set by hand, this browser';
 }
 markTheme();
-const _tc = $('#theme-cycle');
-if (_tc) _tc.addEventListener('click', () => {
+$$('#theme-cycle, [data-theme-cycle]').forEach(btn => btn.addEventListener('click', () => {
   const cur = document.documentElement.dataset.theme || 'system';
   setTheme(THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length]);
-});
+}));
 
 /* ── surfaces ─────────────────────────────────────────────── */
 const TITLES = { home: 'Home', account: 'My account', activity: 'Activity', create: 'Create', registry: 'Keys', alerts: 'Alerts', import: 'Import', log: 'Audit log', policy: 'Policy', settings: 'Configuration', groups: 'Groups', apis: 'APIs', leaks: 'Leak scanner', decoys: 'Decoy keys' };
@@ -63,13 +62,8 @@ function show(surface) {
   $$('[data-surface]').forEach(b => b.classList.toggle('is-on', b.dataset.surface === surface));
   const tb = $('#tb-title'); if (tb) tb.textContent = TITLES[surface] || PRODUCT;
   document.title = surface === 'home' ? PRODUCT : (TITLES[surface] ? TITLES[surface] + ' · ' + PRODUCT : PRODUCT);
-  const dock = $('#dock');
-  if (dock) {
-    /* four slots: Home, Create, Register, More — everything else lives behind More */
-    const slot = { home: 0, create: 1, registry: 2, account: 3, activity: 3, log: 3, policy: 3, settings: 3, groups: 3, apis: 3, alerts: 3, import: 3, leaks: 3, decoys: 3 }[surface];
-    if (slot >= 0) dock.style.setProperty('--i', slot);
-    [...dock.querySelectorAll('.dock-item')].forEach((b, i) => b.classList.toggle('is-on', i === slot));
-  }
+  /* The drawer is a menu, not a page: choosing from it, or landing on a new hash, closes it. */
+  if (closeDrawer) closeDrawer();
   window.scrollTo({ top: 0, behavior: 'instant' });
   history.replaceState(null, '', '#' + surface);
   if (surface === 'log') {
@@ -79,7 +73,6 @@ function show(surface) {
     /* The card said "sample log" on a live register. One writer, three states, same as the Keys card. */
     renderLogSource();
   }
-  if (typeof syncFade === 'function') setTimeout(syncFade, 0);
 }
 $$('[data-surface]').forEach(b => b.addEventListener('click', () => show(b.dataset.surface)));
 show((location.hash || '#home').slice(1));
@@ -90,45 +83,15 @@ addEventListener('hashchange', () => show((location.hash || '#home').slice(1)));
 { const q = new URLSearchParams(location.search); const sc = Number(q.get('scroll') || 0);
   if (sc > 0) setTimeout(() => window.scrollTo(0, sc), 120); }
 
-/* ── the phone ground fade under the pill only exists on a page that scrolls ── */
-function syncFade() {
-  const sc = document.scrollingElement;
-  document.body.classList.toggle('no-fade', !sc || sc.scrollHeight <= innerHeight + 8);
-}
-addEventListener('resize', syncFade);
-setTimeout(syncFade, 80);
-
-/* ── dock: hide on scroll down, return on any upward scroll ── */
+/* ── the phone drawer ────────────────────────────────────────
+   Pocket ID's phone shell is a 52px bar and a drawer behind a menu button, not a bottom pill: one
+   navigation, the same two groups the rail carries, reachable with a thumb. The bar button, the
+   drawer, its close button and the scrim are all wired here, and the drawer reports its own state. */
 (() => {
-  const dock = $('#dock');
-  if (!dock) return;
-  let last = window.scrollY, ticking = false, hidden = false;
-  const typing = () => {
-    const a = document.activeElement;
-    return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable);
-  };
-  const apply = () => {
-    ticking = false;
-    const y = window.scrollY;
-    if (typing() || y < 40) { if (hidden) { dock.classList.remove('is-hidden'); hidden = false; } last = y; return; }
-    if (y > last + 6 && !hidden) { dock.classList.add('is-hidden'); hidden = true; }
-    else if (y < last - 6 && hidden) { dock.classList.remove('is-hidden'); hidden = false; }
-    last = y;
-  };
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(apply); } }, { passive: true });
-  addEventListener('focusin', () => { if (hidden) { dock.classList.remove('is-hidden'); hidden = false; } });
-  addEventListener('resize', () => { if (hidden && window.innerHeight < 480) { dock.classList.remove('is-hidden'); hidden = false; } });
-})();
-
-/* ── the More sheet ──────────────────────────────────────────
-   The pill holds three surfaces, so the other eleven live behind More. The sheet, the scrim and the
-   button were drawn in the markup and wired to nothing: nothing opened it, nothing closed it, and the
-   button carried aria-expanded that could never change. It behaves like the dialog it says it is now. */
-(() => {
-  const btn = $('#dock-more'), sheet = $('#dock-sheet'), scrim = $('#dock-scrim');
-  if (!btn || !sheet || !scrim) return;
-  const panel = sheet.querySelector('.dock-sheet-panel');
-  const rows = () => [...sheet.querySelectorAll('.dock-row')];
+  const btn = $('#drawer-open'), drawer = $('#drawer'), scrim = $('#drawer-scrim'), close = $('#drawer-close');
+  if (!btn || !drawer || !scrim || !close) return;
+  const panel = drawer.querySelector('.drawer-panel');
+  const items = () => [...drawer.querySelectorAll('.drawer-item')];
   let open = false, returnTo = null, hideTimer = 0;
 
   function setOpen(next) {
@@ -136,43 +99,45 @@ setTimeout(syncFade, 80);
     open = next;
     clearTimeout(hideTimer);
     btn.setAttribute('aria-expanded', String(open));
-    sheet.setAttribute('aria-hidden', String(!open));
+    drawer.setAttribute('aria-hidden', String(!open));
     if (open) {
       returnTo = document.activeElement;
-      sheet.hidden = false; scrim.hidden = false;
-      requestAnimationFrame(() => { sheet.classList.add('is-open'); scrim.classList.add('is-open'); });
-      document.body.classList.add('dock-sheet-open');
-      /* the keyboard lands on the first section, not on the page behind the sheet */
-      const first = rows()[0] || panel;
+      drawer.hidden = false; scrim.hidden = false;
+      requestAnimationFrame(() => { drawer.classList.add('is-open'); scrim.classList.add('is-open'); });
+      document.body.classList.add('drawer-open');
+      /* the keyboard lands on the first section, not on the page behind the drawer */
+      const first = items()[0] || panel;
       if (first && typeof first.focus === 'function') first.focus();
     } else {
-      sheet.classList.remove('is-open'); scrim.classList.remove('is-open');
-      document.body.classList.remove('dock-sheet-open');
-      /* hidden after the fade, so the sheet is seen closing instead of vanishing */
-      hideTimer = setTimeout(() => { if (!open) { sheet.hidden = true; scrim.hidden = true; } }, 240);
+      drawer.classList.remove('is-open'); scrim.classList.remove('is-open');
+      document.body.classList.remove('drawer-open');
+      /* hidden after the slide, so the drawer is seen closing instead of vanishing */
+      hideTimer = setTimeout(() => { if (!open) { drawer.hidden = true; scrim.hidden = true; } }, 300);
       if (returnTo && document.contains(returnTo) && typeof returnTo.focus === 'function') returnTo.focus();
       returnTo = null;
     }
   }
+  closeDrawer = () => setOpen(false);
 
   btn.setAttribute('aria-expanded', 'false');
-  sheet.setAttribute('aria-hidden', 'true');
+  drawer.setAttribute('aria-hidden', 'true');
   btn.addEventListener('click', () => setOpen(!open));
+  close.addEventListener('click', () => setOpen(false));
   scrim.addEventListener('click', () => setOpen(false));
-  /* choosing a section closes the sheet; the [data-surface] listener on the row does the navigation */
-  sheet.addEventListener('click', (e) => { if (e.target.closest('.dock-row')) setOpen(false); });
+  /* choosing a section closes the drawer; the [data-surface] listener on the row does the navigation */
+  drawer.addEventListener('click', (e) => { if (e.target.closest('[data-surface]')) setOpen(false); });
   addEventListener('keydown', (e) => {
     if (!open) return;
     if (e.key === 'Escape') { e.preventDefault(); setOpen(false); return; }
     if (e.key !== 'Tab') return;
-    const items = rows();
-    if (!items.length) return;
-    const first = items[0], last = items[items.length - 1];
-    if (!sheet.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    const rows = [...items(), close, drawer.querySelector('.drawer-search'), ...drawer.querySelectorAll('.drawer-foot button')].filter(Boolean);
+    if (!rows.length) return;
+    const first = rows[0], last = rows[rows.length - 1];
+    if (!drawer.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
     else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
-  /* a wider window has the rail back, so the sheet is not a place to keep focus in */
+  /* a wider window has the rail back, so the drawer is not a place to keep focus in */
   addEventListener('resize', () => { if (open && innerWidth > 1023) setOpen(false); });
 })();
 
@@ -684,7 +649,7 @@ function renderFacts() {
   const hfKeys = $('#hf-keys'); if (hfKeys) hfKeys.textContent = String(total);
   const hfSoon = $('#hf-soon'); if (hfSoon) hfSoon.textContent = String(soon);
   const navCount = $('#nav-count'); if (navCount) navCount.textContent = String(total);
-  const dockCount = $('#dock-count'); if (dockCount) dockCount.textContent = String(total);
+  const drawerCount = $('#drawer-count'); if (drawerCount) drawerCount.textContent = String(total);
 }
 
 $$('#filter-seg button').forEach(b => b.addEventListener('click', () => {

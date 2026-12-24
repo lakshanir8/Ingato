@@ -21,6 +21,8 @@
   <symbol id="ic-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><circle cx="11.5" cy="11.5" r="9.5"></circle><path d="M18.2168 18.2178L21.9994 22.0004"></path></g></symbol>
   <!-- more: library name "Actions for Kimai", solar menu-dots-bold, evidence measured markup, labels: Actions for Kimai; Actions for Mattermost; Actions for Nextcloud -->
   <symbol id="ic-more" viewBox="0 0 24 24"><path d="M7 12C7 13.1046 6.10457 14 5 14C3.89543 14 3 13.1046 3 12C3 10.8954 3.89543 10 5 10C6.10457 10 7 10.8954 7 12Z" fill="currentColor"></path><path d="M14 12C14 13.1046 13.1046 14 12 14C10.8954 14 10 13.1046 10 12C10 10.8954 10.8954 10 12 10C13.1046 10 14 10.8954 14 12Z" fill="currentColor"></path><path d="M21 12C21 13.1046 20.1046 14 19 14C17.8954 14 17 13.1046 17 12C17 10.8954 17.8954 10 19 10C20.1046 10 21 10.8954 21 12Z" fill="currentColor"></path></symbol>
+  <!-- menu: library name "hamburger-menu-linear", solar hamburger-menu-linear, evidence measured markup (Pocket ID phone-nav.svelte), labels: none -->
+  <symbol id="ic-menu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M20 7L4 7"></path><path d="M20 12L4 12"></path><path d="M20 17L4 17"></path></g></symbol>
   <!-- close: library name "Close", solar close-linear, evidence measured markup, labels: Close -->
   <symbol id="ic-close" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M19.0068 5L5.00684 19"></path><path d="M19 19L5 5"></path></g></symbol>
   <!-- close-bold: library name "close-bold", solar close-bold, evidence measured markup, labels: none -->

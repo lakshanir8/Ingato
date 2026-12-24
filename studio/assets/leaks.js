@@ -127,7 +127,9 @@ function renderAll() {
   renderFindings(); renderDecoys(); renderAlerts();
   const s = store.stats();
   const nl = $('#nav-leaks'); if (nl) nl.textContent = s.open;
+  const dl = $('#drawer-leaks'); if (dl) dl.textContent = s.open;
   const nd = $('#nav-decoys'); if (nd) nd.textContent = s.alerts;
+  const dd = $('#drawer-decoys'); if (dd) dd.textContent = s.alerts;
 }
 
 /* ── scan ─────────────────────────────────────────────────── */
