@@ -30,16 +30,16 @@ IST; the host's own `/api/health` says so.
 | 13 | GitHub Actions: CI, rotation, secret scan | `.github/workflows/ci.yml`, `rotation.yml`, `secret-scan.yml` |
 | 14 | Suite stays green | `npm test` → 316 pass, 0 fail, 1 skipped, after every change in this pass |
 | 15 | Register export (his "secure backup") | One control, one file: keys, log, head, mode, chain state and the policy, named with the host that answered. It used to be bound twice — a log-only file from app.js and a fuller one from apps.js — so one click downloaded two different files, and the fuller one labelled every build "sample". Both fixed; the button now says "Export register (JSON)" |
-| 16 | Owner-only door | `ingato.pages.dev` answers 403 gate JSON on every path but `/robots.txt` (`x-pagegate-version: 4.6.9`) |
+| 16 | In-browser scan, driven by hand | `ui/d6-leaks-scan.png` — three lines typed into the box, Scan text pressed in a real Chrome: 29 rules ran, one finding came back (Slack token, high) with its 8-character fingerprint, line 3, source "pasted text", timestamp and Mark resolved. The Cloudflare rule needs the word "token" in the key name, so a bare `cf=` line is rightly not a finding; AWS's published example key is skipped by the example allowlist at `scan.js:28` |
+| 17 | Owner-only door | `ingato.pages.dev` answers 403 gate JSON on every path but `/robots.txt` (`x-pagegate-version: 4.6.9`) |
 
 ## Not fulfilled, and why
 
 | # | Ask | Why not |
 | --- | --- | --- |
-| 17 | **The token forge, end to end** | The test host runs `provider:"mock", demo:true` and the Create surface says "mock path · no relay configured". It cannot mint a real token, so no mint is shown or claimed. A real bootstrap token in the browser would exercise `functions/api/cf/`, but nothing in this build can prove the round trip without one |
-| 18 | **Team roles (owner / editor / viewer)** | No role surface in the studio. The roles were built on the PageGate identity branch, not in this shell |
+| 18 | **The token forge, end to end** | The test host runs `provider:"mock", demo:true` and the Create surface says "mock path · no relay configured". It cannot mint a real token, so no mint is shown or claimed. A real bootstrap token in the browser would exercise `functions/api/cf/`, but nothing in this build can prove the round trip without one |
+| 19 | **Team roles (owner / editor / viewer)** | No role surface in the studio. The roles were built on the PageGate identity branch, not in this shell |
 
-| 19 | **In-browser scan driven by hand** | The rules are proved through the CLI; the same file runs in the tab, but this pass did not type into the box and read the finding back |
 
 ## Unverified in this pass, and named rather than assumed
 
@@ -53,8 +53,9 @@ IST; the host's own `/api/health` says so.
   read: it is listed as fulfilled above.
 - **Phone widths**: 390px shots for Home, Keys and Audit log exist; Home was read, the other two
   were not.
-- **An AWS documentation example key** (`AKIAIOSFODNN7EXAMPLE`) was not flagged by the CLI scan.
-  That may be a deliberate example-key baseline; it has not been checked.
+- **The AWS example key** (`AKIAIOSFODNN7EXAMPLE`) is not flagged, and that is by design: the
+  scanner's allowlist skips strings containing "example" (`studio/assets/lib/scan.js:28`). Checked,
+  not a gap.
 
 ## What this pass changed
 
