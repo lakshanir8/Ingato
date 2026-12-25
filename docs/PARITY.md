@@ -103,14 +103,24 @@ Measured from `studio/assets/shell.css` and `studio/index.html` at `a1df9d1`:
 | Nav row padding-start | 16px expanded | 10px — **differs** |
 | Group heading | 13/18/600, 0 16px 8px, slot 38/46 | 13/18/600, 16px 10px 8px — **padding differs** |
 | Selected row | one sliding fill | per-row painted fill — **differs** |
-| Sidebar search | 36px button under the brand | absent — **missing** |
-| Bottom cluster | version line, account row, collapse | theme switch, account chip — **differs** |
+| Sidebar search | 36px button beside the title | present, 36px — matches |
+| Bottom cluster | version line, account row, collapse | theme switch, account chip, collapse toggle — the switch is the studio's own, kept as it is |
 | Phone bar | 52px, menu, logo, wordmark | 52px, same parts — matches |
 | Phone drawer width | `min(320px, 100% - 56px)` | same — matches |
 | Phone search pill | 40px, `radius-md` | to be checked in the drawer build |
 
-The four diffs and the one missing control are the first cut's work: they are shell and component
-detail, no surface is redesigned, and nothing the reference does not show gets invented.
+## 6a. First cut, applied at 2026-12-25
+
+Three of those diffs are numeric and are now in `studio/assets/shell.css`:
+
+- nav icon 20px → **17px** (`flex: 0 0 auto`, no opacity: the reference's duotone icons are not dimmed);
+- nav row gap 10px → **12px**, row padding 10px → **16px** start, matching the reference's expanded row;
+- group heading padding `16px 10px 8px` → `20px 16px 8px`, first group `12px` top, which gives the
+  reference's 46px and 38px heading slots.
+
+Still open, and next: the selected row is painted per row where the reference slides one fill, and the
+drawer's search pill wants its 40px `radius-md` check. Nothing else on the shell differs, and no
+surface is redesigned.
 
 ## 7. What could not be judged today
 
