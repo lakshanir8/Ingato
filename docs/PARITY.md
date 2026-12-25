@@ -158,11 +158,11 @@ the base so the base stays visible.
 inline padding, `text-micro`, 12px icons. Status form is a dot plus text: dot 8px, gap 6px, 14px
 text, no pill ground.
 
-Studio's `.chip` today: 22px tall, 8px padding, `text-micro` — matches on height and padding, but it
-is a **999px pill with a 6px dot**, where the reference is a 6px-radius tag and an 8px dot on a
-ground-free status badge. That is a real difference and it is deliberately **not** applied yet: it
-changes the look of every status on every screen, and the populated screens cannot be judged until
-the D1 cap resets.
+Studio's `.chip`: 22px tall, 8px padding, `text-micro` — matched height and padding, and was a 999px
+pill with a 6px dot. **Now applied** (25 Dec): the radius is `--radius-xs` (6px) and the dot is 8px,
+matching the reference's tag and status geometry. The soft ground the studio gives each status is
+kept: the reference's status badge is ground-free, and dropping the ground would change the reading
+of every status row, so that one stays as it is until he says otherwise.
 
 **Input, table, dialog**: not measured yet. The studio's `.table th` (40px, `--surface-sunken`,
 `--fg-muted`, 12px caption) and `td` (52px, hairline row, row-hover) are the next things to hold

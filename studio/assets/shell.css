@@ -205,9 +205,11 @@ html[data-theme="dark"]{
 .tab:hover{background:var(--fill-hover);color:var(--fg)}
 .tab[aria-selected="true"]{background:var(--fill-selected);color:var(--fg)}
 
-.chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;
+.chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:var(--radius-xs);
   font-size:var(--text-micro);font-weight:500;letter-spacing:var(--text-micro--letter-spacing);white-space:nowrap}
-.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+/* Pocket ID's badge is a 6px-radius tag with an 8px status dot, not a pill: a pill rounds a status
+   into something that looks like a person. Geometry measured from packages/ui badge/badge.svelte. */
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
 .chip-ok{background:var(--accent-soft);color:var(--accent)}
 .chip-accent{background:var(--accent-soft);color:var(--accent)}
 .chip-warn{background:var(--warning-soft);color:var(--warning-fg)}
