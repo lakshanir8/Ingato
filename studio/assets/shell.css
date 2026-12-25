@@ -514,7 +514,7 @@ input.search,.search input{border:0;background:none;height:100%;padding:0 14px 0
 .allkey .tile{width:28px;height:28px;border-radius:var(--radius-xs);background:var(--fill-selected);display:grid;place-items:center;color:var(--fg-muted)}
 .allkey .tile svg{width:16px;height:16px}
 .st{width:8px;height:8px;border-radius:50%;background:var(--fg-subtle);display:inline-block}
-.st.active{background:var(--success-solid)}
+.st.active{background:var(--accent)}
 .st.soon{background:var(--warning-solid)}
 .st.overdue{background:var(--danger-solid)}
 .st.revoked{background:var(--fg-subtle)}
@@ -541,7 +541,7 @@ input.search,.search input{border:0;background:none;height:100%;padding:0 14px 0
   display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;
   font-size:var(--text-micro);font-weight:500;background:var(--surface-sunken);color:var(--fg-muted);
 }
-.pill.active{background:var(--success-soft);color:var(--success-fg)}
+.pill.active{background:var(--accent-soft);color:var(--accent)}
 .pill.soon{background:var(--warning-soft);color:var(--warning-fg)}
 .pill.overdue{background:var(--danger-soft);color:var(--danger-fg)}
 
@@ -594,7 +594,7 @@ input.search,.search input{border:0;background:none;height:100%;padding:0 14px 0
 .trow:last-child{border-bottom:0}
 .trow.head{background:var(--surface-sunken);color:var(--fg-muted);font-size:var(--text-caption);font-weight:500}
 .trow .scope{font-family:var(--font-mono);font-size:var(--text-mono-s);color:var(--fg-muted)}
-.tag{font-size:var(--text-micro);color:var(--success-fg)}
+.tag{font-size:var(--text-micro);color:var(--accent)}
 
 /* picker (account list) */
 .picker{display:flex;flex-direction:column;gap:8px;padding:0 20px;margin-top:12px}

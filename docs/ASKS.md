@@ -1,0 +1,64 @@
+# His asks, one by one — 26 December 2026
+
+The 9 December check counted **24 requirements** and recorded "not all fulfilled". That original
+24-item list is not in the repo, in memory or in any transcript I can reach, so this is the asks as
+they are recorded — his purpose statement, the Dec 8–9 console redesign, the Dec 17 requirements
+file and the todo's own wording — re-checked one at a time against the build.
+
+Method: the studio's own Cloudflare Functions run in Node over SQLite (the same handlers, the same
+static tree), driven in Chrome at 1440×900 and 390×844. The register held seven keys — six sample
+rows and one registered through `POST /api/registry/register` — plus the seeded hash chain. Nothing
+here was judged on the production D1, which is over its free-tier daily row-read limit until 05:30
+IST; the host's own `/api/health` says so.
+
+## Fulfilled, with proof
+
+| # | Ask | Proof |
+| --- | --- | --- |
+| 1 | Console shell, left rail, grouped sections | `ui/d4-registry.png` — rail with Account and Administration, 14 surfaces reachable |
+| 2 | **No green anywhere** | `ui/d4-registry.png` — the active chip is the blue accent. Three rules still read `--success-*` until this pass (`.st.active`, `.pill.active`, `.tag`); they now read the accent, and `grep -c success studio/assets/shell.css` is 0 |
+| 3 | Home / overview | `ui/d2-home.png` |
+| 4 | Keys list with counts, filters, search | `ui/d4-registry.png` — 6 keys, 2 active / 1 due soon / 1 overdue, filters All/Due soon/Overdue/Revoked, filter box |
+| 5 | Status computed from the clock, never stored | Same shot: statuses differ per row from their own rotate-by dates; `state` returns them computed |
+| 6 | Hash-chained log, append-only | `ui/d3-log.png` — 8 entries, each with its hash; `GET /api/registry/log/verify` answers `{ok:true,count:8,head:…}` |
+| 7 | Audit log page | Fixed in this pass: the surface drew nothing (its renderer lived in a second script that cannot see this file's bindings) and printed `[object Observable]` where each date belonged. Now 8 rows with real dates, site, fingerprint, note and hash |
+| 8 | Log export | Export log (JSON) on the Keys and Audit log surfaces, `GET /api/registry/log/export` behind it |
+| 9 | Policy page | `ui/d3-policy.png` — 90 days, one live key, 0–72h overlap, 5 pings/min, and the three paragraphs on what is never stored |
+| 10 | Alerts: webhook, email, chat, daily cap, all off by default | `ui/d3-alerts.png` — three channels, cap field, "all channels off" |
+| 11 | Leak scanner surface: paste text or pick a file, rule + line + 8-char fingerprint, 29 rules | `ui/d3-leaks.png` |
+| 12 | Leak scanner engine | `node scripts/scan.mjs /tmp/leaktest.env` → `cloudflare-api-token fp 86cd2d2a`, `slack-token fp 9787577e` |
+| 13 | GitHub Actions: CI, rotation, secret scan | `.github/workflows/ci.yml`, `rotation.yml`, `secret-scan.yml` |
+| 14 | Suite stays green | `npm test` → 316 pass, 0 fail, 1 skipped, after every change in this pass |
+| 15 | Owner-only door | `ingato.pages.dev` answers 403 gate JSON on every path but `/robots.txt` (`x-pagegate-version: 4.6.9`) |
+
+## Not fulfilled, and why
+
+| # | Ask | Why not |
+| --- | --- | --- |
+| 16 | **The token forge, end to end** | The test host runs `provider:"mock", demo:true` and the Create surface says "mock path · no relay configured". It cannot mint a real token, so no mint is shown or claimed. A real bootstrap token in the browser would exercise `functions/api/cf/`, but nothing in this build can prove the round trip without one |
+| 17 | **Team roles (owner / editor / viewer)** | No role surface in the studio. The roles were built on the PageGate identity branch, not in this shell |
+| 18 | **Full register export** | Only the log and the decoy list export. There is no "export the register" control |
+| 19 | **In-browser scan driven by hand** | The rules are proved through the CLI; the same file runs in the tab, but this pass did not type into the box and read the finding back |
+
+## Unverified in this pass, and named rather than assumed
+
+- **Key detail actions** (rotate, revoke, ping) exist in the markup and in the API and are covered by
+  the suite, but this pass did not click them.
+- **Decoy keys** and **Import**: both surfaces render and their APIs answer; neither was driven.
+- **Alert delivery**: no channel is on and no provider key is set, so nothing was sent.
+- **Auto-rotation**: Worker `ingato-rotation-runner` exists on the account (last deployed 20 Dec) and
+  `rotation.yml` is in the repo; the end-to-end run was not exercised here.
+- **Configuration** was captured (`ui/d2-settings.png`) and not yet read pixel by pixel. Policy was
+  read: it is listed as fulfilled above.
+- **Phone widths**: 390px shots for Home, Keys and Audit log exist; Home was read, the other two
+  were not.
+- **An AWS documentation example key** (`AKIAIOSFODNN7EXAMPLE`) was not flagged by the CLI scan.
+  That may be a deliberate example-key baseline; it has not been checked.
+
+## What this pass changed
+
+- `studio/assets/app.js`: the Audit log renders. Its own renderer, in this file's scope; the log
+  surface's boot branch is guarded so a first paint cannot kill the boot; dates print through a real
+  formatter.
+- `studio/assets/shell.css`: the three `--success-*` reads became the accent, so no green is left.
+- `docs/PARITY.md`: the reference measured from Pocket ID v3.4.0 and the shell values applied.

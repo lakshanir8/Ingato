@@ -67,11 +67,15 @@ function show(surface) {
   window.scrollTo({ top: 0, behavior: 'instant' });
   history.replaceState(null, '', '#' + surface);
   if (surface === 'log') {
-    try { if (typeof renderLog === 'function') renderLog(); } catch {}
-    const e = $('#lf-entries'); if (e) e.textContent = String(REG.log.length);
-    const h = $('#lf-head'); if (h) h.textContent = String(REG.head || '').slice(0, 10);
-    /* The card said "sample log" on a live register. One writer, three states, same as the Keys card. */
-    renderLogSource();
+    /* The first show() runs at boot, before this file's later bindings (REG among them) exist, so a
+       direct read here threw and took the rest of the boot with it: the page then sat on "asking the
+       register" and never asked. Guarded, and filled again the moment the register answers. */
+    try {
+      const e = $('#lf-entries'); if (e) e.textContent = String(REG.log.length);
+      const h = $('#lf-head'); if (h) h.textContent = String(REG.head || '').slice(0, 10);
+      renderLogList();
+      renderLogSource();
+    } catch {}
   }
 }
 $$('[data-surface]').forEach(b => b.addEventListener('click', () => show(b.dataset.surface)));
@@ -218,6 +222,26 @@ function renderLogSource() {
     from === 'sample' ? 'sample log, not a register'
     : from === 'register' ? 'the register log · ' + location.host
     : 'this browser copy';
+}
+
+/* A log row's timestamp, in the reader's own locale. `when()` belongs to the detail renderer's own
+   scope, and the global of that name answers with something else entirely, which is why every row
+   printed "[object Observable]" where its date belonged. */
+function stamp(ts) { const n = Number(ts); return Number.isFinite(n) ? new Date(n).toLocaleString() : ''; }
+
+/* The Audit log surface's own renderer. It lives here, beside REG, because apps.js is a second
+   classic script whose functions cannot see this file's top-level bindings: every call from there
+   threw and was swallowed by the guard, which is why the log page counted its entries and drew
+   none of them. The page's own scope has everything it needs. */
+function renderLogList() {
+  const list = $('#log-list'); if (!list) return;
+  const rows = [...REG.log].sort((a, b) => Number(b.seq) - Number(a.seq));
+  if (!rows.length) {
+    list.innerHTML = '<p class="hint">No entries yet. Registering a fingerprint writes the first one.</p>';
+    return;
+  }
+  list.innerHTML = rows.map(r => `
+    <div class="logrow"><span class="ev">${esc(r.event)}</span><span class="ts">${stamp(r.ts)}</span><span>${esc(r.site || '')} ${r.fp ? '· ' + esc(r.fp) : ''} ${esc(r.note || '')}</span><span class="mono hash">${esc(String(r.hash || '').slice(0, 10))}</span></div>`).join('');
 }
 
 function load() {
@@ -708,7 +732,7 @@ function openDetail(k) {
     <dt>Source</dt><dd>${esc(k.label || k.source || 'studio')}</dd>`;
   const log = REG.log.filter(r => r.fp === k.fp || r.site === k.site).slice(-12).reverse();
   $('#detail-log').innerHTML = log.map(r => `
-    <div class="logrow"><span class="ev">${esc(r.event)}</span><span class="ts">${when(r.ts)}</span><span>${esc(r.note || '')}</span></div>`).join('') || '<p class="hint">No entries.</p>';
+    <div class="logrow"><span class="ev">${esc(r.event)}</span><span class="ts">${stamp(r.ts)}</span><span>${esc(r.note || '')}</span></div>`).join('') || '<p class="hint">No entries.</p>';
   $('#detail').dataset.fp = k.fp;
   $('#ping-result').textContent = '';
   $('#rotate-panel').hidden = true;
@@ -819,7 +843,7 @@ API.state().then(st => {
   };
   save();
   renderRegistry();
-  try { if (typeof renderLog === 'function') renderLog(); } catch {}
+  try { renderLogList(); } catch {}
   renderLogSource();
   const e = $('#lf-entries'); if (e) e.textContent = String(REG.log.length);
   const h = $('#lf-head'); if (h) h.textContent = String(REG.head || '').slice(0, 10);
