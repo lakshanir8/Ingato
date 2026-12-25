@@ -34,7 +34,16 @@ test('server: password + code login, cookie session, replay, recovery, lockout',
     assert.equal((await fetch(base + '/login', { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/x-www-form-urlencoded', origin: 'http://evil.example' }, body: 'user=owner' })).status, 403);
     const ok = await login({ code: totp(key) }); assert.equal(ok.status, 303); const ck = ok.headers.get('set-cookie'); assert.match(ck, /HttpOnly; SameSite=Strict/); const cookie = ck.split(';')[0];
     assert.equal((await fetch(base + '/', { headers: { cookie } })).status, 200); assert.equal((await fetch(base + '/api/state', { headers: { cookie } })).status, 200);
-    assert.equal((await fetch(base + '/api/state', { headers: { cookie: cookie.slice(0, -2) + 'aa' } })).status, 401, 'tampered cookie refused');
+    /* Tamper deterministically. The old version replaced the last two hex characters with 'aa',
+       which is a no-op whenever the real signature already ended in 'aa' — a one-in-256 coin flip
+       that passed 200 here and failed the whole job. Flip the first signature digit instead, and
+       assert the tampered value is actually different before asking the server about it. */
+    const sigAt = cookie.indexOf('.') + 1;
+    const tampered = cookie.slice(0, sigAt) + (cookie[sigAt] === '0' ? '1' : '0') + cookie.slice(sigAt + 1);
+    assert.notEqual(tampered, cookie, 'the tampered cookie must differ from the real one');
+    assert.equal((await fetch(base + '/api/state', { headers: { cookie: tampered } })).status, 401, 'tampered cookie refused');
+    /* A well-formed but unsigned cookie, which is what a forger would send first. */
+    assert.equal((await fetch(base + '/api/state', { headers: { cookie: 'pgk_session=' + Date.now() + 60000 + '.' + '0'.repeat(64) } })).status, 401, 'a forged signature is refused');
     assert.equal((await login({ code: totp(key) })).status, 401, 'the same code cannot be replayed');
     assert.equal((await login({ code: codes[0] })).status, 303, 'recovery code works'); assert.equal((await login({ code: codes[0] })).status, 401, 'and only once');
     const out = await fetch(base + '/logout', { method: 'POST', redirect: 'manual', headers: { cookie } }); assert.match(out.headers.get('set-cookie'), /Max-Age=0/);
