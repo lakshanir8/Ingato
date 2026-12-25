@@ -140,3 +140,30 @@ not before — an empty table today is a quota symptom, not a styling one.
 
 The test worker's token provider is also a mock (`provider:"mock", demo:true`): the forge cannot be
 proved end to end there, and no report should claim a mint that did not happen.
+
+## 8. Components below the shell (measured, not yet applied)
+
+Read from `packages/ui/src/lib/components/`:
+
+**Button** (`button/button.svelte`): `rounded-sm`, 14px medium, gap 8px, default `h-md` 42px with
+16px padding, `sm` 34px with 12px padding, icon 16px, press-scale .98, disabled opacity .45, hover
+drawn as an overlay (`primary-hover` for the default variant, a `primary/6` wash for secondary and
+outline). Variants: default, secondary, outline, ghost, destructive, inverse, link.
+
+Studio's `.btn` today: 42px, 16px padding, `radius-sm`, 14px medium, gap 8px, `.btn-sm` 34px/12px —
+**matches**, except that its hover is a flat colour swap where the reference layers a hover fill over
+the base so the base stays visible.
+
+**Badge** (`badge/badge.svelte`): tag form is 22px tall, `rounded-xs` (6px), 1px `--border`, 8px
+inline padding, `text-micro`, 12px icons. Status form is a dot plus text: dot 8px, gap 6px, 14px
+text, no pill ground.
+
+Studio's `.chip` today: 22px tall, 8px padding, `text-micro` — matches on height and padding, but it
+is a **999px pill with a 6px dot**, where the reference is a 6px-radius tag and an 8px dot on a
+ground-free status badge. That is a real difference and it is deliberately **not** applied yet: it
+changes the look of every status on every screen, and the populated screens cannot be judged until
+the D1 cap resets.
+
+**Input, table, dialog**: not measured yet. The studio's `.table th` (40px, `--surface-sunken`,
+`--fg-muted`, 12px caption) and `td` (52px, hairline row, row-hover) are the next things to hold
+against the reference's `table/` and `input/` components.
