@@ -34,23 +34,26 @@ IST; the host's own `/api/health` says so.
 | 17 | Decoy keys | Driven in Chrome. Generate without a label is refused with "Give the decoy a label first: it is how a hit is named"; with one, a 48-character value is shown once, its fingerprint `6ed65f53` is recorded, it appears under Watching with Stop watching, and the register's own `/api/registry/decoys` lists it as planted. Screenshot `ui/dC-decoys.png` |
 | 18 | Import | Driven in Chrome. Two pasted CSV rows → preview says "2 rows · csv, Ready: 2 keys would be created. Nothing has been written yet", the table lists both, Create writes them and answers "2 created"; the register then holds proof-a.example and proof-b.example. Screenshot `ui/dB-import-done.png` |
 | 19 | In-browser scan, driven by hand | `ui/d6-leaks-scan.png` — three lines typed into the box, Scan text pressed in a real Chrome: 29 rules ran, one finding came back (Slack token, high) with its 8-character fingerprint, line 3, source "pasted text", timestamp and Mark resolved. The Cloudflare rule needs the word "token" in the key name, so a bare `cf=` line is rightly not a finding; AWS's published example key is skipped by the example allowlist at `scan.js:28` |
-| 20 | Owner-only door | `ingato.pages.dev` answers 403 gate JSON on every path but `/robots.txt` (`x-pagegate-version: 4.6.9`) |
+| 20 | Configuration screen | `ui/d2-settings.png` — maximum key age read from the register (90 days), the pointer to Alerts for warnings, and the tracked apps list with each fingerprint and status |
+| 21 | Owner-only door | `ingato.pages.dev` answers 403 gate JSON on every path but `/robots.txt` (`x-pagegate-version: 4.6.9`) |
 
 ## Not fulfilled, and why
 
 | # | Ask | Why not |
 | --- | --- | --- |
-| 21 | **The token forge, end to end** | The test host runs `provider:"mock", demo:true` and the Create surface says "mock path · no relay configured". It cannot mint a real token, so no mint is shown or claimed. A real bootstrap token in the browser would exercise `functions/api/cf/`, but nothing in this build can prove the round trip without one |
-| 22 | **Team roles (owner / editor / viewer)** | No role surface in the studio. The roles were built on the PageGate identity branch, not in this shell |
+| 22 | **The token forge, end to end** | The test host runs `provider:"mock", demo:true` and the Create surface says "mock path · no relay configured". It cannot mint a real token, so no mint is shown or claimed. A real bootstrap token in the browser would exercise `functions/api/cf/`, but nothing in this build can prove the round trip without one |
+| 23 | **Team roles (owner / editor / viewer)** | No role surface in the studio. The roles were built on the PageGate identity branch, not in this shell |
 
 
 ## Unverified in this pass, and named rather than assumed
 
 - **Alert delivery**: no channel is on and no provider key is set, so nothing was sent.
-- **Auto-rotation**: Worker `ingato-rotation-runner` exists on the account (last deployed 20 Dec) and
-  `rotation.yml` is in the repo; the end-to-end run was not exercised here.
-- **Configuration** was captured (`ui/d2-settings.png`) and not yet read pixel by pixel. Policy was
-  read: it is listed as fulfilled above.
+- **Auto-rotation, end to end**: the runner's own suite passes (48 tests, 0 fail), Worker
+  `ingato-rotation-runner` is deployed on the account (20 Dec) and `rotation.yml` posts to it hourly at
+  17 past, carrying no key and no credential in the repo. What was not exercised is a real pass against
+  a real provider: that needs `vars.ROTATION_RUNNER_URL` and `secrets.ROTATION_RUN_TOKEN` set on the
+  repository and a provider credential inside the runner, none of which I set.
+
 - **Phone widths**: 390px shots for Home, Keys and Audit log exist; Home was read, the other two
   were not.
 - **The AWS example key** (`AKIAIOSFODNN7EXAMPLE`) is not flagged, and that is by design: the
