@@ -525,8 +525,16 @@ for (const b of document.querySelectorAll('#log-seg button')) {
 function exportAll() {
   const payload = {
     exported_at: new Date().toISOString(),
-    app: 'Ingato+ (sample build)',
-    register: { keys: REG.keys, log: REG.log, head: REG.head, mode: REG.mode },
+    app: 'Ingato+',
+    /* The export names the register that answered, instead of calling every build a sample. A file
+       that says "sample build" over a live register is a file nobody can trust later. */
+    register: {
+      host: location.host,
+      mode: REG.mode,
+      source: REG.mode === 'ingato' ? 'the register' : REG.mode === 'sample' ? 'sample data' : 'this browser',
+      chain: REG.chain || null,
+      keys: REG.keys, log: REG.log, head: REG.head,
+    },
     apps: APPS,
     policy: POLICY,
   };

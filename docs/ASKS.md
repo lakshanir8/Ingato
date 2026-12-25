@@ -29,15 +29,16 @@ IST; the host's own `/api/health` says so.
 | 12 | Leak scanner engine | `node scripts/scan.mjs /tmp/leaktest.env` → `cloudflare-api-token fp 86cd2d2a`, `slack-token fp 9787577e` |
 | 13 | GitHub Actions: CI, rotation, secret scan | `.github/workflows/ci.yml`, `rotation.yml`, `secret-scan.yml` |
 | 14 | Suite stays green | `npm test` → 316 pass, 0 fail, 1 skipped, after every change in this pass |
-| 15 | Owner-only door | `ingato.pages.dev` answers 403 gate JSON on every path but `/robots.txt` (`x-pagegate-version: 4.6.9`) |
+| 15 | Register export (his "secure backup") | One control, one file: keys, log, head, mode, chain state and the policy, named with the host that answered. It used to be bound twice — a log-only file from app.js and a fuller one from apps.js — so one click downloaded two different files, and the fuller one labelled every build "sample". Both fixed; the button now says "Export register (JSON)" |
+| 16 | Owner-only door | `ingato.pages.dev` answers 403 gate JSON on every path but `/robots.txt` (`x-pagegate-version: 4.6.9`) |
 
 ## Not fulfilled, and why
 
 | # | Ask | Why not |
 | --- | --- | --- |
-| 16 | **The token forge, end to end** | The test host runs `provider:"mock", demo:true` and the Create surface says "mock path · no relay configured". It cannot mint a real token, so no mint is shown or claimed. A real bootstrap token in the browser would exercise `functions/api/cf/`, but nothing in this build can prove the round trip without one |
-| 17 | **Team roles (owner / editor / viewer)** | No role surface in the studio. The roles were built on the PageGate identity branch, not in this shell |
-| 18 | **Full register export** | Only the log and the decoy list export. There is no "export the register" control |
+| 17 | **The token forge, end to end** | The test host runs `provider:"mock", demo:true` and the Create surface says "mock path · no relay configured". It cannot mint a real token, so no mint is shown or claimed. A real bootstrap token in the browser would exercise `functions/api/cf/`, but nothing in this build can prove the round trip without one |
+| 18 | **Team roles (owner / editor / viewer)** | No role surface in the studio. The roles were built on the PageGate identity branch, not in this shell |
+
 | 19 | **In-browser scan driven by hand** | The rules are proved through the CLI; the same file runs in the tab, but this pass did not type into the box and read the finding back |
 
 ## Unverified in this pass, and named rather than assumed
@@ -61,4 +62,10 @@ IST; the host's own `/api/health` says so.
   surface's boot branch is guarded so a first paint cannot kill the boot; dates print through a real
   formatter.
 - `studio/assets/shell.css`: the three `--success-*` reads became the accent, so no green is left.
+- `studio/assets/apps.js` and `studio/index.html`: one export binding, one file, named for the
+  register that answered, labelled "Export register (JSON)".
+- `test/auth.test.mjs`: the session-cookie tamper is deterministic (it was a 1-in-256 coin flip that
+  failed the postgres-mysql CI job while the code was correct); a forged signature is now a second
+  case. CI at 5a97811: sqlite and postgres-mysql both green, 403 tests / 402 pass / 0 fail / 1
+  skipped across sqlite, postgres and mysql.
 - `docs/PARITY.md`: the reference measured from Pocket ID v3.4.0 and the shell values applied.

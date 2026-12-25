@@ -815,12 +815,10 @@ async function verifyChain(quiet) {
 }
 
 $('#btn-verify').addEventListener('click', () => verifyChain(false));
-$('#btn-export').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify({ keys: REG.keys, log: REG.log, head: REG.head }, null, 1)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = 'ingato-log.json'; a.click();
-  URL.revokeObjectURL(a.href);
-});
+/* Export is bound once, in apps.js: it writes the whole register — keys, log, head, mode, policy —
+   and names the register that answered. This file used to bind the same button to a log-only file,
+   so one click downloaded two different exports. */
+
 
 /* ── boot ────────────────────────────────────────────────── */
 { const fh = $('#foot-host'); if (fh) fh.textContent = location.host; }
