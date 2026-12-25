@@ -118,9 +118,18 @@ Three of those diffs are numeric and are now in `studio/assets/shell.css`:
 - group heading padding `16px 10px 8px` → `20px 16px 8px`, first group `12px` top, which gives the
   reference's 46px and 38px heading slots.
 
-Still open, and next: the selected row is painted per row where the reference slides one fill, and the
-drawer's search pill wants its 40px `radius-md` check. Nothing else on the shell differs, and no
-surface is redesigned.
+Also applied: the active row's label takes the reference's semibold weight and its icon takes
+`--primary-control` (`app-sidebar.svelte`, `phone-nav.svelte`), in the rail and in the phone drawer.
+
+Checked and already at parity, so left alone: the drawer's search pill (40px, `radius-md`,
+`--fill-muted`, inset 12px, 10px gap) and the drawer's rows (40px, 12px gap and padding, 15px text,
+`radius-sm`, semibold when active). The studio already had a 60px collapsed rail and a 36px sidebar
+search button, both as the reference has them.
+
+Still open, and next: the reference slides one selected fill where the studio paints each row — the
+same pixels at rest, a different motion — and the rest of the component set (buttons, inputs, tables,
+badges, dialogs) has not yet been measured against the reference's own components. Nothing else on
+the shell differs, and no surface is redesigned.
 
 ## 7. What could not be judged today
 
