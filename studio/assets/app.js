@@ -298,6 +298,30 @@ const API = {
       return j && Array.isArray(j.keys) ? j : null;
     } catch { return null; }
   },
+  /* A rotation or a revocation made in the page has to reach the register, or the page is showing a
+     change the register never heard of: it looked like the key had rotated, and a reload said
+     otherwise. Same shape as register: ask the register, fall back to this browser only when there
+     is no register answering at all. */
+  async rotate(payload) {
+    try {
+      const r = await fetch('/api/registry/rotate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+      const j = await r.json().catch(() => null);
+      if (j && j.mode === 'ingato') return j;
+      if (r.status === 404 || r.status === 405) return null;
+      if (j && j.error) return { ok: false, mode: 'ingato', error: j.error };
+    } catch {}
+    return null;
+  },
+  async revoke(payload) {
+    try {
+      const r = await fetch('/api/registry/revoke', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+      const j = await r.json().catch(() => null);
+      if (j && j.mode === 'ingato') return j;
+      if (r.status === 404 || r.status === 405) return null;
+      if (j && j.error) return { ok: false, mode: 'ingato', error: j.error };
+    } catch {}
+    return null;
+  },
   async register(payload) {
     try {
       const r = await fetch('/api/registry/register', {
@@ -720,8 +744,10 @@ function openDetail(k) {
   /* A retiring key is judged by when it stops, not by its rotate-by date, and a replaced key says
      which fingerprint replaced it. Both come from the register. */
   const stops = k.stops_at ?? k.retire_at ?? null;
-  const statusLine = st === 'retiring' && stops ? `retiring · stops ${when(stops)}`
-    : st === 'revoked' && stops ? `revoked · stopped ${when(stops)}`
+  /* stamp(), not when(): when() is a local helper of another renderer and the global of that name
+     answers with an object, which is how a revoked key came to read "stopped [object Observable]". */
+  const statusLine = st === 'retiring' && stops ? `retiring · stops ${stamp(stops)}`
+    : st === 'revoked' && stops ? `revoked · stopped ${stamp(stops)}`
     : `${st} · ${daysLeft(k.rotate_by, now)} days to rotate-by`;
   $('#detail-facts').innerHTML = `
     <dt>Fingerprint</dt><dd class="mono">${k.fp}</dd>
@@ -767,6 +793,16 @@ $('#btn-rotate-confirm').addEventListener('click', async () => {
   if (['revoked', 'retiring'].includes(status(k, now))) return toast('Key is already ' + status(k, now));
   const overlapHours = Number($('#overlap').value);
   const newFp = Array.from(crypto.getRandomValues(new Uint8Array(4))).map(b => b.toString(16).padStart(2, '0')).join('');
+  /* The register is the record. If it answers, its rotation is the one that happened. */
+  const reg = await API.rotate({ fp, new_fp: newFp, overlap_hours: overlapHours });
+  if (reg) {
+    if (!reg.ok) return toast(reg.error || 'the register refused the rotation');
+    await pullState();
+    $('#rotate-panel').hidden = true;
+    toast(overlapHours ? `Rotated in the register. Old key stops in ${overlapHours} h.` : 'Rotated in the register.');
+    renderRegistry(); openDetail(REG.keys.find(x => x.fp === newFp) || newFp);
+    return;
+  }
   const retire = now + overlapHours * 36e5;
   k.retire_at = retire; k.replaced_by = newFp;
   REG.keys.push({ id: 'k-' + newFp, site: k.site, fp: newFp, created_at: now, rotate_by: now + POLICY.maxAgeDays * DAY, revoked_at: null, retire_at: null, label: k.label, source: 'studio' });
@@ -784,6 +820,15 @@ $('#btn-revoke-confirm').addEventListener('click', async () => {
   const k = REG.keys.find(x => x.fp === fp); if (!k) return;
   const now = Date.now();
   if (status(k, now) === 'revoked') return toast('Already revoked');
+  const reg = await API.revoke({ fp, overlap_hours: 0 });
+  if (reg) {
+    if (!reg.ok) return toast(reg.error || 'the register refused the revocation');
+    await pullState();
+    $('#revoke-panel').hidden = true;
+    toast('Revoked in the register.');
+    renderRegistry(); openDetail(REG.keys.find(x => x.fp === fp) || fp);
+    return;
+  }
   k.revoked_at = now; k.retire_at = now;
   append('revoke', fp, k.site, 'immediate');
   await chainNow();
@@ -826,10 +871,11 @@ chainNow().then(() => renderRegistry());
 /* The register is the source of keys; this page's copy is a cache of it. Adopt what it answers, so a
    key registered elsewhere shows here, and an unreachable register reads as unreachable rather than
    as an empty one. */
-API.state().then(st => {
+async function pullState() {
+  const st = await API.state();
   /* The pull is the only thing that decides whether these rows are the register's or this browser's,
      so it is the only thing that moves the caption. */
-  if (!st) { PULL.state = 'failed'; renderSource(); renderLogSource(); return; }
+  if (!st) { PULL.state = 'failed'; renderSource(); renderLogSource(); return false; }
   PULL.state = 'ok';
   REG = {
     keys: st.keys, log: st.log || [], seq: (st.log || []).length,
@@ -845,7 +891,9 @@ API.state().then(st => {
   renderLogSource();
   const e = $('#lf-entries'); if (e) e.textContent = String(REG.log.length);
   const h = $('#lf-head'); if (h) h.textContent = String(REG.head || '').slice(0, 10);
-});
+  return true;
+}
+pullState();
 
 /* -- the two module surfaces (alerts, import) take four things from this file and nothing else, so
    neither of them can reach into the register directly: they ask the same API this shell uses. -- */
