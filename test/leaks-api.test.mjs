@@ -6,20 +6,23 @@ import assert from 'node:assert/strict';
 import { sqliteAdapter } from '../adapters/sqlite.mjs';
 import * as S from '../studio/functions/_lib/store.js';
 import { onRequest as registry } from '../studio/functions/api/registry/[[path]].js';
+import { signIn } from './_auth.mjs';
 
 const T0 = Date.parse('2026-12-18T00:00:00Z');
 const BASE = 'https://studio.example';
-let db, clock, env;
+let db, clock, env, cookie;
 before(async () => { db = sqliteAdapter(':memory:'); env = { DB: db, CF_PROVIDER: 'mock', STUDIO_CLOCK: () => clock }; });
 after(async () => { await db.close(); });
 beforeEach(async () => {
   clock = T0;
-  for (const t of ['pgk_pings', 'pgk_log', 'pgk_keys', 'pgk_locks', 'pgk_leaks', 'pgk_decoys']) await db.prepare('DROP TABLE IF EXISTS ' + t).run();
+  for (const t of ['pgk_pings', 'pgk_log', 'pgk_keys', 'pgk_locks', 'pgk_leaks', 'pgk_decoys', 'pgk_users', 'pgk_sessions']) await db.prepare('DROP TABLE IF EXISTS ' + t).run();
   await S.init(db);
+  /* A write belongs to a person with a role now, so every write in here is made by the owner. */
+  cookie = await signIn(env, undefined, BASE);
 });
 
 async function reg(path, { method = 'GET', body } = {}) {
-  const headers = { origin: BASE };
+  const headers = { origin: BASE, cookie };
   if (body !== undefined) headers['content-type'] = 'application/json';
   const [p, q] = path.split('?');
   const req = new Request(BASE + '/api/registry/' + p + (q ? '?' + q : ''), { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });

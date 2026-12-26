@@ -12,10 +12,16 @@
                          Nothing found answers 404 and the page keeps its monogram. */
 
 import { originOk } from '../../_lib/http.js';
+import * as U from '../../_lib/users.js';
+import * as S from '../../_lib/store.js';
 
-const J = (o, s = 200) => new Response(JSON.stringify(o), {
-  status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+const J = (o, s = 200, extra = {}) => new Response(JSON.stringify(o), {
+  status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...extra },
 });
+
+/* The session cookie: HttpOnly so a script cannot read it, Strict so another site cannot send it,
+   and the same 8 hours the session row lives for. */
+const cookie = (token) => 'pgk_session=' + token + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800';
 
 const DEFAULTS = {
   name: 'Ingato+',
@@ -78,6 +84,99 @@ export async function onRequest({ request, env, params }) {
   const path = (Array.isArray(params.path) ? params.path : [params.path]).join('/');
   const u = new URL(request.url);
   const db = env && env.DB;
+
+  /* ── people: sign-in, sessions, roles, and the forge ─────────────────────────
+     The gate decides whether the door opens. This decides who came through it, and what that person
+     may do. A role belongs to one account, so changing it changes that account and nothing else. */
+
+  if (path === 'session' || path === 'users' || path === 'forge' || path === 'verify') {
+    if (!db) return J({ ok: false, error: 'no database bound' }, 503);
+    await U.initUsers(db);
+    const now = Date.now();
+    const body = async () => {
+      try { return await request.json(); } catch { return null; }
+    };
+    try {
+      if (path === 'session') {
+        if (request.method === 'GET') {
+          const user = await U.userFromRequest(db, request, now);
+          return J({ ok: true, user, setup: (await U.userCount(db)) === 0 });
+        }
+        if (request.method === 'POST') {
+          if (!originOk(request, u)) return J({ ok: false, error: 'same-origin only' }, 403);
+          const b = await body();
+          if (!b) return J({ ok: false, error: 'body must be JSON' }, 422);
+          /* First run: the first person to set a name and password becomes the owner, and only when
+             the studio has nobody in it at all. */
+          if ((await U.userCount(db)) === 0) {
+            const made = await U.createUser(db, { name: b.name, password: b.password, role: 'owner' }, now);
+            const sess = await U.signIn(db, { name: made.name, password: b.password }, now);
+            return J({ ok: true, created: true, user: sess.user }, 201, { 'set-cookie': cookie(sess.token) });
+          }
+          const sess = await U.signIn(db, { name: b.name, password: b.password }, now);
+          return J({ ok: true, user: sess.user }, 200, { 'set-cookie': cookie(sess.token) });
+        }
+        if (request.method === 'DELETE') {
+          await U.signOut(db, U.tokenFrom(request));
+          return J({ ok: true }, 200, { 'set-cookie': 'pgk_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0' });
+        }
+        return J({ ok: false, error: 'not found' }, 404);
+      }
+
+      if (path === 'users') {
+        const owner = await U.requireRole(db, request, 'owner', now);
+        if (request.method === 'GET') return J({ ok: true, users: await U.listUsers(db), you: owner });
+        if (request.method === 'POST') {
+          if (!originOk(request, u)) return J({ ok: false, error: 'same-origin only' }, 403);
+          const b = await body();
+          if (!b) return J({ ok: false, error: 'body must be JSON' }, 422);
+          if (b.action === 'role') {
+            const out = await U.setRole(db, String(b.id || ''), String(b.role || ''), now);
+            return J({ ok: true, user: out });
+          }
+          if (b.action === 'create') {
+            const made = await U.createUser(db, { name: b.name, password: b.password, role: b.role }, now);
+            return J({ ok: true, user: made }, 201);
+          }
+          return J({ ok: false, error: 'action must be role or create' }, 422);
+        }
+        return J({ ok: false, error: 'not found' }, 404);
+      }
+
+      if (path === 'forge') {
+        if (request.method !== 'POST') return J({ ok: false, error: 'not found' }, 404);
+        if (!originOk(request, u)) return J({ ok: false, error: 'same-origin only' }, 403);
+        const who = await U.requireRole(db, request, 'editor', now);
+        const b = (await body()) || {};
+        /* The value is made here, hashed here, and returned once. Only the hashes reach the register. */
+        const key = U.mintValue();
+        const { fp, fp_full } = await U.fingerprintOf(key);
+        const registered = await S.register(db, now, {
+          site: b.site, label: b.label, scope: b.scope, rotate_by: b.rotate_by,
+          fp, fp_full, token_id: 'ingk-' + fp, source: 'studio', note: 'minted by ' + who.name,
+        });
+        return J({ ok: true, key, fp, key_id: registered && registered.key && registered.key.id, site: b.site, rotate_by: registered && registered.key && registered.key.rotate_by, minted_by: who.name }, 201);
+      }
+
+      if (path === 'verify') {
+        if (request.method !== 'POST') return J({ ok: false, error: 'not found' }, 404);
+        if (!originOk(request, u)) return J({ ok: false, error: 'same-origin only' }, 403);
+        const b = (await body()) || {};
+        if (typeof b.key !== 'string' || !b.key) return J({ ok: false, error: 'send the key as {"key": "..."}' }, 422);
+        const { fp_full, fp } = await U.fingerprintOf(b.key);
+        const row = await db.prepare('SELECT * FROM pgk_keys WHERE fp_full=?').bind(fp_full).first();
+        if (!row) return J({ ok: false, error: 'not a key this register knows' }, 401);
+        const view = S.view(row, now);
+        if (view.status === 'revoked') return J({ ok: false, error: 'revoked', fp, site: row.site }, 401);
+        if (view.lifecycle === 'retiring' && row.retire_at && Number(row.retire_at) <= now) return J({ ok: false, error: 'retired', fp, site: row.site }, 401);
+        await S.append(db, now, 'verify', fp, row.site, 'minted key presented');
+        return J({ ok: true, fp, site: row.site, status: view.status }, 200);
+      }
+    } catch (e) {
+      const status = e && e.status ? e.status : 500;
+      return J({ ok: false, error: e && e.message ? e.message : 'server error' }, status);
+    }
+  }
 
   /* POST /api/studio/ui  { theme }  the one thing the page itself writes here. Layout stays a row
      update made by hand; the appearance choice has to follow him, so it goes in the same row.

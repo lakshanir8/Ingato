@@ -40,15 +40,20 @@ describe('the rail groups', () => {
 });
 
 describe('the drawer', () => {
-  const drawer = between('id="drawer"', 'id="drawer"').length ? '' : between('<nav class="drawer"', '</nav>');
+  /* The old line called between() with the same marker twice, which can never satisfy b > a, so this
+     whole suite failed at module level while its own tests were fine. The drawer is the nav. */
+  const drawer = between('<nav class="drawer"', '</nav>');
   const rail = between('id="rail-nav"', '</nav>');
+  /* The drawer also carries a brand link home at the top and the account chip at the bottom, which are
+     not navigation rows. Compare the drawer's own nav block, so the test says what it means. */
+  const drawerNav = between('<div class="drawer-nav">', '</div>', html.indexOf('id="drawer"'));
 
   test('it carries every rail surface, in the rail order', () => {
-    assert.deepEqual(surfacesIn(drawer), surfacesIn(rail));
+    assert.deepEqual(surfacesIn(drawerNav), surfacesIn(rail));
   });
 
   test('it carries the same two group labels', () => {
-    assert.deepEqual(groupsIn(drawer), groupsIn(rail));
+    assert.deepEqual(groupsIn(drawerNav), groupsIn(rail));
   });
 
   test('it is a dialog with a title and it starts closed', () => {

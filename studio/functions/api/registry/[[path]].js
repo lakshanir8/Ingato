@@ -8,6 +8,7 @@ import { POLICY, POLICY_FACTS } from '../../_lib/policy.js';
 import { J, readJson, originOk, segments, nowOf } from '../../_lib/http.js';
 import { cfProvider } from '../../_lib/tokens.js';
 import * as L from '../../_lib/leaks.js';
+import * as U from '../../_lib/users.js';
 
 export async function onRequest({ request, env, params }) {
   const db = env && env.DB;
@@ -42,6 +43,15 @@ export async function onRequest({ request, env, params }) {
     }
     if (method !== 'POST') return J({ ok: false, error: 'not found' }, 404);
     if (!originOk(request, u)) return J({ ok: false, error: 'same-origin only' }, 403);
+    /* Who is asking. The gate let them through the door; this decides what they may change. Reads
+       stay open behind the gate, writes belong to a person with a role. */
+    await U.initUsers(db);
+    const needs = path === 'seed' ? 'owner' : path === 'ping' ? 'viewer' : 'editor';
+    try {
+      await U.requireRole(db, request, needs, now);
+    } catch (e) {
+      return J({ ok: false, error: e.message, code: e.status === 401 ? 'sign_in' : 'role' }, e.status || 403);
+    }
     const body = await readJson(request);
     /* findings and decoys: fingerprints and places only, never a value */
     if (path === 'leaks/add') return J(await L.addFindings(db, now, body || {}));
