@@ -60,6 +60,19 @@ IST; the host's own `/api/health` says so.
   scanner's allowlist skips strings containing "example" (`studio/assets/lib/scan.js:28`). Checked,
   not a gap.
 
+## On the real host, 26 December 05:45–05:49 IST
+
+The D1 row-read cap reset at 05:30 IST, `/api/health` answered `ok:true, store:"d1"`, and the head
+was deployed twice: 0f2cc75 as version `09c4a9a3`, then 3bf83f1 as version `7a23ac78`. After each
+upload the deployed `/` was byte-identical to `studio/index.html` and every `assets/*.js` and `*.css`
+matched the committed tree — 0 mismatches.
+
+Judged from the live pixels: Keys (3 keys, counts 1 active / 1 due soon / 0 overdue, caption naming
+the host, tags not pills, blue not green), Audit log (4 entries with real timestamps and hashes,
+chain head), and the phone at 390 (52px bar, stats grid, filters, rows). Two rows were registered on
+the test host to make those screens real — `testhost-active.example` and `testhost-due.example`,
+labelled "test host check", nothing deleted or seeded.
+
 ## What this pass changed
 
 - `studio/assets/app.js`: the Audit log renders. Its own renderer, in this file's scope; the log
