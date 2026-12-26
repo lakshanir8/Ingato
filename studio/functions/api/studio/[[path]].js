@@ -12,6 +12,7 @@
                          Nothing found answers 404 and the page keeps its monogram. */
 
 import { originOk } from '../../_lib/http.js';
+import { tablesPresent } from '../../_lib/schema.js';
 import * as U from '../../_lib/users.js';
 import * as S from '../../_lib/store.js';
 
@@ -36,6 +37,8 @@ const SITE = /^[a-z0-9][a-z0-9.-]{1,62}$/;
 const LOGO_TTL = 30 * 24 * 3600 * 1000;
 
 async function ensure(db) {
+  /* GET /logo is a read, and it used to create this table first: one write per icon fetched. */
+  if (await tablesPresent(db, ['pgk_logos'])) return;
   await db.prepare('CREATE TABLE IF NOT EXISTS pgk_logos (site TEXT PRIMARY KEY, data TEXT NOT NULL, type TEXT NOT NULL, source TEXT, fetched INTEGER NOT NULL)').run();
 }
 

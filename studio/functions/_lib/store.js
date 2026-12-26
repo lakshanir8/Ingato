@@ -16,6 +16,8 @@ export class Err extends Error {
    UNIQUE(prev) lets the database itself refuse a forked chain when two writers race; UNIQUE(fp) refuses a
    duplicate fingerprint. fp_full carries the whole 256-bit digest and is the identity used for matching,
    the way OpenSSH stores a full digest and prints a short form of it. */
+import { tablesPresent, columnsPresent } from './schema.js';
+
 export const SCHEMAS = {
   sqlite: [
     'CREATE TABLE IF NOT EXISTS pgk_keys (id TEXT PRIMARY KEY, site TEXT NOT NULL, fp TEXT NOT NULL UNIQUE, fp_full TEXT, label TEXT, account_id TEXT, token_id TEXT, scope TEXT, source TEXT, created_at INTEGER NOT NULL, rotate_by INTEGER NOT NULL, revoked_at INTEGER, retire_at INTEGER, replaced_by TEXT)',
@@ -53,6 +55,10 @@ const EXTRA = {
 
 export async function init(db) {
   const d = db.dialect || 'sqlite';
+  /* Every request used to run this, reads included, and every CREATE is a write attempt. If the
+     tables and the added columns are already there, there is nothing to do and nothing to spend. */
+  if (await tablesPresent(db, ['pgk_keys', 'pgk_log', 'pgk_pings', 'pgk_locks', 'pgk_meta'])
+      && await columnsPresent(db, 'pgk_keys', EXTRA[d])) return;
   for (const s of SCHEMAS[d]) await db.prepare(s).run();
   for (const col of EXTRA[d]) { try { await db.prepare('ALTER TABLE pgk_keys ADD COLUMN ' + col).run(); } catch { /* already there */ } }
   try { await db.prepare('CREATE UNIQUE INDEX pgk_keys_fp_full ON pgk_keys (fp_full)').run(); } catch { /* already there */ }

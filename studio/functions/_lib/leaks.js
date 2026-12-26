@@ -3,6 +3,8 @@
    A finding is (rule, fp, where); seen again in the same place it is one row with a count. A decoy is a
    fingerprint with a label; the value it was made from is never sent here and never stored. */
 
+import { tablesPresent, indexesPresent } from './schema.js';
+
 const T = {
   leaks: `CREATE TABLE IF NOT EXISTS pgk_leaks (
     id TEXT PRIMARY KEY, rule TEXT NOT NULL, fp TEXT NOT NULL, line INTEGER, place TEXT NOT NULL,
@@ -14,6 +16,10 @@ const T = {
 };
 
 export async function initLeaks(db) {
+  /* Same rule as the register: a read path must not spend writes checking that the schema it already
+     has is still there. */
+  if (await tablesPresent(db, ['pgk_leaks', 'pgk_decoys'])
+      && await indexesPresent(db, ['pgk_leaks_open', 'pgk_decoys_fp'])) return;
   for (const s of Object.values(T)) await db.prepare(s).run();
   try { await db.prepare('CREATE UNIQUE INDEX pgk_leaks_open ON pgk_leaks (rule, fp, place, state)').run(); } catch { /* already there */ }
   try { await db.prepare('CREATE UNIQUE INDEX pgk_decoys_fp ON pgk_decoys (fp)').run(); } catch { /* already there */ }

@@ -2,6 +2,8 @@
    A file or folder whose name starts with an underscore is not routed by Pages, so nothing here
    is reachable on its own. */
 
+import { tablesPresent } from './schema.js';
+
 export const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
   status,
   headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...extra },
@@ -33,6 +35,9 @@ export const NO_DB = 'no database bound';
    the log is append-only, and alert_sent is the gap the run reads before it sends again. */
 export async function ensureSchema(env) {
   if (!env || !env.DB) return false;
+  /* Alerts read their settings and their log on GET; creating their tables there would spend writes
+     on a page that only reads. */
+  if (await tablesPresent(env.DB, ['alert_settings', 'alert_log', 'alert_sent'])) return true;
   await env.DB.batch([
     env.DB.prepare('CREATE TABLE IF NOT EXISTS alert_settings (id INTEGER PRIMARY KEY CHECK (id = 1), json TEXT NOT NULL, updated_at INTEGER NOT NULL)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS alert_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, channel TEXT NOT NULL, fp TEXT NOT NULL, label TEXT, site TEXT, kind TEXT, ok INTEGER NOT NULL, status INTEGER, attempts INTEGER, error TEXT)'),
