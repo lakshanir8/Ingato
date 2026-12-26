@@ -46,8 +46,13 @@ if find "$TREE/public" -maxdepth 2 -type f \( -name '*.json' -o -name '*.csv' -o
 fi
 
 sed "s#'../functions/#'./functions/#g" "$SRC/worker/test-host.mjs" > "$TREE/worker.mjs"
+# account_id is written into the config on purpose: without it wrangler asks the API for the token's
+# memberships first, and a token scoped to Workers/D1 (no User Memberships:Read) fails there with
+# "Authentication error" before it ever tries the upload.
+ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-31a915f0c89229cace77490743baa4d4}"
 cat > "$TREE/wrangler.toml" <<TOML
 name = "$NAME"
+account_id = "$ACCOUNT_ID"
 main = "worker.mjs"
 compatibility_date = "2026-12-01"
 workers_dev = true
