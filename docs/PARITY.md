@@ -164,6 +164,15 @@ matching the reference's tag and status geometry. The soft ground the studio giv
 kept: the reference's status badge is ground-free, and dropping the ground would change the reading
 of every status row, so that one stays as it is until he says otherwise.
 
-**Input, table, dialog**: not measured yet. The studio's `.table th` (40px, `--surface-sunken`,
-`--fg-muted`, 12px caption) and `td` (52px, hairline row, row-hover) are the next things to hold
-against the reference's `table/` and `input/` components.
+**Input** (`input/input.svelte`, `filledFieldClass`): 42px, `radius-sm`, 14px inline padding, 15px
+text, transparent border on `--fill-muted`, hover to `--fill-hover`, and on focus the border takes
+`--ring`, the ground lifts to `--surface` and a 3px `--ring-halo` sits outside it; invalid takes the
+danger border. **Applied**: the studio's fields had no hover state and focused with a darker border
+only, so focus read as nothing on a light page. They now hover and lift as the reference does.
+
+**Table** (`table/table-head.svelte`, `table-cell.svelte`): head 40px on `--surface-sunken` in 12px
+caption `--fg-muted` with 16px padding and `radius-sm` on the end cells; cell `--row-2line` (52px),
+16px padding, vertically centred. The studio's table already matches both exactly, so nothing
+changed.
+
+**Dialog and the rest of the component set** are not measured yet.

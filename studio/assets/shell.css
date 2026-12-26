@@ -459,8 +459,12 @@ body.drawer-open{overflow:hidden}
 }
 .field textarea{height:auto;padding:10px 14px;line-height:var(--text-body--line-height);resize:vertical}
 .field select{font-size:var(--text-control);padding:0 10px 0 14px;appearance:none;cursor:pointer}
+/* Measured from Pocket ID's input: a filled field darkens on hover, and on focus its border takes the
+   ring colour and its ground lifts to the surface, with a 3px halo. It used to keep the muted ground
+   and only darken its border, which read as "no change" on a light page. */
+.field input:hover,.field select:hover,.field textarea:hover,.input:hover,.select:hover{background:var(--fill-hover)}
 .field input:focus,.field select:focus,.field textarea:focus,.input:focus,.select:focus{
-  outline:none;border-color:var(--border-strong);box-shadow:0 0 0 3px var(--ring-halo);
+  outline:none;border-color:var(--ring);background:var(--surface);box-shadow:0 0 0 3px var(--ring-halo);
 }
 input.search,.search input{border:0;background:none;height:100%;padding:0 14px 0 10px;font-size:var(--text-body);color:var(--fg);outline:none}
 .search{display:flex;align-items:center;height:40px;min-width:0;border:1px solid var(--border);
