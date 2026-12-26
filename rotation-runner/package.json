@@ -1,0 +1,10 @@
+{
+  "name": "ingato-rotation-runner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The job that rotates a site's provider key on schedule and tells Ingato only the new fingerprint.",
+  "license": "GPL-3.0-only",
+  "engines": { "node": ">=22.13" },
+  "scripts": { "test": "node --test --test-concurrency=1 test/*.test.mjs" }
+}

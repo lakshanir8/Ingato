@@ -1,0 +1,43 @@
+# Drives one rotation pass an hour, at 17 past.
+#
+# The pass runs inside the ingato-rotation-runner Worker, which holds the provider credential and both
+# key values; nothing here sees a key. This job only posts to the Worker's guarded /run route with a
+# bearer token, so the free plan needs no cron trigger on the Worker itself (this account has none to
+# spare) and no credential is written into the repository.
+#
+# Two repository settings are needed, once:
+#   vars.ROTATION_RUNNER_URL   the Worker's URL, e.g. https://ingato-rotation-runner.<subdomain>.workers.dev
+#   secrets.ROTATION_RUN_TOKEN the same value as the Worker's RUNNER_RUN_TOKEN secret
+#
+# GitHub turns a scheduled workflow off after 60 days with no repository activity; the workflow_dispatch
+# entry below lets it be run by hand after a quiet spell.
+name: rotation
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: rotation
+  cancel-in-progress: false
+
+jobs:
+  pass:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Drive one rotation pass
+        env:
+          RUNNER_URL: ${{ vars.ROTATION_RUNNER_URL }}
+          RUNNER_TOKEN: ${{ secrets.ROTATION_RUN_TOKEN }}
+        run: |
+          if [ -z "$RUNNER_URL" ] || [ -z "$RUNNER_TOKEN" ]; then
+            echo "ROTATION_RUNNER_URL or ROTATION_RUN_TOKEN is not set on this repository"; exit 1
+          fi
+          code=$(curl -sS -o /tmp/run.json -w '%{http_code}' -X POST "$RUNNER_URL/run" \
+            -H "authorization: Bearer $RUNNER_TOKEN" -H 'accept: application/json')
+          echo "HTTP $code"; cat /tmp/run.json; echo
+          [ "$code" = "200" ] || exit 1

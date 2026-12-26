@@ -39,6 +39,10 @@ export async function createServer({ env = process.env, db } = {}) {
       const ip = env.PGK_TRUST_PROXY === '1' ? (String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() || req.socket.remoteAddress) : req.socket.remoteAddress, now = Date.now(); /* PGK_TRUST_PROXY=1 only when a proxy you run sets X-Forwarded-For: the LAST entry is the one your proxy added */
       const f = (fails.get(ip) || []).filter(t => now - t < 600000), fail = () => { f.push(now); fails.set(ip, f); };
       if (pass && f.length >= 10) return send(res, 429, 'Too many failed logins. Try again in 10 minutes.', { 'retry-after': '600' });
+      /* The rotation runner is a server, not a person: it has no browser session and cannot hold one. Its paths
+         carry their own rotation-only bearer token, checked in the API handler before anything runs. Only
+         /api/runner/ skips this login; every other path still needs it. */
+      const isRunner = new URL(req.url, 'http://x').pathname.startsWith('/api/runner/');
       if (pass && tkey) { /* session mode: password + authenticator, then a cookie. Basic auth is NOT accepted here, it would skip the code. */
         const u0 = new URL(req.url, 'http://x');
         if (u0.pathname === '/login' && req.method === 'POST') {
@@ -51,11 +55,11 @@ export async function createServer({ env = process.env, db } = {}) {
           fails.delete(ip); return send(res, 303, '', { location: '/', 'set-cookie': 'pgk_session=' + mkCookie() + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800' + (secure ? '; Secure' : '') });
         }
         if (u0.pathname === '/logout' && req.method === 'POST') return send(res, 303, '', { location: '/', 'set-cookie': 'pgk_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0' });
-        if (!okCookie(req.headers.cookie)) return u0.pathname.startsWith('/api/') ? send(res, 401, '{"error":"login required"}', { 'content-type': 'application/json' }) : send(res, 401, LOGIN(''), { 'content-type': 'text/html; charset=utf-8' });
+        if (!okCookie(req.headers.cookie) && !isRunner) return u0.pathname.startsWith('/api/') ? send(res, 401, '{"error":"login required"}', { 'content-type': 'application/json' }) : send(res, 401, LOGIN(''), { 'content-type': 'text/html; charset=utf-8' });
       } else if (pass) {
         const m = /^Basic (.+)$/.exec(req.headers.authorization || '');
         const [u, ...p] = m ? Buffer.from(m[1], 'base64').toString().split(':') : [];
-        if (!m || !(same(u || '', user) & same(p.join(':'), pass))) { fail(); return send(res, 401, 'Login required', { 'www-authenticate': 'Basic realm="Ingato by PageGate", charset="UTF-8"' }); }
+        if (!isRunner && (!m || !(same(u || '', user) & same(p.join(':'), pass)))) { fail(); return send(res, 401, 'Login required', { 'www-authenticate': 'Basic realm="Ingato by PageGate", charset="UTF-8"' }); }
         fails.delete(ip);
       }
       const url = new URL(req.url, (env.PGK_PUBLIC_ORIGIN || 'http://' + (req.headers.host || host)));
@@ -66,7 +70,7 @@ export async function createServer({ env = process.env, db } = {}) {
       if (url.pathname === '/api/anchor/targets' && req.method === 'GET') return send(res, 200, JSON.stringify(anchor.targets()), { 'content-type': 'application/json' });
       const chunks = []; if (req.method === 'POST') { let n = 0; for await (const c of req) { n += c.length; if (n > 16384) return send(res, 413, 'Too large'); chunks.push(c); } }
       const request = new Request(url, { method: req.method, headers: req.headers, body: req.method === 'POST' ? Buffer.concat(chunks) : undefined });
-      const r = await onRequest({ request, env: { DB: db }, params: { path: url.pathname.slice(5).split('/') } });
+      const r = await onRequest({ request, env: { DB: db, PGK_ROTATION_TOKEN_SHA256: env.PGK_ROTATION_TOKEN_SHA256 }, params: { path: url.pathname.slice(5).split('/') } });
       const h = {}; r.headers.forEach((v, k) => { h[k] = v; });
       send(res, r.status, Buffer.from(await r.arrayBuffer()), h);
     } catch { send(res, 500, 'Server error'); }

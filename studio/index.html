@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script src="/assets/theme-boot.js"></script>
+<title>Ingato+</title>
+<meta name="description" content="Create a Cloudflare API token and register its fingerprint. The value is shown once and never stored.">
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="/assets/shell.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232B4BFF'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M16 4v6M16 22v6' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="app" id="app">
+
+  <header class="phone-bar">
+    <button class="icon-btn bar-btn" id="drawer-open" type="button" aria-label="Open sections" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer"><svg class="ic ic-20" aria-hidden="true"><use href="/assets/icons.svg#ic-menu"/></svg></button>
+    <a class="brand" href="#home" data-surface="home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="15" height="15" aria-hidden="true"><circle cx="16" cy="16" r="5.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M16 3.5v7M16 21.5v7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+      <span class="brand-name">Ingato<span>+</span></span>    </a>
+    <button class="avatar-btn" type="button" aria-label="Account menu">L</button>
+  </header>
+
+  <aside class="sidebar" aria-label="Sections">
+    <div class="side-top">
+      <a class="brand" href="#home" data-surface="home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="15" height="15" aria-hidden="true"><circle cx="16" cy="16" r="5.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M16 3.5v7M16 21.5v7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+        <span class="brand-name">Ingato<span>+</span></span>      </a>
+      <button class="icon-btn nav-search" type="button" aria-label="Search keys" data-goto="registry"><svg class="ic ic-18" aria-hidden="true"><use href="/assets/icons.svg#ic-search"/></svg></button>
+    </div>
+    <nav class="nav" id="rail-nav" aria-label="Sections">
+      <h2 class="nav-group">Account</h2>
+      <button class="nav-item is-on" data-surface="home"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-home"/></svg><span>Home</span></button>
+      <button class="nav-item" data-surface="account"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-user"/></svg><span>My account</span></button>
+      <button class="nav-item" data-surface="activity"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-activity"/></svg><span>Activity</span></button>
+      <h2 class="nav-group">Administration</h2>
+      <button class="nav-item" data-surface="registry"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-key"/></svg><span>Keys</span><b class="n" id="nav-count">0</b></button>
+      <button class="nav-item" data-surface="decoys"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-lock"/></svg><span>Decoy keys</span><b class="n" id="nav-decoys">0</b></button>
+      <button class="nav-item" data-surface="alerts"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-warn"/></svg><span>Alerts</span></button>
+      <button class="nav-item" data-surface="leaks"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-search"/></svg><span>Leak scanner</span><b class="n" id="nav-leaks">0</b></button>
+      <button class="nav-item" data-surface="import"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-arrow-right"/></svg><span>Import</span></button>
+      <button class="nav-item" data-surface="log"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-log"/></svg><span>Audit log</span></button>
+      <button class="nav-item" data-surface="policy"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-policy"/></svg><span>Policy</span></button>
+      <button class="nav-item" data-surface="groups"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-columns"/></svg><span>People</span></button>
+      <button class="nav-item" data-surface="apis"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-tag"/></svg><span>APIs</span></button>
+      <button class="nav-item" data-surface="settings"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-settings"/></svg><span>Configuration</span></button>
+    </nav>
+    <p class="hint" id="rail-sample" style="padding:0 16px 10px" hidden>Sample data</p>
+    <div class="side-foot">
+      <div class="account-row" title="Signed in through PageGate">
+        <button class="icon-btn theme-btn" id="theme-cycle" type="button" aria-label="Theme: system" title="Theme"><svg class="ic ic-18" aria-hidden="true"><use href="/assets/icons.svg#ic-sun"/></svg></button>
+        <button class="account-chip" type="button">
+          <span class="avatar" aria-hidden="true">L</span>
+          <span class="who"><b>Lakshan</b><span>owner</span></span>
+        </button>
+        <button class="icon-btn" id="btn-collapse" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-pressed="false"><svg class="ic ic-18" aria-hidden="true"><use href="/assets/icons.svg#ic-collapse"/></svg></button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+
+    <div class="banner" id="banner" hidden>
+      <span class="banner-dot" aria-hidden="true"></span>
+      <span class="banner-text" id="banner-text"></span>
+      <button class="banner-x" id="banner-x" type="button" aria-label="Dismiss">×</button>
+    </div>
+
+    <!-- ─────────────── MY ACCOUNT ─────────────── -->
+    <section class="surface" id="surface-account" aria-labelledby="acc-h" hidden>
+      <div class="surface-head">
+        <div class="head-main">
+          <p class="eyebrow">My account</p>
+          <h1 id="acc-h" class="t-display-m">One operator, for now.</h1>
+          <p class="lede">Identity comes from PageGate. This page shows what it gives the studio and the one appearance choice that is yours.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Signed in</h2><span class="hint">through PageGate</span></div>
+        <div class="row" style="gap:12px;align-items:center">
+          <span class="avatar" aria-hidden="true" style="width:44px;height:44px;font-size:18px">L</span>
+          <div class="who" style="gap:2px">
+            <b style="font-size:var(--text-heading)">Lakshan</b>
+            <span style="font-size:var(--text-caption);color:var(--fg-muted)">owner · PageGate · <span id="foot-host">this host</span></span>
+          </div>
+        </div>
+        <dl class="facts" style="margin-top:16px">
+          <dt>Sign-in</dt><dd>The gate in front of this site. No second login, no new code, and no sign-out route inside the studio.</dd>
+          <dt>Role</dt><dd>owner · create, edit, rotate and revoke</dd>
+          <dt>Users</dt><dd>One operator while this is a single-person build. A real Users page returns only if more people get keys.</dd>
+        </dl>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Appearance</h2><span class="hint" id="acc-theme-hint">follows the device</span></div>
+        <p class="body">One control: the icon beside the avatar. Tap for light or dark, hold for System. The choice is saved in this browser, so a new tab opens the same way.</p>
+        <dl class="facts"><dt>Mode</dt><dd id="acc-theme-mode">System</dd></dl>
+      </div>
+    </section>
+
+    <!-- ─────────────── HOME (MY APPS) ─────────────── -->
+    <section class="surface" id="surface-home" aria-labelledby="home-h">
+      <div class="greet">
+        <div>
+          <h1 id="home-h">Good evening</h1>
+          <p class="lede" id="home-lede">Where do you want to go? Fingerprints only, status computed from the clock.</p>
+        </div>
+        <div class="greet-tools">
+          <label class="search"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-search"/></svg><input id="home-search" type="search" placeholder="Search keys…" aria-label="Search keys"></label>
+          <button class="btn sq" id="btn-layout" type="button" aria-label="Layout" title="Layout and name"><svg class="ic ic-18" aria-hidden="true"><use href="/assets/icons.svg#ic-columns"/></svg></button>
+          <button class="btn sq" type="button" data-goto="create" aria-label="Create token" title="Create token"><svg class="ic ic-18" aria-hidden="true"><use href="/assets/icons.svg#ic-create"/></svg></button>
+        </div>
+      </div>
+
+      <!-- First run: a register with nothing in it used to show two empty sections and no way
+           forward. Every product this sits beside offers the three ways in up front. -->
+      <div class="card" id="home-first" hidden>
+        <div class="card-head"><h2>Nothing to track yet</h2><span class="hint">three ways in</span></div>
+        <div class="rows">
+          <div class="row">
+            <div class="who"><b>Make a token</b><span>The studio creates it on your Cloudflare account, shows the value once, and registers the fingerprint.</span></div>
+            <button class="btn primary card-cta" type="button" data-goto="create">Create</button>
+          </div>
+          <div class="row">
+            <div class="who"><b>Register one you already have</b><span>Site, label, rotate-by date and fingerprint. The value is never stored.</span></div>
+            <button class="btn ghost card-cta" type="button" data-goto="registry">Register</button>
+          </div>
+          <div class="row">
+            <div class="who"><b>Import a list</b><span>A CSV or JSON of keys you already track, previewed before anything is written.</span></div>
+            <button class="btn ghost card-cta" type="button" data-goto="import">Import</button>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="section-title" id="home-pinned-title">Pinned</h2>
+      <div class="pinned" id="home-pinned"></div>
+
+      <h2 class="section-title" id="home-all-title">All keys</h2>
+      <div class="allkeys" id="home-all"></div>
+    </section>
+
+    <!-- ─────────────── CREATE ─────────────── -->
+    <section class="surface" id="surface-create" aria-labelledby="create-h">
+      <div class="card" id="mint-card">
+        <div class="card-head"><h2>Mint a key here</h2><span class="card-note" id="mint-note">made on this server, shown once</span></div>
+        <div class="grid-2">
+          <label class="field"><span class="field-label">Site</span><input id="mint-site" placeholder="app.example.com" autocomplete="off" spellcheck="false"></label>
+          <label class="field"><span class="field-label">Label</span><input id="mint-label" placeholder="Pages deploy token" autocomplete="off"></label>
+          <label class="field"><span class="field-label">Rotate by (days)</span><input id="mint-days" type="number" min="1" max="90" value="30"></label>
+          <label class="field"><span class="field-label">Scope</span><input id="mint-scope" placeholder="Pages:Edit" autocomplete="off"></label>
+        </div>
+        <div class="row"><button class="btn primary" id="mint-go" type="button">Mint the key</button><span class="hint" id="mint-result"></span></div>
+        <div class="secret" id="mint-out" hidden><code id="mint-value">—</code><button class="btn primary" id="mint-copy" type="button">Copy</button></div>
+        <p class="warn" id="mint-warn" hidden>This is the only time the value is shown. The register keeps a fingerprint and a hash, never the key, so a lost key is replaced rather than recovered.</p>
+      </div>
+
+      <div class="surface-head">
+        <p class="eyebrow">Token Studio</p>
+        <h1 id="create-h" class="t-display-m">A token, made once,<br>remembered by fingerprint.</h1>
+        <p class="lede">Say what a job needs. The studio suggests the permissions, creates the token on your Cloudflare account and shows the value once. Ingato keeps the register: label, account, scope, rotate-by date and a tamper-evident log. The value is never stored.</p>
+      </div>
+
+      <ol class="steps" id="steps">
+        <li data-step="1" class="is-on"><span>1</span>Connect</li>
+        <li data-step="2"><span>2</span>Need</li>
+        <li data-step="3"><span>3</span>Review</li>
+        <li data-step="4"><span>4</span>Token</li>
+      </ol>
+
+      <div class="card" id="card-connect">
+        <div class="card-head">
+          <h2>Connect</h2>
+          <span class="hint" id="relay-state">checking relay…</span>
+        </div>
+        <label class="field">
+          <span class="field-label">Bootstrap token</span>
+          <span class="field-row">
+            <input id="bootstrap" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a token with Account API Tokens: Edit">
+            <button class="btn ghost" id="bootstrap-clear" type="button">Clear</button>
+          </span>
+          <span class="field-help">It stays in this tab, in memory, and travels only to your own account through this site's relay. It is not logged and not stored.</span>
+        </label>
+        <div class="row">
+          <button class="btn primary" id="btn-accounts" type="button">Find my accounts</button>
+          <button class="btn ghost" id="btn-demo" type="button">Use sample data</button>
+        </div>
+        <div class="picker" id="accounts" hidden></div>
+      </div>
+
+      <div class="card" id="card-need" hidden>
+        <div class="card-head">
+          <h2>What does it need to do?</h2>
+          <span class="hint">plain words are enough</span>
+        </div>
+        <label class="field">
+          <span class="field-label">Job</span>
+          <textarea id="need" rows="3" placeholder="Deploy a Pages site from CI and read its build logs"></textarea>
+        </label>
+        <div class="chips" id="need-chips">
+          <button class="chip" type="button" data-need="deploy-pages">Deploy a Pages site</button>
+          <button class="chip" type="button" data-need="read-analytics">Read zone analytics</button>
+          <button class="chip" type="button" data-need="r2">Write to an R2 bucket</button>
+          <button class="chip" type="button" data-need="dns">Edit DNS records</button>
+          <button class="chip" type="button" data-need="workers">Deploy a Worker</button>
+          <button class="chip" type="button" data-need="kv">Read and write KV</button>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="btn-suggest" type="button">Suggest permissions</button>
+        </div>
+      </div>
+
+      <div class="card" id="card-review" hidden>
+        <div class="card-head">
+          <h2>Review</h2>
+          <span class="hint" id="review-account"></span>
+        </div>
+        <label class="field">
+          <span class="field-label">Token name</span>
+          <input id="token-name" type="text" spellcheck="false" placeholder="ci-deploy-pages">
+          <span class="field-help">Name it after the job, not the person. The register keeps this label.</span>
+        </label>
+        <div class="table" id="perm-table" role="table" aria-label="Suggested permissions"></div>
+        <div class="grid-2">
+          <label class="field">
+            <span class="field-label">Rotate by</span>
+            <select id="rotate-days">
+              <option value="30">30 days</option>
+              <option value="60">60 days</option>
+              <option value="90" selected>90 days (policy maximum)</option>
+            </select>
+            <span class="field-help">Ingato refuses a rotate-by date beyond 90 days.</span>
+          </label>
+          <label class="field">
+            <span class="field-label">Register as site</span>
+            <input id="reg-site" type="text" spellcheck="false" placeholder="ci-deploy-pages">
+            <span class="field-help">One live key per site. Lowercase, hostname-shaped.</span>
+          </label>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="btn-create" type="button">Create token</button>
+          <button class="btn ghost" id="btn-back-need" type="button">Change the job</button>
+        </div>
+      </div>
+
+      <div class="card" id="card-token" hidden>
+        <div class="card-head">
+          <h2>Token</h2>
+          <span class="hint" id="token-created-at"></span>
+        </div>
+        <div class="secret" id="token-secret" aria-live="polite">
+          <code id="token-value">—</code>
+          <button class="btn primary" id="btn-copy" type="button">Copy</button>
+        </div>
+        <p class="warn">This is the only time the value is shown. Copy it now; after this screen it exists only where you put it.</p>
+        <dl class="facts" id="token-facts"></dl>
+        <div class="register-strip" id="register-strip">
+          <div class="rs-left">
+            <span class="rs-title">Register</span>
+            <span class="rs-note" id="register-note">not registered yet</span>
+          </div>
+          <button class="btn" id="btn-register" type="button">Register in Ingato</button>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="btn-again" type="button">Create another</button>
+          <button class="btn ghost" id="btn-goto-registry" type="button">Open the register</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────────── REGISTRY ─────────────── -->
+    <section class="surface" id="surface-registry" aria-labelledby="reg-h" hidden>
+      <div class="surface-head">
+        <div class="head-main">
+          <p class="eyebrow">Ingato register</p>
+          <h1 id="reg-h" class="t-display-m">What exists, and when it stops.</h1>
+          <p class="lede">Fingerprints only. Status is computed from the clock on every read, so an overdue key cannot be shown as active.</p>
+        </div>
+        <div class="head-facts">
+          <div class="head-fact"><b id="hf-keys">—</b><span>keys</span></div>
+          <div class="head-fact"><b id="hf-soon">—</b><span>due soon</span></div>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-primary btn-sm" data-surface="create"><svg class="ic ic-18" aria-hidden="true"><use href="/assets/icons.svg#ic-create"/></svg>New key</button>
+        </div>
+      </div>
+
+      <div class="reg-split">
+      <div class="reg-list">
+      <div class="stats" id="stats">
+        <div class="stat"><span class="stat-n" id="stat-active">0</span><span class="stat-l">active</span></div>
+        <div class="stat"><span class="stat-n" id="stat-soon">0</span><span class="stat-l">due soon</span></div>
+        <div class="stat"><span class="stat-n" id="stat-overdue">0</span><span class="stat-l">overdue</span></div>
+        <div class="stat"><span class="stat-n" id="stat-chain">—</span><span class="stat-l">log chain</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Keys</h2>
+          <span class="hint" id="registry-source">asking the register</span>
+        </div>
+        <div class="reminders" id="reminders" hidden></div>
+        <div class="filters">
+          <div class="seg" id="filter-seg" role="group" aria-label="Filter keys">
+            <button class="is-on" data-filter="all" type="button">All</button>
+            <button data-filter="soon" type="button">Due soon</button>
+            <button data-filter="overdue" type="button">Overdue</button>
+            <button data-filter="revoked" type="button">Revoked</button>
+          </div>
+          <label class="search"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-search"/></svg><input id="search" type="search" placeholder="Filter by site or label" aria-label="Filter by site or label"></label>
+        </div>
+        <div class="keylist" id="keylist" role="list"></div>
+        <div class="empty" id="keys-empty" hidden>
+          <p class="empty-title">Nothing here yet</p>
+          <p class="empty-body">A key lands here when you create one and register its fingerprint. Only the fingerprint, the site, the rotate-by date and a log entry are kept.</p>
+          <button class="btn primary" id="btn-empty-create" type="button">Create the first token</button>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="btn-export" type="button">Export register (JSON)</button>
+          <button class="btn ghost" id="btn-verify" type="button">Verify chain</button>
+        </div>
+      </div>
+
+      </div>
+      <div class="card" id="detail" hidden>
+        <div class="card-head">
+          <h2 id="detail-title">Key</h2>
+          <button class="btn ghost" id="detail-close" type="button">Close</button>
+        </div>
+        <dl class="facts" id="detail-facts"></dl>
+        <div class="row" id="detail-actions">
+          <button class="btn" id="btn-ping" type="button">Ping</button>
+          <button class="btn" id="btn-rotate" type="button">Rotate</button>
+          <button class="btn danger" id="btn-revoke" type="button">Revoke</button>
+        </div>
+        <p class="note" id="ping-result"></p>
+
+        <div class="panel" id="rotate-panel" hidden>
+          <p class="panel-title">Rotate this key</p>
+          <p class="panel-body">A new fingerprint is registered and the old one keeps working for the overlap, then stops. The register never sees either value.</p>
+          <label class="field">
+            <span class="field-label">Overlap</span>
+            <select id="overlap">
+              <option value="0">None, old key stops at once</option>
+              <option value="24" selected>24 hours</option>
+              <option value="72">72 hours (policy maximum)</option>
+            </select>
+          </label>
+          <div class="row">
+            <button class="btn primary" id="btn-rotate-confirm" type="button">Rotate now</button>
+            <button class="btn ghost" id="btn-rotate-cancel" type="button">Cancel</button>
+          </div>
+        </div>
+
+        <div class="panel danger-panel" id="revoke-panel" hidden>
+          <p class="panel-title">Revoke this key?</p>
+          <p class="panel-body">It stops immediately. The register keeps the fingerprint and the log entry; nothing is deleted.</p>
+          <div class="row">
+            <button class="btn danger" id="btn-revoke-confirm" type="button">Yes, revoke</button>
+            <button class="btn ghost" id="btn-revoke-cancel" type="button">Keep it</button>
+          </div>
+        </div>
+
+        <h3 class="sub">Log</h3>
+        <div class="log" id="detail-log"></div>
+      </div>
+      </div>
+    </section>
+
+    <!-- ─────────────── LEAK SCANNER ─────────────── -->
+    <section class="surface" id="surface-leaks" aria-labelledby="leak-h" hidden>
+      <div class="surface-head">
+        <div class="head-main">
+          <p class="eyebrow">Leak scanner</p>
+          <h1 id="leak-h" class="t-display-m">Where a key shows up.</h1>
+          <p class="lede">Paste text or pick one file. You get the rule, the line and an 8-character fingerprint. The value is never shown, stored or sent: the scan runs in this tab.</p>
+        </div>
+        <div class="head-facts">
+          <div class="head-fact"><b id="leak-open">0</b><span>open</span></div>
+          <div class="head-fact"><b id="leak-decoys">0</b><span>decoy hits</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Scan</h2><span class="hint" id="leak-rules">rules</span></div>
+        <label class="field">
+          <span class="field-label">Text</span>
+          <textarea id="leak-text" rows="6" spellcheck="false" placeholder="Paste a config, a log line, a .env file…"></textarea>
+          <span class="field-help">Up to 2 MB. Line numbers count from the first line of what you paste.</span>
+        </label>
+        <div class="row">
+          <button class="btn primary" id="leak-scan" type="button">Scan text</button>
+          <label class="btn ghost" for="leak-file">Scan a file…</label>
+          <input id="leak-file" type="file" hidden>
+          <button class="btn ghost" id="leak-clear" type="button">Clear</button>
+        </div>
+        <p class="hint" id="leak-note">Nothing leaves this page.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Findings</h2><span class="hint" id="leak-count">0 open</span></div>
+        <div class="filters">
+          <div class="seg" id="leak-seg" role="group" aria-label="Filter findings">
+            <button class="is-on" data-leak-filter="open" type="button">Open</button>
+            <button data-leak-filter="resolved" type="button">Resolved</button>
+            <button data-leak-filter="decoy" type="button">Decoy hits</button>
+            <button data-leak-filter="all" type="button">All</button>
+          </div>
+          <label class="search"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-search"/></svg><input id="leak-search" type="search" placeholder="Filter by rule, fingerprint or place" aria-label="Filter by rule, fingerprint or place"></label>
+        </div>
+        <div class="keylist" id="leak-list" role="list"></div>
+        <div class="empty" id="leak-empty" hidden>
+          <p class="empty-title">Nothing on file</p>
+          <p class="empty-body">A finding appears here when a scan matches one of the rules. It keeps the rule, the line, the place and the fingerprint, and nothing else.</p>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="leak-resolve-all" type="button">Mark all resolved</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>In your repo, on the free tier</h2><span class="hint">GitHub Actions</span></div>
+        <p class="body">The same rule set runs on every push and once a day at 03:17 UTC, over the working tree and the whole git history. A baseline file records what was already there, so an old finding does not fail every run: only a new one does.</p>
+        <dl class="facts">
+          <dt>Workflow</dt><dd class="t-mono">.github/workflows/secret-scan.yml</dd>
+          <dt>Rules</dt><dd class="t-mono">studio/assets/lib/rules.js</dd>
+          <dt>Baseline</dt><dd class="t-mono">.github/secret-scan/baseline.json</dd>
+          <dt>Decoys</dt><dd class="t-mono">.github/secret-scan/decoys.json</dd>
+          <dt>Refresh the baseline</dt><dd class="t-mono">node scripts/secret-scan.mjs --history --update-baseline</dd>
+        </dl>
+        <div class="row">
+          <label class="btn ghost" for="leak-import">Import a run report…</label>
+          <input id="leak-import" type="file" accept="application/json,.json" hidden>
+        </div>
+        <p class="hint">The workflow cannot reach this page, so it writes <span class="t-mono">secret-scan-report.json</span> and uploads it as an artifact. Download it from the run and import it here: findings and decoy hits land in the lists above, with the commit as the place.</p>
+      </div>
+    </section>
+
+    <!-- ─────────────── DECOY KEYS ─────────────── -->
+    <section class="surface" id="surface-decoys" aria-labelledby="decoy-h" hidden>
+      <div class="surface-head">
+        <div class="head-main">
+          <p class="eyebrow">Decoy keys</p>
+          <h1 id="decoy-h" class="t-display-m">A key that only ever proves a leak.</h1>
+          <p class="lede">A fingerprint cannot be judged by use, so a decoy is the only way this register can say a key was used by someone else. The value is never valid anywhere: plant it where a real key would never be, and any appearance of it in a scan is a use you did not make.</p>
+        </div>
+        <div class="head-facts">
+          <div class="head-fact"><b id="decoy-watching">0</b><span>watching</span></div>
+          <div class="head-fact"><b id="decoy-alerts">0</b><span>alerts</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Generate a decoy</h2><span class="hint">shown once</span></div>
+        <div class="grid-2">
+          <label class="field">
+            <span class="field-label">Label</span>
+            <input id="decoy-label" type="text" spellcheck="false" placeholder="billing canary">
+            <span class="field-help">How a hit is named in the alert. Name the place it guards.</span>
+          </label>
+          <label class="field">
+            <span class="field-label">Planted in</span>
+            <input id="decoy-planted" type="text" spellcheck="false" placeholder="acme-site/.env.staging">
+            <span class="field-help">Where you put it. Optional, and worth recording.</span>
+          </label>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="decoy-generate" type="button">Generate decoy</button>
+        </div>
+        <div id="decoy-out" hidden>
+          <div class="secret"><code id="decoy-value">—</code><button class="btn primary" id="decoy-copy" type="button">Copy</button></div>
+          <p class="warn">This is the only time the value is shown. Ingato keeps the fingerprint, never the value, so a lost decoy is replaced rather than recovered.</p>
+          <dl class="facts" id="decoy-facts"></dl>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Watching</h2><span class="hint">fingerprints only</span></div>
+        <div class="keylist" id="decoy-list" role="list"></div>
+        <div class="empty" id="decoy-empty" hidden>
+          <p class="empty-title">No decoy yet</p>
+          <p class="empty-body">Generate one and put it where a real key would never be: a staging env file, an old config, a shared doc. Nothing else in the register can tell you a key was used; a decoy can.</p>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="decoy-export" type="button">Export decoys.json</button>
+        </div>
+        <p class="hint">Commit that file as <span class="t-mono">.github/secret-scan/decoys.json</span>. The workflow reads it, so a decoy hit in your repository is named in the run summary instead of arriving as an anonymous finding.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Alerts</h2><span class="hint">a decoy was used</span></div>
+        <div class="keylist" id="alert-list" role="list"></div>
+        <div class="empty" id="alert-empty" hidden>
+          <p class="empty-title">No use seen</p>
+          <p class="empty-body">A hit appears here the moment a scan finds a watched decoy, with the time, the place and the label. Silence is the normal state; it is not proof the value is safe.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>What a decoy can and cannot do</h2></div>
+        <dl class="facts">
+          <dt>Never valid</dt><dd>The prefix <span class="t-mono">ingato_dcy_</span> is this product's own namespace and the four characters after the dot are a checksum. No provider issues or accepts a value in that shape, so a decoy cannot authenticate anywhere even by accident.</dd>
+          <dt>Where it is seen</dt><dd>The scanner is the sensor: the paste box, the file you pick, and the workflow in your repository. There is no server watching the internet for it.</dd>
+          <dt>What it proves</dt><dd>A decoy in a place you did not put it means the value was copied out of where it was planted. That is the one thing a fingerprint alone can never tell you.</dd>
+          <dt>Its cost</dt><dd>Anyone who reads a decoy can see it is one. That is the price of guaranteeing it is inert, and it is why a decoy guards a place, not an account.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ─────────────── ACTIVITY ─────────────── -->
+    <section class="surface" id="surface-activity" aria-labelledby="act-h" hidden>
+      <div class="surface-head">
+        <div class="head-main">
+          <p class="eyebrow">Activity</p>
+          <h1 id="act-h" class="t-display-m">What you did, in order.</h1>
+          <p class="lede">Every action you took, newest first. The audit log is the same events kept as a hash chain; this is the human view.</p>
+        </div>
+        <div class="head-facts">
+          <div class="head-fact"><b id="act-count">—</b><span>actions</span></div>
+          <div class="head-fact"><b id="act-today">—</b><span>today</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Actions</h2><span class="card-note" id="act-source">asking the register</span></div>
+        <div class="filters">
+          <div class="seg" id="act-seg" role="group" aria-label="Filter activity">
+            <button class="is-on" data-act="all" type="button">All</button>
+            <button data-act="create" type="button">Created</button>
+            <button data-act="rotate" type="button">Rotated</button>
+            <button data-act="revoke" type="button">Revoked</button>
+            <button data-act="ping" type="button">Pings</button>
+          </div>
+        </div>
+        <div class="log" id="act-list"></div>
+      </div>
+    </section>
+
+    <!-- ─────────────── GROUPS (not built) ─────────────── -->
+    <section class="surface" id="surface-groups" aria-labelledby="grp-h" hidden>
+      <div class="surface-head">
+        <div class="head-main">
+          <p class="eyebrow">People</p>
+          <h1 id="grp-h" class="t-display-m">Who may do what.</h1>
+          <p class="lede">The gate decides whether the door opens; it is one shared code and it knows nothing about who came through. Roles live here, one per person: an owner runs the studio, an editor writes to the register, a viewer only reads it.</p>
+        </div>
+      </div>
+      <div id="people-body">
+        <div class="card"><p class="hint" id="people-state">asking the register who is signed in…</p></div>
+      </div>
+    </section>
+
+    <!-- ─────────────── APIS (not built) ─────────────── -->
+    <section class="surface" id="surface-apis" aria-labelledby="api-h" hidden>
+      <div class="surface-head">
+        <div class="head-main">
+          <p class="eyebrow">APIs</p>
+          <h1 id="api-h" class="t-display-m">Not built yet.</h1>
+          <p class="lede">This section will list the endpoints the studio exposes for other tools. There are none to list: the only routes that exist are PageGate's gate and the Cloudflare relay, and neither is a public API.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="empty">
+          <p class="empty-title">No endpoints yet</p>
+          <p class="empty-body">When the register gets a documented endpoint for other tools, it is listed here with its method, its scopes and a sample call. Until then, keys are registered through this interface only.</p>
+          <button class="btn ghost" type="button" data-goto="settings">See what is wired</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────────── LOG ─────────────── -->
+    <section class="surface" id="surface-log" aria-labelledby="log-h" hidden>
+      <div class="surface-head">
+        <div class="head-main">
+          <p class="eyebrow">Ingato log</p>
+          <h1 id="log-h" class="t-display-m">Every change, in order.</h1>
+          <p class="lede">Each entry hashes the one before it. The register is append-only here: nothing is edited or deleted, so a broken chain means the file was touched outside this page.</p>
+        </div>
+        <div class="head-facts">
+          <div class="head-fact"><b id="lf-entries">—</b><span>entries</span></div>
+          <div class="head-fact"><b id="lf-head">—</b><span>head</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Chain</h2><span class="card-note" id="log-source">asking the register</span></div>
+        <div class="log" id="log-list"></div>
+        <div class="row-actions"><button class="btn ghost" id="btn-export-2" type="button">Export register (JSON)</button></div>
+      </div>
+    </section>
+
+    <!-- ─────────────── POLICY ─────────────── -->
+    <section class="surface" id="surface-policy" aria-labelledby="pol-h" hidden>
+      <div class="surface-head">
+        <p class="eyebrow">Policy</p>
+        <h1 id="pol-h" class="t-display-m">The rules are the product.</h1>
+        <p class="lede">Ingato's policy is code, not a setting. Nothing here can be switched off from the interface.</p>
+      </div>
+      <div class="card">
+        <div class="grid-2">
+          <div class="policy"><span class="p-n">90 days</span><span class="p-l">Maximum key age. A rotate-by date further out is refused.</span></div>
+          <div class="policy"><span class="p-n">One live key</span><span class="p-l">Per site. A second one is refused, even under concurrent writers. Rotate instead.</span></div>
+          <div class="policy"><span class="p-n">0–72 h</span><span class="p-l">Overlap on rotate and revoke, then the old key stops.</span></div>
+          <div class="policy"><span class="p-n">5 / min</span><span class="p-l">Pings per key, then 429. Noise is capped in the log.</span></div>
+        </div>
+      </div>
+      <div class="card" id="policy-facts-card" hidden>
+        <div class="card-head"><h2>As the register states it</h2><span class="hint">read from GET /api/registry/policy</span></div>
+        <div id="policy-facts" class="facts"></div>
+      </div>
+      <div class="card">
+        <h2>What is never stored</h2>
+        <p class="body">The register holds an 8-character fingerprint of each key and nothing else. Fields named key, value, secret, token or password are refused at the door. A stolen register gives an attacker nothing to use.</p>
+        <h3 class="sub">Log</h3>
+        <p class="body">Every entry hashes the one before it. Editing or deleting a row breaks the chain, and Verify chain re-hashes the whole log. Anchoring the newest hash outside the database is available on the self-hosted build.</p>
+        <h3 class="sub">Health, honestly</h3>
+        <p class="body">A fingerprint can be judged by date, not by use: the register never holds the value, so it cannot ask Cloudflare whether a token still works. The one real check happens at creation, before the value is dropped. After that, status comes from the rotate-by date.</p>
+      </div>
+    </section>
+
+    <!-- ─────────────── SETTINGS ─────────────── -->
+    <section class="surface" id="surface-settings" aria-labelledby="set-h" hidden>
+      <div class="surface-head">
+        <div class="head-main">
+        <p class="eyebrow">Settings</p>
+        <h1 id="set-h" class="t-display-m">The rules,<br>and nothing else.</h1>
+        </div>
+      </div>
+
+      <div class="card" id="card-policy">
+        <div class="card-head"><h2>Keys</h2><span class="hint" id="policy-state">checking</span></div>
+        <!-- The maximum key age is the policy's own number, read from the register. It is a value, not a
+             control: the policy is code, and a box here would invite a click that cannot do anything. -->
+        <dl class="facts">
+          <dt>Maximum key age</dt><dd id="policy-max">—</dd>
+        </dl>
+        <div class="ctl">
+          <label for="set-alert">Warning goes to</label>
+          <input id="set-alert" type="text" placeholder="set on the Alerts page" disabled aria-disabled="true" aria-describedby="alert-note">
+          <button class="btn ghost" type="button" data-goto="alerts">Alerts</button>
+        </div>
+        <p class="field-help" id="alert-note">Warnings are set on the Alerts page: a webhook, an email address or a chat webhook.</p>
+        <details class="more"><summary>Details</summary>
+          <p>Nothing is stored here and no warning is sent until the alerts workstream lands. When it does, this is where the address goes and this field becomes a control.</p>
+        </details>
+      </div>
+
+      <div class="card" id="card-apps">
+        <div class="card-head"><h2>Apps tracked</h2><span class="hint" id="apps-state">checking</span></div>
+        <div id="settings-apps"></div>
+        <div class="row">
+          <button class="btn primary" id="settings-add-app" type="button">Add an app</button>
+        </div>
+      </div>
+
+      <div class="card" id="card-diagnostics">
+        <div class="card-head"><h2>Diagnostics</h2><span class="hint" id="diag-state">checking</span></div>
+        <!-- Each row is a question the server answered itself, with the time it took and what to do when
+             it failed. The page never guesses: an unanswered check reads as unanswered. -->
+        <div id="diag-list" class="facts-list"></div>
+        <div class="row">
+          <button class="btn ghost" id="diag-run" type="button">Run the checks again</button>
+        </div>
+      </div>
+
+      <div class="card" id="card-roles">
+        <div class="card-head"><h2>Who may rotate</h2><span class="hint">the gate decides today</span></div>
+        <dl class="facts">
+          <dt>Owner</dt><dd id="role-owner">you, through PageGate</dd>
+          <dt>Editor</dt><dd id="role-editor">roles are not built yet</dd>
+          <dt>Viewer</dt><dd id="role-viewer">roles are not built yet</dd>
+          <dt>Rotation token</dt><dd id="role-rotation">roles are not built yet</dd>        </dl>
+        <details class="more"><summary>Details</summary>
+          <p>Today the gate is the only thing deciding who may create, rotate and revoke, and a key carries no role of its own. When roles land: an editor may create and register, a viewer may read the register and the log, and a rotation token may rotate one site and nothing else. The control appears here then and writes to the register.</p>
+        </details>
+      </div>
+
+      <!-- Layout and name: the look of the launcher, edited where it is seen. This block is moved
+           into the Layout dialog when it opens and is hidden on the page itself. -->
+      <div id="layout-tools" hidden>
+        <div class="card" id="card-name">
+          <div class="card-head"><h2>Name</h2><span class="hint" id="studio-state">checking</span></div>
+          <div class="ctl">
+            <label for="set-name">Product name</label>
+            <input id="set-name" type="text" maxlength="40" autocomplete="off">
+            <button class="btn primary" id="save-name" type="button">Save</button>
+          </div>
+          <p class="field-help" id="layout-note">Shows in the page title and the brand.</p>
+        </div>
+
+        <div class="card" id="card-layout">
+          <div class="card-head"><h2>Layout</h2><span class="hint">saved to the register</span></div>
+          <div class="ctl"><label for="set-tile-size">Tile size</label><input id="set-tile-size" type="number" min="28" max="96" step="1" data-ui="tile.size"><span class="unit">px</span></div>
+          <div class="ctl"><label for="set-tile-radius">Tile radius</label><input id="set-tile-radius" type="number" min="0" max="32" step="1" data-ui="tile.radius"><span class="unit">px</span></div>
+          <div class="ctl"><label for="set-tile-gap">Tile gap</label><input id="set-tile-gap" type="number" min="0" max="40" step="1" data-ui="tile.gap"><span class="unit">px</span></div>
+          <div class="ctl"><label for="set-icon-size">Icon size</label><input id="set-icon-size" type="number" min="12" max="48" step="1" data-ui="icon.size"><span class="unit">px</span></div>
+          <div class="ctl"><label for="set-icon-place">Icon placement</label>
+            <select id="set-icon-place"><option value="start">Before the name</option><option value="end">After the name</option><option value="top">Above the name</option></select><span class="unit"></span></div>
+          <div class="ctl"><label for="set-list-columns">List columns</label><input id="set-list-columns" type="number" min="1" max="8" step="1" data-ui="list.columns"><span class="unit"></span></div>
+          <div class="row">
+            <button class="btn primary" id="save-layout" type="button">Save layout</button>
+            <button class="btn ghost" id="reset-layout" type="button">Reset</button>
+          </div>
+        </div>
+
+        <div class="card" id="card-nav">
+          <div class="card-head"><h2>Nav order</h2><span class="hint">top to bottom</span></div>
+          <ol class="navlist" id="set-nav-order"></ol>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ─────────────── ALERTS ─────────────── -->
+    <section class="surface" id="surface-alerts" aria-labelledby="alerts-h" hidden>
+      <div class="surface-head">
+        <div class="head-main">
+          <p class="eyebrow">Alerts</p>
+          <h1 id="alerts-h" class="t-display-m">A warning that<br>leaves the page.</h1>
+          <p class="lede">The register only warns when you open it, so a key can go overdue unread. A channel here sends one message when a key is due or overdue. Every channel is off until it has a destination, and nothing is sent anywhere until you switch one on.</p>
+        </div>
+        <div class="head-facts"><span class="chip chip-quiet" id="alerts-state">all channels off</span></div>
+      </div>
+
+      <div class="banner" id="alerts-banner" hidden>
+        <span class="banner-dot" aria-hidden="true"></span>
+        <span class="banner-text" id="alerts-banner-text"></span>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Channels</h2><span class="hint" id="alerts-store">checking…</span></div>
+        <div class="alert-channel" data-channel="webhook">
+          <label class="field">
+            <span class="field-row"><span class="field-label">Webhook</span>
+              <input type="checkbox" class="tgl" id="ch-webhook" aria-label="Webhook on">
+            </span>
+            <input class="input" id="url-webhook" type="url" spellcheck="false" placeholder="https://hooks.example.com/ingato" aria-label="Webhook URL">
+            <span class="field-help">A POST with the key's label, its 8-character fingerprint, the rotate-by date and a plain sentence. Nothing else.</span>
+          </label>
+        </div>
+        <div class="alert-channel" data-channel="email">
+          <label class="field">
+            <span class="field-row"><span class="field-label">Email</span>
+              <input type="checkbox" class="tgl" id="ch-email" aria-label="Email on">
+            </span>
+            <input class="input" id="addr-email" type="email" spellcheck="false" placeholder="you@example.com" aria-label="Email address">
+            <span class="field-help">Sent through a provider's free tier (Resend or Brevo). The provider key is an environment secret on the deployment, never in this page or the database.</span>
+          </label>
+        </div>
+        <div class="alert-channel" data-channel="chat">
+          <label class="field">
+            <span class="field-row"><span class="field-label">Chat webhook</span>
+              <input type="checkbox" class="tgl" id="ch-chat" aria-label="Chat webhook on">
+            </span>
+            <input class="input" id="url-chat" type="url" spellcheck="false" placeholder="https://hooks.slack.com/services/…" aria-label="Chat webhook URL">
+            <span class="field-help">The incoming-webhook URL from Slack, Discord, Google Chat or Teams.</span>
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">Most alerts a day</span>
+          <input class="input" id="alert-cap" type="number" min="1" max="200" step="1" value="20" aria-label="Most alerts a day">
+          <span class="field-help">All channels together. A key that stays broken is reminded once, then waits out the gap, so a broken key cannot flood you.</span>
+        </label>
+        <div class="row">
+          <button class="btn primary" id="btn-save-alerts" type="button">Save channels</button>
+          <button class="btn ghost" id="btn-reload-alerts" type="button">Reload</button>
+        </div>
+        <p class="field-help" id="alerts-errors" hidden></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Send a test</h2><span class="hint">leaves the page</span></div>
+        <p class="body">A test is a real message to the destinations above. It is never sent on its own, and it needs your word each time.</p>
+        <label class="field">
+          <span class="field-label">Type <span class="mono">send test now</span> to confirm</span>
+          <input class="input" id="test-confirm" type="text" spellcheck="false" autocomplete="off" placeholder="send test now">
+        </label>
+        <div class="row"><button class="btn ghost" id="btn-test-alerts" type="button" disabled>Send one test</button></div>
+        <p class="field-help" id="test-result" hidden></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Deliveries</h2><span class="hint" id="alerts-log-state"></span></div>
+        <div class="table" id="alerts-log" role="table" aria-label="Deliveries"></div>
+      </div>
+    </section>
+
+    <!-- ─────────────── IMPORT ─────────────── -->
+    <section class="surface" id="surface-import" aria-labelledby="import-h" hidden>
+      <div class="surface-head">
+        <div class="head-main">
+          <p class="eyebrow">Import</p>
+          <h1 id="import-h" class="t-display-m">Fill the register<br>in one step.</h1>
+          <p class="lede">A CSV or a JSON file goes in, a preview comes out, and nothing is written until you have read it. Duplicates are found by fingerprint, and a file carrying a key value is refused whole.</p>
+        </div>
+        <div class="head-facts"><span class="chip chip-quiet" id="import-state">nothing loaded</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>File</h2><span class="hint">CSV or JSON</span></div>
+        <div class="row">
+          <label class="btn ghost" for="import-file">Choose a file</label>
+          <input id="import-file" type="file" accept=".csv,.json,text/csv,application/json" hidden>
+          <button class="btn ghost" id="btn-import-template" type="button">Load a template</button>
+          <span class="hint" id="import-file-name">no file chosen</span>
+        </div>
+        <label class="field">
+          <span class="field-label">Or paste it</span>
+          <textarea id="import-text" rows="7" spellcheck="false" placeholder="site,label,rotate_by,fingerprint&#10;app.example.com,Pages deploy token,2027-01-31,3f9a1c2d"></textarea>
+        </label>
+        <div class="row">
+          <div class="seg" id="import-format" role="group" aria-label="Format">
+            <button class="is-on" data-format="auto" type="button">Auto</button>
+            <button data-format="csv" type="button">CSV</button>
+            <button data-format="json" type="button">JSON</button>
+          </div>
+          <button class="btn primary" id="btn-import-preview" type="button">Preview</button>
+        </div>
+      </div>
+
+      <div class="card" id="import-preview-card" hidden>
+        <div class="card-head"><h2>Preview</h2><span class="hint" id="import-summary"></span></div>
+        <p class="body" id="import-verdict"></p>
+        <div class="table" id="import-create" role="table" aria-label="Will be created"></div>
+        <div class="table" id="import-dupes" role="table" aria-label="Already there"></div>
+        <div class="table" id="import-errors" role="table" aria-label="Needs fixing"></div>
+        <div class="row"><button class="btn primary" id="btn-import-commit" type="button" disabled>Create</button></div>
+        <p class="field-help" id="import-commit-result" hidden></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Cloudflare account scan</h2><span class="hint">read-only</span></div>
+        <p class="body">Lists the account's API tokens and their expiry so an empty register fills in one step. It reads the token list once and keeps a name, an expiry and an 8-character fingerprint. It cannot create, rotate or revoke anything.</p>
+        <label class="field">
+          <span class="field-label">Account id</span>
+          <input class="input" id="scan-account" type="text" spellcheck="false" placeholder="031a915f0c89229cace77490743ba4d4">
+        </label>
+        <label class="field">
+          <span class="field-label">Token with API Tokens: Read</span>
+          <span class="field-row">
+            <input class="input" id="scan-token" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a read-only token">
+            <button class="btn ghost" id="scan-token-clear" type="button">Clear</button>
+          </span>
+          <span class="field-help">Used for one request and dropped. Not stored, not logged, not echoed back.</span>
+        </label>
+        <div class="row"><button class="btn primary" id="btn-scan" type="button">Scan the account</button></div>
+        <p class="field-help" id="scan-result" hidden></p>
+        <div class="table" id="scan-table" role="table" aria-label="Tokens"></div>
+        <div class="row"><button class="btn ghost" id="btn-scan-add" type="button" hidden>Add the missing ones</button></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>What import never does</h2><span class="hint">the rules</span></div>
+        <dl class="facts">
+          <dt>No value</dt><dd>A file with a column named value, secret, token, key or password is refused whole, with the column named.</dd>
+          <dt>No duplicate</dt><dd>A fingerprint already in the register is skipped, and so is a repeat inside the same file.</dd>
+          <dt>No silent write</dt><dd>Preview first. The write repeats the check on the server and writes only what the preview listed.</dd>
+          <dt>90 days</dt><dd>A rotate-by date past the policy limit is an error with the latest allowed date, not a quiet clamp.</dd>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <div class="drawer-scrim" id="drawer-scrim" hidden></div>
+  <nav class="drawer" id="drawer" aria-label="Sections" aria-hidden="true" hidden>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1">
+      <div class="drawer-top">
+        <a class="brand" href="#home" data-surface="home">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="15" height="15" aria-hidden="true"><circle cx="16" cy="16" r="5.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M16 3.5v7M16 21.5v7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+          <span class="brand-name">Ingato<span>+</span></span>
+        </a>
+        <button class="icon-btn" id="drawer-close" type="button" aria-label="Close sections"><svg class="ic ic-18" aria-hidden="true"><use href="/assets/icons.svg#ic-close"/></svg></button>
+      </div>
+      <h2 class="sr-only" id="drawer-title">Sections</h2>
+      <button class="drawer-search" type="button" data-goto="registry"><svg class="ic ic-18" aria-hidden="true"><use href="/assets/icons.svg#ic-search"/></svg><span>Search keys</span></button>
+      <div class="drawer-nav">
+        <h3 class="nav-group">Account</h3>
+        <button class="drawer-item" data-surface="home"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-home"/></svg><span>Home</span></button>
+        <button class="drawer-item" data-surface="account"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-user"/></svg><span>My account</span></button>
+        <button class="drawer-item" data-surface="activity"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-activity"/></svg><span>Activity</span></button>
+        <h3 class="nav-group">Administration</h3>
+        <button class="drawer-item" data-surface="registry"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-key"/></svg><span>Keys</span><b class="n" id="drawer-count">0</b></button>
+        <button class="drawer-item" data-surface="decoys"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-lock"/></svg><span>Decoy keys</span><b class="n" id="drawer-decoys">0</b></button>
+        <button class="drawer-item" data-surface="alerts"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-warn"/></svg><span>Alerts</span></button>
+        <button class="drawer-item" data-surface="leaks"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-search"/></svg><span>Leak scanner</span><b class="n" id="drawer-leaks">0</b></button>
+        <button class="drawer-item" data-surface="import"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-arrow-right"/></svg><span>Import</span></button>
+        <button class="drawer-item" data-surface="log"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-log"/></svg><span>Audit log</span></button>
+        <button class="drawer-item" data-surface="policy"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-policy"/></svg><span>Policy</span></button>
+        <button class="drawer-item" data-surface="groups"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-columns"/></svg><span>People</span></button>
+        <button class="drawer-item" data-surface="apis"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-tag"/></svg><span>APIs</span></button>
+        <button class="drawer-item" data-surface="settings"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-settings"/></svg><span>Configuration</span></button>
+      </div>
+      <div class="drawer-foot">
+        <button class="icon-btn theme-btn" type="button" data-theme-cycle aria-label="Theme" title="Theme"><svg class="ic ic-18" aria-hidden="true"><use href="/assets/icons.svg#ic-sun"/></svg></button>
+        <button class="account-chip" type="button" data-surface="account">
+          <span class="avatar" aria-hidden="true">L</span>
+          <span class="who"><b>Lakshan</b><span>owner</span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="/assets/app.js"></script>
+<script src="/assets/apps.js"></script>
+<script src="/assets/people.js"></script>
+<!-- one dialog for every edit and confirm; apps.js fills the parts -->
+<div class="dialog-scrim" id="dlg-scrim" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+    <h2 id="dlg-title"></h2>
+    <p class="dialog-body" id="dlg-body"></p>
+    <div id="dlg-content"></div>
+    <div class="dialog-actions" id="dlg-actions"></div>
+  </div>
+</div>
+<script src="/assets/settings.js"></script>
+<script type="module" src="/assets/alerts-ui.js"></script>
+<script type="module" src="/assets/import-ui.js"></script></body>
+<script type="module" src="/assets/leaks.js"></script>
+</body></html>

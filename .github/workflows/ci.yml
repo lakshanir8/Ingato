@@ -49,7 +49,16 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 20
     env:
       PGK_TEST_PG: postgres://pgk:secretpw@127.0.0.1:5432/pgkeys
-      PGK_TEST_MYSQL: mysql://pgk:secretpw@127.0.0.1:3306/pgkeys
+      # allowPublicKeyRetrieval is set HERE and only here, on a throwaway service container.
+      # mysql2 3.26.0 and later refuse caching_sha2_password full auth over an insecure connection unless
+      # the server public key may be requested (PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED otherwise). That guard
+      # is the fix for a real advisory: a rogue server or a machine in the middle can substitute its own
+      # key and recover the password. The risk it accepts needs a network path to sit on. Here the MySQL
+      # service is a container on loopback inside the same job, there is no path between them, and the
+      # database is thrown away at the end of the run, so the flag is honest in this file and wrong as a
+      # default anywhere else. It is deliberately not in adapters/mysql.mjs: a deployment that inherits
+      # it would be handing the same plaintext-key risk to its own database.
+      PGK_TEST_MYSQL: mysql://pgk:secretpw@127.0.0.1:3306/pgkeys?allowPublicKeyRetrieval=true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -1,0 +1,117 @@
+{
+ "version": 1,
+ "tool": "ingato-scan",
+ "generated": "2026-12-26T08:01:00.000Z",
+ "note": "Findings that were already in this repository when the scan was adopted. The scan fails only on a finding whose rule, fingerprint and file are not listed here. Fingerprints only: no value is stored, and none can be recovered from one.",
+ "findings": [
+  {
+   "rule": "bearer-token",
+   "fp": "fbe65262",
+   "file": "rotation-runner/test/cloudflare.test.mjs"
+  },
+  {
+   "rule": "private-key-block",
+   "fp": "3021d90e",
+   "file": "rotation-runner/test/config-log.test.mjs"
+  },
+  {
+   "rule": "assigned-secret",
+   "fp": "97159d87",
+   "file": "rotation-runner/test/github.test.mjs"
+  },
+  {
+   "rule": "bearer-token",
+   "fp": "97159d87",
+   "file": "rotation-runner/test/github.test.mjs"
+  },
+  {
+   "rule": "assigned-secret",
+   "fp": "2fdc7f55",
+   "file": "rotation-runner/test/ingato.test.mjs"
+  },
+  {
+   "rule": "bearer-token",
+   "fp": "2fdc7f55",
+   "file": "rotation-runner/test/ingato.test.mjs"
+  },
+  {
+   "rule": "assigned-secret",
+   "fp": "7edbc4e9",
+   "file": "test/studio.test.mjs"
+  },
+  {
+   "rule": "assigned-secret",
+   "fp": "7edbc4e9",
+   "file": "test/studio.test.mjs",
+   "commit": "25bcfde1b51ac0e7d053e5b3f5d59e90e878080f"
+  },
+  {
+   "rule": "bearer-token",
+   "fp": "fbe65262",
+   "file": "rotation-runner/test/cloudflare.test.mjs",
+   "commit": "b73753838f25190797c3e5b5a2d6e1d8606e9084"
+  },
+  {
+   "rule": "private-key-block",
+   "fp": "3021d90e",
+   "file": "rotation-runner/test/config-log.test.mjs",
+   "commit": "b73753838f25190797c3e5b5a2d6e1d8606e9084"
+  },
+  {
+   "rule": "assigned-secret",
+   "fp": "97159d87",
+   "file": "rotation-runner/test/github.test.mjs",
+   "commit": "b73753838f25190797c3e5b5a2d6e1d8606e9084"
+  },
+  {
+   "rule": "bearer-token",
+   "fp": "97159d87",
+   "file": "rotation-runner/test/github.test.mjs",
+   "commit": "b73753838f25190797c3e5b5a2d6e1d8606e9084"
+  },
+  {
+   "rule": "assigned-secret",
+   "fp": "2fdc7f55",
+   "file": "rotation-runner/test/ingato.test.mjs",
+   "commit": "b73753838f25190797c3e5b5a2d6e1d8606e9084"
+  },
+  {
+   "rule": "bearer-token",
+   "fp": "2fdc7f55",
+   "file": "rotation-runner/test/ingato.test.mjs",
+   "commit": "b73753838f25190797c3e5b5a2d6e1d8606e9084"
+  },
+  {
+   "rule": "private-key-block",
+   "fp": "8bcac790",
+   "file": "test/features.test.mjs",
+   "commit": "06f88627a5e13d8c65857f7f38c898df2c3376cc"
+  },
+  {
+   "rule": "bearer-token",
+   "fp": "59b650c4",
+   "file": "test/roles.test.mjs",
+   "commit": "a75a96c5ca2f9860150150162cf2ddf8cd27b78e"
+  },
+  {
+   "rule": "assigned-secret",
+   "fp": "74e1599b",
+   "file": "test/studio-runner-token.test.mjs",
+   "note": "A test token built for the runner's own unit test, in commit 4b5beb9. Not a credential: it is never used against any service, and the test now builds it from parts so no secret-shaped literal is written again."
+  },
+  {
+   "rule": "assigned-secret",
+   "fp": "e24c3cf2",
+   "file": "test/_auth.mjs",
+   "commit": "68cb930554527eb2d1fc1a78bc969ae199d4ce6b",
+   "note": "The owner fixture for the HTTP tests, written as a literal in that commit. Not a credential: it only ever signs in to an in-memory SQLite database inside the test process, and the live host had no users at all when this was checked. The file now builds the password at run time, so the literal exists only in that one commit."
+  },
+  {
+   "rule": "assigned-secret",
+   "fp": "d6aeb2d1",
+   "file": "test/roles-forge.test.mjs",
+   "commit": "68cb930554527eb2d1fc1a78bc969ae199d4ce6b",
+   "note": "A second test account's password in the same commit, same story: in-memory database, never a live service. Now generated at run time."
+  }
+ ]
+}
