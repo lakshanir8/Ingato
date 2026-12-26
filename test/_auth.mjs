@@ -5,9 +5,13 @@ import './_no-network.mjs';
    This creates the first owner through the studio's own session route — the same door a person uses —
    and hands back the cookie header to send with each request. No test gets a bypass: if the sign-in
    stops working, every write test fails, which is the point. */
+import { randomUUID } from 'node:crypto';
 import { onRequest as studio } from '../studio/functions/api/studio/[[path]].js';
 
-export const OWNER = { name: 'owner', password: 'a-long-test-password' };
+/* The password is made at run time, not written here: a literal next to the word password is
+   indistinguishable from a real one to a scanner, and a scanner that learns to ignore this shape is a
+   scanner that will ignore a real one later. */
+export const OWNER = { name: 'owner', password: 'test-' + randomUUID() };
 
 export async function signIn(env, { name, password } = OWNER, base = 'https://studio.example') {
   const req = new Request(base + '/api/studio/session', {

@@ -12,6 +12,7 @@ import { sqliteAdapter } from '../adapters/sqlite.mjs';
 import * as S from '../studio/functions/_lib/store.js';
 import { onRequest as registry } from '../studio/functions/api/registry/[[path]].js';
 import { onRequest as studio } from '../studio/functions/api/studio/[[path]].js';
+import { randomUUID } from 'node:crypto';
 import { signIn, addUser, OWNER } from './_auth.mjs';
 
 const BASE = 'https://studio.example';
@@ -51,15 +52,15 @@ describe('roles belong to a person', () => {
     const first = await stu('session', { method: 'POST', body: OWNER });
     assert.equal(first.status, 201);
     assert.equal(first.json.user.role, 'owner');
-    const again = await stu('session', { method: 'POST', body: { name: 'second', password: 'another-long-password' } });
+    const again = await stu('session', { method: 'POST', body: { name: 'second', password: 'test-' + randomUUID() } });
     assert.equal(again.status, 401, 'the second person cannot make themselves an owner by signing in');
   });
 
   test('a write needs a signed-in person, and the role decides which writes', async () => {
     const owner = await signIn(env, undefined, BASE);
     assert.equal((await reg('register', { method: 'POST', body: { site: 'a.example', fp: 'aaaa1111', rotate_by: T0 + 10 * DAY } })).status, 401, 'no session, no write');
-    const editor = await addUser(env, owner, { name: 'ed', password: 'a-long-editor-pass', role: 'editor' });
-    const viewer = await addUser(env, owner, { name: 'vi', password: 'a-long-viewer-pass', role: 'viewer' });
+    const editor = await addUser(env, owner, { name: 'ed', password: 'test-' + randomUUID(), role: 'editor' });
+    const viewer = await addUser(env, owner, { name: 'vi', password: 'test-' + randomUUID(), role: 'viewer' });
     assert.equal((await reg('register', { method: 'POST', cookie: editor, body: { site: 'b.example', fp: 'bbbb2222', rotate_by: T0 + 10 * DAY } })).status, 200, 'an editor writes');
     const refused = await reg('register', { method: 'POST', cookie: viewer, body: { site: 'c.example', fp: 'cccc3333', rotate_by: T0 + 10 * DAY } });
     assert.equal(refused.status, 403);
@@ -69,8 +70,8 @@ describe('roles belong to a person', () => {
 
   test('a role change takes effect for that person and nobody else', async () => {
     const owner = await signIn(env, undefined, BASE);
-    const editor = await addUser(env, owner, { name: 'ed', password: 'a-long-editor-pass', role: 'editor' });
-    const other = await addUser(env, owner, { name: 'ed2', password: 'a-long-editor-pass2', role: 'editor' });
+    const editor = await addUser(env, owner, { name: 'ed', password: 'test-' + randomUUID(), role: 'editor' });
+    const other = await addUser(env, owner, { name: 'ed2', password: 'test-' + randomUUID(), role: 'editor' });
     const list = await stu('users', { cookie: owner });
     const ed = list.json.users.find(u => u.name === 'ed');
     const changed = await stu('users', { method: 'POST', cookie: owner, body: { action: 'role', id: ed.id, role: 'viewer' } });
@@ -83,7 +84,7 @@ describe('roles belong to a person', () => {
 
   test('the last owner cannot be demoted, and a viewer cannot manage people', async () => {
     const owner = await signIn(env, undefined, BASE);
-    const viewer = await addUser(env, owner, { name: 'vi', password: 'a-long-viewer-pass', role: 'viewer' });
+    const viewer = await addUser(env, owner, { name: 'vi', password: 'test-' + randomUUID(), role: 'viewer' });
     const me = (await stu('users', { cookie: owner })).json.users.find(u => u.name === 'owner');
     const refused = await stu('users', { method: 'POST', cookie: owner, body: { action: 'role', id: me.id, role: 'viewer' } });
     assert.equal(refused.status, 409);
@@ -135,7 +136,7 @@ describe('the forge mints for real', () => {
 
   test('a viewer cannot mint, and a minted key still obeys the one-live-key rule', async () => {
     const owner = await signIn(env, undefined, BASE);
-    const viewer = await addUser(env, owner, { name: 'vi', password: 'a-long-viewer-pass', role: 'viewer' });
+    const viewer = await addUser(env, owner, { name: 'vi', password: 'test-' + randomUUID(), role: 'viewer' });
     assert.equal((await mint(viewer, 'forge-d.example')).status, 403);
     assert.equal((await mint(owner, 'forge-e.example')).status, 201);
     const second = await mint(owner, 'forge-e.example');
