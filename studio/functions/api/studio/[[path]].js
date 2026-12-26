@@ -91,12 +91,14 @@ export async function onRequest({ request, env, params }) {
 
   if (path === 'session' || path === 'users' || path === 'forge' || path === 'verify') {
     if (!db) return J({ ok: false, error: 'no database bound' }, 503);
-    await U.initUsers(db);
     const now = Date.now();
     const body = async () => {
       try { return await request.json(); } catch { return null; }
     };
     try {
+      /* Inside the try on purpose: with the account's daily write limit spent, creating the tables
+         fails, and that failure has to leave here as a sentence with a status, not as a bare 1101. */
+      await U.initUsers(db);
       if (path === 'session') {
         if (request.method === 'GET') {
           const user = await U.userFromRequest(db, request, now);

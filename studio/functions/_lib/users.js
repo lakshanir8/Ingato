@@ -34,11 +34,27 @@ export class AuthErr extends Error {
 }
 
 export async function initUsers(db) {
-  await db.batch([
+  /* Read first, write only if the tables are missing. CREATE TABLE IF NOT EXISTS still costs a write
+     attempt, and a register whose daily write limit is spent must still be able to answer who is
+     signed in and what a role may do — those are reads. */
+  try {
+    const row = await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('pgk_users','pgk_sessions')").all();
+    const have = new Set((row.results || []).map((r) => r.name));
+    if (have.has('pgk_users') && have.has('pgk_sessions')) return;
+  } catch { /* a store without sqlite_master (a fake in a test) falls through to the DDL */ }
+  try {
+    await db.batch([
     db.prepare('CREATE TABLE IF NOT EXISTS pgk_users (id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, role TEXT NOT NULL, pw TEXT NOT NULL, created_at INTEGER NOT NULL, disabled INTEGER NOT NULL DEFAULT 0)'),
     db.prepare('CREATE TABLE IF NOT EXISTS pgk_sessions (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL)'),
-    db.prepare('CREATE INDEX IF NOT EXISTS pgk_sessions_user ON pgk_sessions (user_id)'),
-  ]);
+      db.prepare('CREATE INDEX IF NOT EXISTS pgk_sessions_user ON pgk_sessions (user_id)'),
+    ]);
+  } catch (e) {
+    /* D1's daily write limit is a fact about the account, not a bug in this route. Say which it is,
+       so the interface can say it too instead of showing a bare 500. */
+    const m = String((e && e.message) || e);
+    if (/row write limit|exceeded D1/i.test(m)) throw new AuthErr(503, 'the register has spent its daily write limit: people and keys can be read until it resets at 00:00 UTC');
+    throw e;
+  }
 }
 
 async function hashPassword(password) {
