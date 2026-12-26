@@ -44,7 +44,7 @@
       <button class="nav-item" data-surface="import"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-arrow-right"/></svg><span>Import</span></button>
       <button class="nav-item" data-surface="log"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-log"/></svg><span>Audit log</span></button>
       <button class="nav-item" data-surface="policy"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-policy"/></svg><span>Policy</span></button>
-      <button class="nav-item" data-surface="groups"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-columns"/></svg><span>Groups</span></button>
+      <button class="nav-item" data-surface="groups"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-columns"/></svg><span>People</span></button>
       <button class="nav-item" data-surface="apis"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-tag"/></svg><span>APIs</span></button>
       <button class="nav-item" data-surface="settings"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-settings"/></svg><span>Configuration</span></button>
     </nav>
@@ -145,6 +145,19 @@
 
     <!-- ─────────────── CREATE ─────────────── -->
     <section class="surface" id="surface-create" aria-labelledby="create-h">
+      <div class="card" id="mint-card">
+        <div class="card-head"><h2>Mint a key here</h2><span class="card-note" id="mint-note">made on this server, shown once</span></div>
+        <div class="grid-2">
+          <label class="field"><span class="field-label">Site</span><input id="mint-site" placeholder="app.example.com" autocomplete="off" spellcheck="false"></label>
+          <label class="field"><span class="field-label">Label</span><input id="mint-label" placeholder="Pages deploy token" autocomplete="off"></label>
+          <label class="field"><span class="field-label">Rotate by (days)</span><input id="mint-days" type="number" min="1" max="90" value="30"></label>
+          <label class="field"><span class="field-label">Scope</span><input id="mint-scope" placeholder="Pages:Edit" autocomplete="off"></label>
+        </div>
+        <div class="row"><button class="btn primary" id="mint-go" type="button">Mint the key</button><span class="hint" id="mint-result"></span></div>
+        <div class="secret" id="mint-out" hidden><code id="mint-value">—</code><button class="btn primary" id="mint-copy" type="button">Copy</button></div>
+        <p class="warn" id="mint-warn" hidden>This is the only time the value is shown. The register keeps a fingerprint and a hash, never the key, so a lost key is replaced rather than recovered.</p>
+      </div>
+
       <div class="surface-head">
         <p class="eyebrow">Token Studio</p>
         <h1 id="create-h" class="t-display-m">A token, made once,<br>remembered by fingerprint.</h1>
@@ -529,17 +542,13 @@
     <section class="surface" id="surface-groups" aria-labelledby="grp-h" hidden>
       <div class="surface-head">
         <div class="head-main">
-          <p class="eyebrow">Groups</p>
-          <h1 id="grp-h" class="t-display-m">Not built yet.</h1>
-          <p class="lede">A group is a set of people who share keys to the same sites. Nothing in this build needs one: every key belongs to one site and one operator.</p>
+          <p class="eyebrow">People</p>
+          <h1 id="grp-h" class="t-display-m">Who may do what.</h1>
+          <p class="lede">The gate decides whether the door opens; it is one shared code and it knows nothing about who came through. Roles live here, one per person: an owner runs the studio, an editor writes to the register, a viewer only reads it.</p>
         </div>
       </div>
-      <div class="card">
-        <div class="empty">
-          <p class="empty-title">Groups arrives with shared keys</p>
-          <p class="empty-body">When more than one person has to reach the same sites, a group becomes the thing that holds the membership and the keys rotate against it. Until then the register is the whole picture, and it is one page per site.</p>
-          <button class="btn primary" type="button" data-goto="registry">Open the register</button>
-        </div>
+      <div id="people-body">
+        <div class="card"><p class="hint" id="people-state">asking the register who is signed in…</p></div>
       </div>
     </section>
 
@@ -878,7 +887,7 @@
         <button class="drawer-item" data-surface="import"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-arrow-right"/></svg><span>Import</span></button>
         <button class="drawer-item" data-surface="log"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-log"/></svg><span>Audit log</span></button>
         <button class="drawer-item" data-surface="policy"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-policy"/></svg><span>Policy</span></button>
-        <button class="drawer-item" data-surface="groups"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-columns"/></svg><span>Groups</span></button>
+        <button class="drawer-item" data-surface="groups"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-columns"/></svg><span>People</span></button>
         <button class="drawer-item" data-surface="apis"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-tag"/></svg><span>APIs</span></button>
         <button class="drawer-item" data-surface="settings"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#ic-settings"/></svg><span>Configuration</span></button>
       </div>
@@ -895,6 +904,7 @@
 
 <script src="/assets/app.js"></script>
 <script src="/assets/apps.js"></script>
+<script src="/assets/people.js"></script>
 <!-- one dialog for every edit and confirm; apps.js fills the parts -->
 <div class="dialog-scrim" id="dlg-scrim" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
